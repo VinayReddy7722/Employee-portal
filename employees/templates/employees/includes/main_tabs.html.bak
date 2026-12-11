@@ -1,0 +1,209 @@
+<!-- Modern Integrated Navigation Tabs -->
+<div class="custom-nav-tabs-wrapper mb-4 animate__animated animate__fadeIn">
+    <div class="custom-nav-tabs">
+        <a href="{% url 'employee_dashboard' pk=request.user.pk %}"
+            class="custom-tab-item {% if '/dashboard/' in request.path and not '/company/' in request.path and not '/project/' in request.path and not '/employee/' in request.path %}active{% endif %}">
+            <div class="tab-content">
+                <i class="fas fa-user-circle"></i>
+                <span>MY PROFILE</span>
+            </div>
+        </a>
+        {% if has_company_access %}
+        <a href="{% url 'company_list' %}"
+            class="custom-tab-item {% if '/company/' in request.path %}active{% endif %}">
+            <div class="tab-content">
+                <i class="fas fa-building"></i>
+                <span>COMPANIES</span>
+            </div>
+        </a>
+        {% endif %}
+        {% if has_project_access %}
+        <a href="{% url 'project_list' %}"
+            class="custom-tab-item {% if '/projects/' in request.path %}active{% endif %}">
+            <div class="tab-content">
+                <i class="fas fa-project-diagram"></i>
+                <span>PROJECTS</span>
+            </div>
+        </a>
+        {% endif %}
+        {% if has_employee_access %}
+        <a href="{% url 'employee_list' %}"
+            class="custom-tab-item {% if '/employee/' in request.path and not '/company/' in request.path and not '/payroll/' in request.path %}active{% endif %}">
+            <div class="tab-content">
+                <i class="fas fa-users"></i>
+                <span>EMPLOYEES</span>
+            </div>
+        </a>
+        {% endif %}
+        {% if is_admin or has_payroll_access %}
+        <a href="{% url 'payroll_bulk_generate' %}"
+            class="custom-tab-item {% if '/payroll/' in request.path %}active{% endif %}">
+            <div class="tab-content">
+                <i class="fas fa-file-invoice-dollar"></i>
+                <span>PAYROLL</span>
+            </div>
+        </a>
+        {% endif %}
+        {% if is_admin or has_finance_access %}
+        <a href="{% url 'finance_dashboard' %}"
+            class="custom-tab-item {% if '/finance/' in request.path %}active{% endif %}">
+            <div class="tab-content">
+                <i class="fas fa-chart-line"></i>
+                <span>FINANCE</span>
+            </div>
+        </a>
+        {% endif %}
+        {% if has_leave_access %}
+        <a href="{% url 'leave_application_list' %}"
+            class="custom-tab-item {% if '/admin/leaves/' in request.path %}active{% endif %}">
+            <div class="tab-content">
+                <i class="fas fa-calendar-check position-relative">
+                    {% if pending_leaves_count > 0 %}
+                    <span class="position-absolute badge rounded-circle bg-danger"
+                        style="top: -8px; right: -12px; font-size: 0.65rem; padding: 3px 6px; border: 2px solid white; line-height: 1;">
+                        {{ pending_leaves_count }}
+                    </span>
+                    {% endif %}
+                </i>
+                <span>LEAVE REQUESTS</span>
+            </div>
+        </a>
+        {% endif %}
+    </div>
+</div>
+
+<style>
+    .custom-nav-tabs-wrapper {
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(239, 243, 251, 0.96));
+        border-radius: 22px;
+        overflow: hidden;
+        box-shadow: 0 18px 34px rgba(8, 28, 68, 0.08);
+        border: 1px solid rgba(10, 42, 102, 0.12);
+    }
+
+    .custom-nav-tabs {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+        width: 100%;
+        margin: 0;
+        padding: 0;
+    }
+
+    .custom-tab-item {
+        text-decoration: none;
+        padding: 15px 10px;
+        transition: all 0.3s ease;
+        border-right: 1px solid rgba(10, 42, 102, 0.08);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        color: #0a2a66;
+        position: relative;
+        min-width: 0;
+    }
+
+    .custom-tab-item:last-child {
+        border-right: none;
+    }
+
+    .custom-tab-item .tab-content {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        width: 100%;
+    }
+
+    .custom-tab-item i {
+        font-size: 1.4rem;
+        line-height: 1;
+    }
+
+    .custom-tab-item span {
+        font-size: 0.85rem;
+        font-weight: 700;
+        letter-spacing: 1px;
+        white-space: nowrap;
+        text-align: center;
+    }
+
+    /* Active State */
+    .custom-tab-item.active {
+        background: linear-gradient(135deg, #071c45 0%, #0a2a66 58%, #f74360 100%);
+        color: #ffffff !important;
+        box-shadow: 0 16px 28px rgba(8, 28, 68, 0.18);
+    }
+
+    .custom-tab-item:hover:not(.active) {
+        background: rgba(247, 67, 96, 0.08);
+        color: #f74360;
+    }
+
+    /* Mobile Responsive Design */
+    @media (max-width: 768px) {
+        .custom-nav-tabs-wrapper {
+            border-radius: 18px;
+            overflow: hidden;
+        }
+
+        .custom-nav-tabs {
+            display: flex;
+            flex-wrap: nowrap;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: none;
+            /* Firefox */
+        }
+
+        .custom-nav-tabs::-webkit-scrollbar {
+            display: none;
+            /* Chrome, Safari and Opera */
+        }
+
+        .custom-tab-item {
+            flex: 1 0 auto;
+            min-width: max-content;
+            padding: 12px 16px;
+            border-right: 1px solid rgba(10, 42, 102, 0.08);
+        }
+
+        .custom-tab-item .tab-content {
+            gap: 5px;
+        }
+
+        .custom-tab-item i {
+            font-size: 1.3rem;
+        }
+
+        .custom-tab-item span {
+            font-size: 0.65rem;
+            letter-spacing: 0.3px;
+            line-height: 1.2;
+        }
+
+        /* Compact badge on mobile */
+        .custom-tab-item .position-absolute.badge {
+            top: -5px !important;
+            right: -8px !important;
+            font-size: 0.55rem !important;
+            padding: 2px 4px !important;
+        }
+    }
+
+    /* Extra small devices (phones in portrait) */
+    @media (max-width: 480px) {
+        .custom-tab-item {
+            padding: 10px 14px;
+        }
+
+        .custom-tab-item i {
+            font-size: 1.2rem;
+        }
+
+        .custom-tab-item span {
+            font-size: 0.6rem;
+            letter-spacing: 0.2px;
+        }
+    }
+</style>

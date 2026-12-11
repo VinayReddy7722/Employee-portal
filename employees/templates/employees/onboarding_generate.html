@@ -1,0 +1,447 @@
+{% extends 'employees/base.html' %}
+
+{% block content %}
+<style>
+    :root {
+        --primary-blue: #0a2a66;
+        --accent-pink: #f74360;
+        --glass-bg: rgba(255, 255, 255, 0.9);
+    }
+
+    .generate-container {
+        max-width: 640px;
+        margin: 40px auto;
+    }
+
+    .card {
+        border: none;
+        border-radius: 20px;
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+        background: var(--glass-bg);
+        backdrop-filter: blur(10px);
+        overflow: hidden;
+    }
+
+    .card-header-gradient {
+        background: linear-gradient(135deg, var(--primary-blue) 0%, #123b83 100%);
+        padding: 30px;
+        color: white;
+        text-align: center;
+    }
+
+    .card-header-gradient h2 {
+        margin: 0;
+        font-weight: 700;
+        font-size: 1.5rem;
+    }
+
+    .form-label {
+        font-weight: 600;
+        color: var(--primary-blue);
+        margin-bottom: 8px;
+    }
+
+    .form-control, .form-select {
+        border-radius: 10px;
+        padding: 12px 15px;
+        border: 1px solid #e2e8f0;
+        transition: all 0.3s ease;
+    }
+
+    .form-control:focus, .form-select:focus {
+        border-color: var(--primary-blue);
+        box-shadow: 0 0 0 4px rgba(10, 42, 102, 0.1);
+    }
+
+    .input-group-text {
+        border-radius: 0 10px 10px 0;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-left: none;
+        color: var(--primary-blue);
+    }
+
+    .btn-generate {
+        background: linear-gradient(135deg, var(--primary-blue) 0%, #123b83 100%);
+        border: none;
+        border-radius: 10px;
+        padding: 12px;
+        font-weight: 700;
+        color: white;
+        width: 100%;
+        margin-top: 10px;
+        transition: all 0.3s ease;
+    }
+
+    .btn-generate:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(10, 42, 102, 0.3);
+        color: white;
+    }
+
+    /* Prefix selector */
+    .prefix-section {
+        background: #f0f4ff;
+        border: 1px solid #c7d7f9;
+        border-radius: 14px;
+        padding: 18px;
+    }
+
+    .prefix-section .section-title {
+        font-size: 0.78rem;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--primary-blue);
+        margin-bottom: 12px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .prefix-badge-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 12px;
+        min-height: 36px;
+    }
+
+    .prefix-badge {
+        cursor: pointer;
+        padding: 5px 14px;
+        border-radius: 20px;
+        font-size: 0.82rem;
+        font-weight: 600;
+        border: 2px solid #c7d7f9;
+        background: white;
+        color: var(--primary-blue);
+        transition: all 0.2s ease;
+        user-select: none;
+    }
+
+    .prefix-badge:hover {
+        border-color: var(--primary-blue);
+        background: #e6ecff;
+    }
+
+    .prefix-badge.selected {
+        background: var(--primary-blue);
+        color: white;
+        border-color: var(--primary-blue);
+    }
+
+    .prefix-badge.add-new {
+        border-style: dashed;
+        border-color: #94a3b8;
+        color: #64748b;
+        background: transparent;
+    }
+
+    .prefix-badge.add-new:hover {
+        border-color: var(--accent-pink);
+        color: var(--accent-pink);
+        background: #fff5f7;
+    }
+
+    #new-prefix-row {
+        display: none;
+    }
+
+    .emp-id-preview {
+        font-size: 0.85rem;
+        color: #475569;
+        margin-top: 8px;
+    }
+
+    .emp-id-preview strong {
+        color: var(--primary-blue);
+        font-size: 1rem;
+        font-family: monospace;
+    }
+
+    /* Flatpickr */
+    .flatpickr-calendar {
+        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1) !important;
+        border-radius: 8px !important;
+    }
+
+    .flatpickr-day.selected {
+        background: var(--primary-blue) !important;
+        border-color: var(--primary-blue) !important;
+    }
+
+    .flatpickr-day.today {
+        border-color: var(--accent-pink) !important;
+    }
+
+    .flatpickr-current-month { font-weight: 700 !important; }
+
+    .success-box {
+        background: #f0fdf4;
+        border: 1px solid #bbf7d0;
+        border-radius: 15px;
+        padding: 20px;
+        margin-top: 30px;
+    }
+
+    .link-display {
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        padding: 10px;
+        font-family: monospace;
+        font-size: 0.9rem;
+        word-break: break-all;
+    }
+</style>
+
+<div class="generate-container animate__animated animate__fadeIn">
+    <div class="card">
+        <div class="card-header-gradient">
+            <h2><i class="fas fa-link me-2"></i>Generate Onboarding Link</h2>
+            <p class="mb-0 opacity-75 small mt-2">Valid for 7 days from generation</p>
+        </div>
+
+        <div class="card-body p-4">
+            <form method="POST" id="onboardingForm">
+                {% csrf_token %}
+                <div class="mb-3">
+                    <label for="email" class="form-label">Candidate Email Address</label>
+                    <input type="email" class="form-control" id="email" name="email" required
+                        placeholder="candidate@example.com" value="{{ email|default:'' }}">
+                </div>
+                <div class="mb-3">
+                    <label for="candidate_name" class="form-label">Candidate Name</label>
+                    <input type="text" class="form-control" id="candidate_name" name="candidate_name" required
+                        placeholder="e.g. John Doe">
+                </div>
+                <div class="mb-3">
+                    <label for="designation" class="form-label">Designation / Job Title</label>
+                    <input type="text" class="form-control" id="designation" name="designation" required
+                        placeholder="e.g. Senior Software Engineer">
+                </div>
+                <div class="mb-3">
+                    <label for="date_of_joining" class="form-label">Expected Date of Joining</label>
+                    <div class="input-group">
+                        <input type="text" class="form-control doj-date" id="date_of_joining" name="date_of_joining"
+                            required placeholder="DD/MM/YYYY">
+                        <span class="input-group-text"><i class="fas fa-calendar-alt"></i></span>
+                    </div>
+                </div>
+
+                <!-- ── Employee ID Prefix ─────────────────────────────── -->
+                <div class="mb-4">
+                    <label class="form-label">Employee ID Prefix</label>
+                    <div class="prefix-section">
+                        <div class="section-title">
+                            <i class="fas fa-id-badge"></i> Select existing prefix or add new
+                        </div>
+                        <div class="prefix-badge-list" id="prefixBadgeList">
+                            <span class="text-muted small" id="loadingPrefixes"><i class="fas fa-spinner fa-spin me-1"></i>Loading...</span>
+                        </div>
+
+                        <div id="new-prefix-row">
+                            <div class="input-group">
+                                <input type="text" class="form-control" id="newPrefixInput"
+                                    placeholder="e.g. DEV, HR, IT" style="text-transform:uppercase; border-radius:10px 0 0 10px;">
+                                <button type="button" class="btn btn-sm btn-primary px-3" id="addPrefixBtn"
+                                    style="border-radius:0 10px 10px 0;">
+                                    <i class="fas fa-plus"></i> Add
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Hidden actual field -->
+                        <input type="hidden" name="employee_id_prefix" id="employee_id_prefix" value="{{ emp_id_prefix|default:'MLOPS' }}">
+
+                        <div class="emp-id-preview mt-2">
+                            Assigned ID will be: <strong id="empIdPreview">{{ emp_id_prefix|default:'MLOPS' }}-0001</strong>
+                        </div>
+                    </div>
+                </div>
+                <!-- ─────────────────────────────────────────────────── -->
+
+                <button type="submit" class="btn btn-generate">
+                    Generate Unique Link <i class="fas fa-magic ms-2"></i>
+                </button>
+            </form>
+
+            {% if link %}
+            <div class="success-box animate__animated animate__pulse">
+                <h5 class="text-success fw-bold mb-3"><i class="fas fa-check-circle me-2"></i>Link Generated!</h5>
+                <p class="text-muted small mb-1">Share this link with <strong>{{ email }}</strong>:</p>
+                {% if emp_id_prefix %}
+                <p class="text-muted small mb-2">Employee ID prefix set to <strong class="text-primary">{{ emp_id_prefix }}</strong></p>
+                {% endif %}
+                <div class="input-group">
+                    <input type="text" class="form-control" id="onboardingLink" value="{{ link }}" readonly
+                        style="font-size: 0.85rem;">
+                    <button class="btn btn-primary" type="button" onclick="copyLink()">
+                        <i class="fas fa-copy me-1"></i> Copy
+                    </button>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+<link rel="stylesheet" type="text/css" href="https://npmcdn.com/flatpickr/dist/themes/airbnb.css">
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script>
+    const PREFIXES_URL = "{% url 'get_employee_id_prefixes' %}";
+    const INITIAL_PREFIX = "{{ emp_id_prefix|default:'MLOPS' }}";
+
+    let selectedPrefix = INITIAL_PREFIX || 'MLOPS';
+    // prefix -> { next_number, preview }
+    let prefixData = {};
+
+    $(document).ready(function () {
+        flatpickr(".doj-date", {
+            dateFormat: "d/m/Y",
+            allowInput: true,
+            altInput: true,
+            altFormat: "d/m/Y",
+            disableMobile: "true",
+            monthSelectorType: "dropdown",
+            yearSelectorType: "dropdown",
+            animate: true,
+            showMonths: 1,
+            showOtherMonths: true,
+            prevArrow: "<i class='fas fa-chevron-left'></i>",
+            nextArrow: "<i class='fas fa-chevron-right'></i>"
+        });
+
+        loadPrefixes();
+
+        // Auto-scroll to success box
+        const successBox = document.querySelector('.success-box');
+        if (successBox) {
+            setTimeout(() => {
+                successBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }, 300);
+        }
+
+        // Add new prefix button
+        $('#addPrefixBtn').on('click', function () {
+            let val = $('#newPrefixInput').val().trim().toUpperCase().replace(/[^A-Z0-9\-]/g, '');
+            if (!val) return;
+            // New prefix always starts at 0001
+            if (!prefixData[val]) {
+                prefixData[val] = { next_number: 1, preview: val + '-0001' };
+            }
+            if (!$('#badge-' + val).length) {
+                addBadge(val);
+            }
+            selectPrefix(val);
+            $('#newPrefixInput').val('');
+            $('#new-prefix-row').slideUp(150);
+        });
+
+        $('#newPrefixInput').on('keydown', function(e) {
+            if (e.key === 'Enter') { e.preventDefault(); $('#addPrefixBtn').trigger('click'); }
+        });
+        $('#newPrefixInput').on('input', function() {
+            this.value = this.value.toUpperCase().replace(/[^A-Z0-9\-]/g, '');
+        });
+    });
+
+    function loadPrefixes() {
+        $.getJSON(PREFIXES_URL, function(data) {
+            const list = $('#prefixBadgeList');
+            list.empty();
+
+            let items = data.prefixes || [];  // [{prefix, next_number, preview}, ...]
+
+            // Build lookup
+            items.forEach(item => {
+                prefixData[item.prefix] = {
+                    next_number: item.next_number,
+                    preview: item.preview
+                };
+            });
+
+            // Ensure MLOPS always appears (start at 0001 if not in DB)
+            if (!prefixData['MLOPS']) {
+                prefixData['MLOPS'] = { next_number: 1, preview: 'MLOPS-0001' };
+                items.unshift({ prefix: 'MLOPS', next_number: 1, preview: 'MLOPS-0001' });
+            }
+
+            // Ensure previously selected prefix is visible
+            if (selectedPrefix && !prefixData[selectedPrefix]) {
+                prefixData[selectedPrefix] = { next_number: 1, preview: selectedPrefix + '-0001' };
+                items.unshift({ prefix: selectedPrefix, next_number: 1, preview: selectedPrefix + '-0001' });
+            }
+
+            // Render badges
+            items.forEach(item => addBadge(item.prefix));
+
+            // "Add New" badge
+            list.append('<span class="prefix-badge add-new" id="badge-add-new" onclick="toggleNewPrefixRow()"><i class="fas fa-plus me-1"></i>Add New</span>');
+
+            selectPrefix(selectedPrefix || (items[0] && items[0].prefix) || 'MLOPS');
+
+        }).fail(function() {
+            // Fallback: just show MLOPS
+            $('#loadingPrefixes').remove();
+            prefixData['MLOPS'] = { next_number: 1, preview: 'MLOPS-0001' };
+            addBadge('MLOPS');
+            $('#prefixBadgeList').append('<span class="prefix-badge add-new" onclick="toggleNewPrefixRow()"><i class="fas fa-plus me-1"></i>Add New</span>');
+            selectPrefix('MLOPS');
+        });
+    }
+
+    function addBadge(prefix) {
+        const list = $('#prefixBadgeList');
+        // Keep "Add New" at the end
+        const addNewBadge = $('#badge-add-new').detach();
+        list.append(
+            `<span class="prefix-badge" id="badge-${prefix}" onclick="selectPrefix('${prefix}')">${prefix}</span>`
+        );
+        if (addNewBadge.length) list.append(addNewBadge);
+    }
+
+    function selectPrefix(prefix) {
+        selectedPrefix = prefix;
+        $('#employee_id_prefix').val(prefix);
+
+        // Update badge styles
+        $('.prefix-badge:not(.add-new)').removeClass('selected');
+        $('#badge-' + prefix).addClass('selected');
+
+        // Update preview — use real next number if known, else 0001
+        const info = prefixData[prefix];
+        const preview = info ? info.preview : (prefix + '-0001');
+        $('#empIdPreview').text(preview);
+    }
+
+    function toggleNewPrefixRow() {
+        $('#new-prefix-row').slideToggle(200, function() {
+            if ($(this).is(':visible')) $('#newPrefixInput').focus();
+        });
+    }
+
+    function copyLink() {
+        var copyText = document.getElementById("onboardingLink");
+        if (copyText) {
+            copyText.select();
+            copyText.setSelectionRange(0, 99999);
+            navigator.clipboard.writeText(copyText.value);
+
+            const btn = event.currentTarget;
+            const originalHtml = btn.innerHTML;
+            btn.innerHTML = '<i class="fas fa-check me-1"></i> Copied!';
+            btn.classList.replace('btn-primary', 'btn-success');
+
+            setTimeout(() => {
+                btn.innerHTML = originalHtml;
+                btn.classList.replace('btn-success', 'btn-primary');
+            }, 2000);
+        }
+    }
+</script>
+{% endblock %}

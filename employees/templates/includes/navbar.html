@@ -1,0 +1,245 @@
+{% load static %}
+<nav class="navbar navbar-expand-lg sticky-top border-0">
+    <div class="container py-1 px-3">
+        <a class="navbar-brand d-flex align-items-center" href="{% url 'employee_list' %}">
+            <img src="{% static 'images/mlopslogo.png' %}" alt="Logo" class="me-2">
+            <span class="brand-text">Employee Management System</span>
+        </a>
+
+        <div class="ms-auto d-flex align-items-center">
+            {% if user.is_authenticated %}
+            <div class="dropdown">
+                <button class="btn dropdown-toggle d-flex align-items-center px-3 py-2 border-0 profile-trigger"
+                    type="button" id="profileDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                    <i class="fas fa-user-circle me-2 text-white-50 fs-5"></i>
+                    <span class="text-white fw-bold" style="letter-spacing: 0.5px;">Profile</span>
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end shadow-lg border-0 mt-3 p-2"
+                    aria-labelledby="profileDropdown"
+                    style="min-width: 240px; border-radius: 18px; background: rgba(255, 255, 255, 0.98); backdrop-filter: blur(10px);">
+                    <li class="px-3 py-3 mb-2 rounded-4"
+                        style="background: linear-gradient(135deg, rgba(10, 42, 102, 0.05), rgba(247, 67, 96, 0.05));">
+                        <p class="mb-0 fw-bold text-dark fs-6">{{ user.get_full_name|default:user.email }}</p>
+                        <small class="text-muted d-block mt-1"><i class="fas fa-id-badge me-1"></i> {{ user.employee_id|default:"N/A" }}</small>
+                    </li>
+                    <li><a class="dropdown-item rounded-3 py-2 px-3 mb-1" href="{% url 'employee_dashboard' pk=user.pk %}"><i
+                                class="fas fa-user me-2 text-success"></i> My Profile</a></li>
+                    {% if user.is_superuser or user.is_staff %}
+                    <li><a class="dropdown-item rounded-3 py-2 px-3 mb-1" href="{% url 'tax_invoice_list' %}"><i
+                                class="fas fa-file-invoice-dollar me-2 text-success"></i> Tax Invoices</a></li>
+                    <li><a class="dropdown-item rounded-3 py-2 px-3 mb-1" href="{% url 'organization_profile' %}"><i
+                                class="fas fa-building me-2 text-warning"></i> Company Profile</a></li>
+                    <li><a class="dropdown-item rounded-3 py-2 px-3 mb-1" href="{% url 'generate_onboarding_link' %}"><i
+                                class="fas fa-link me-2 text-primary"></i> Generate Onboarding Link</a></li>
+                    <li><a class="dropdown-item rounded-3 py-2 px-3 mb-1" href="{% url 'generate_exit_link' %}"><i
+                                class="fas fa-sign-out-alt me-2 text-danger"></i> Generate Exit Link</a></li>
+                    <li><a class="dropdown-item rounded-3 py-2 px-3 mb-1" href="{% url 'history' %}"><i
+                                class="fas fa-history me-2 text-info"></i> Activity History</a></li>
+                    {% endif %}
+                    <li><a class="dropdown-item rounded-3 py-2 px-3 mb-1" href="{% url 'password_change' %}"><i
+                                class="fas fa-key me-2 text-warning"></i> Password Settings</a></li>
+                    <li>
+                        <hr class="dropdown-divider mx-2">
+                    </li>
+                    <li><a class="dropdown-item rounded-3 py-2 px-3 text-danger" href="{% url 'logout' %}"><i
+                                class="fas fa-sign-out-alt me-2"></i> Sign Out</a></li>
+                </ul>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</nav>
+
+<style>
+    .navbar {
+        background: transparent !important;
+        padding: 1.2rem 0;
+    }
+
+    .navbar>.container {
+        background: linear-gradient(135deg, rgba(7, 28, 69, 0.98), rgba(10, 42, 102, 0.94), rgba(18, 59, 131, 0.9)) !important;
+        backdrop-filter: blur(15px);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        border-radius: 26px;
+        box-shadow: 0 15px 35px rgba(7, 28, 69, 0.25);
+    }
+
+    .navbar-brand img {
+        height: 38px;
+        background: #fff;
+        padding: 4px 10px;
+        border-radius: 12px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
+
+    .brand-text {
+        color: #fff;
+        font-weight: 800;
+        letter-spacing: 1px;
+        font-size: 1.1rem;
+        white-space: normal;
+        line-height: 1.2;
+    }
+
+    .navbar-brand {
+        max-width: 65%;
+        white-space: normal !important;
+    }
+
+    @media (max-width: 768px) {
+        .brand-text {
+            font-size: 0.9rem;
+        }
+
+        .navbar-brand img {
+            height: 32px;
+        }
+
+        .navbar>.container {
+            padding: 0.5rem !important;
+            border-radius: 18px;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .brand-text {
+            font-size: 0.75rem;
+            letter-spacing: 0.5px;
+        }
+
+        .navbar-brand img {
+            height: 28px;
+            padding: 3px 6px;
+        }
+
+        .profile-trigger .text-white {
+            display: none !important;
+            /* Hide 'Profile' text on very small screens to save space */
+        }
+
+        .navbar-brand {
+            max-width: 75%;
+        }
+    }
+
+    .profile-icon-wrapper {
+        width: 44px;
+        height: 44px;
+        border-radius: 15px;
+        overflow: hidden;
+        background-color: rgba(255, 255, 255, 0.1);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border: 2px solid rgba(255, 255, 255, 0.25);
+        transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .btn:hover .profile-icon-wrapper {
+        transform: scale(1.1) rotate(5deg);
+        border-color: #fff;
+        box-shadow: 0 0 15px rgba(255, 255, 255, 0.3);
+    }
+
+    .profile-pic-nav {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .profile-pic-placeholder {
+        color: #fff;
+        font-size: 1.1rem;
+    }
+
+    .dropdown-menu .dropdown-item {
+        font-weight: 500;
+        transition: all 0.3s;
+    }
+
+    .dropdown-menu .dropdown-item:hover {
+        background-color: rgba(10, 42, 102, 0.05);
+        transform: translateX(5px);
+    }
+
+    .dropdown-toggle::after {
+        display: none;
+    }
+
+    .profile-trigger {
+        transition: all 0.3s ease;
+        border-radius: 12px;
+    }
+
+    .profile-trigger:hover {
+        background: rgba(255, 255, 255, 0.1);
+    }
+
+    .profile-trigger:active {
+        transform: scale(0.98);
+    }
+</style>
+
+<!-- Upload Picture Modal -->
+<div class="modal fade" id="uploadPicModal" tabindex="-1" aria-labelledby="uploadPicModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg" style="border-radius: 15px;">
+            <div class="modal-header border-bottom-0 pb-0">
+                <h5 class="modal-title fw-bold" id="uploadPicModalLabel">Update Profile Picture</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form action="{% url 'profile_picture_upload' %}" method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+                <div class="modal-body py-4">
+                    <div class="text-center mb-4">
+                        <div class="mx-auto profile-icon-container"
+                            style="width: 100px; height: 100px; border-radius: 50%; border: 4px solid #dee2e6; overflow: hidden; display: flex; align-items: center; justify-content: center;">
+                            {% if user.profile_picture %}
+                            <img src="{{ user.profile_picture.url }}" alt="Current Profile"
+                                style="width:100%; height:100%; object-fit:cover;" id="previewImg">
+                            {% else %}
+                            <div id="previewPlaceholder" style="color: #adb5bd;">
+                                <i class="fas fa-user fa-3x"></i>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="mb-0">
+                        <label for="profile_picture" class="form-label small fw-bold text-muted">Select an image
+                            file</label>
+                        <input type="file" class="form-control form-control-sm" id="profile_picture"
+                            name="profile_picture" accept="image/*" required onchange="previewImage(this)">
+                        <div class="form-text mt-2" style="font-size: 0.75rem;">Supported formats: JPG, PNG, GIF.
+                            Recommended size: 500x500px.</div>
+                    </div>
+                </div>
+                <div class="modal-footer border-top-0 pt-0">
+                    <button type="button" class="btn btn-light px-4" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary px-4 rounded-pill">Upload Photo</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+<script>
+    function previewImage(input) {
+        if (input.files && input.files[0]) {
+            var reader = new FileReader();
+            reader.onload = function (e) {
+                const previewImg = document.getElementById('previewImg');
+                const previewPlaceholder = document.getElementById('previewPlaceholder');
+
+                if (previewImg) {
+                    previewImg.src = e.target.result;
+                } else if (previewPlaceholder) {
+                    const img = document.createElement('img');
+                    img.src = e.target.result;
+                    img.className = 'profile-pic-nav';
+                    img.id = 'previewImg';
+                    previewPlaceholder.parentNode.replaceChild(img, previewPlaceholder);
+                }
+            }
+            reader.readAsDataURL(input.files[0]);
+        }
+    }
+</script>

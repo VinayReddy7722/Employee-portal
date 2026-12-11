@@ -1,0 +1,18 @@
+{% extends 'employees/base.html' %}
+{% block content %}
+<div class="container mt-4">
+    <h2>Admin Salary Upload</h2>
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="form-group">
+            <label for="csv_file">Upload CSV File</label>
+            <input type="file" class="form-control-file" id="csv_file" name="csv_file" required>
+        </div>
+        <button type="submit" class="btn btn-primary">Upload</button>
+    </form>
+    <div class="alert alert-info mt-3">
+        <strong>CSV Format:</strong> employee_id, month, year, basic_salary, hra, allowances, pf, pt, tds, deductions,
+        net_salary
+    </div>
+</div>
+{% endblock %}

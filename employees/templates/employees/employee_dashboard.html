@@ -1,0 +1,3487 @@
+{% extends 'base.html' %}
+{% load custom_filters %}
+
+{% block content %}
+<script>
+  window.approvedLeaveDatesRaw = {% if approved_leave_dates_json %}{{ approved_leave_dates_json|safe }}{% else %}{}{% endif %};
+  window.pendingLeaveDatesRaw = {% if pending_leave_dates_json %}{{ pending_leave_dates_json|safe }}{% else %}{}{% endif %};
+
+</script>
+<style>
+  .leave-history-table .days-col {
+    min-width: 150px;
+    white-space: nowrap;
+  }
+
+  .leave-history-table .type-col {
+    min-width: 260px;
+  }
+
+  .leave-history-table .type-badges {
+    margin-top: 6px;
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .profile-header-pic {
+    width: 125px;
+    height: 125px;
+    object-fit: cover;
+    object-position: center top;
+    border-radius: 28px;
+    border: 4px solid #fff;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+    transition: all 0.3s ease;
+  }
+
+  .profile-header-placeholder {
+    width: 125px;
+    height: 125px;
+    background: #f8f9fa;
+    border-radius: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #adb5bd;
+    border: 4px solid #fff;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+    transition: all 0.3s ease;
+  }
+
+  @media (max-width: 576px) {
+
+    .profile-header-pic,
+    .profile-header-placeholder {
+      width: 160px;
+      height: 160px;
+      border-radius: 30px;
+      border-width: 3px;
+    }
+
+    .employee-name {
+      font-size: 1.4rem !important;
+    }
+
+    .employee-id {
+      font-size: 0.9rem !important;
+      display: block;
+      margin-top: 2px;
+    }
+
+    .employee-designation {
+      font-size: 0.95rem !important;
+    }
+
+    .status-badge {
+      font-size: 0.75rem !important;
+      padding: 6px 12px !important;
+    }
+  }
+
+  .profile-header-wrapper {
+    position: relative;
+    flex-shrink: 0;
+  }
+
+  .profile-header-wrapper:hover .profile-edit-overlay {
+    opacity: 1;
+  }
+
+  .profile-edit-overlay {
+    position: absolute;
+    bottom: 8px;
+    right: 8px;
+    background: rgba(10, 42, 102, 0.85);
+    color: white;
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.85rem;
+    opacity: 0;
+    transition: all 0.3s ease;
+    border: 2px solid #fff;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+  }
+
+  /* Modal stacking fixes */
+  .modal {
+    z-index: 2050 !important;
+  }
+
+  .modal-backdrop {
+    z-index: 2040 !important;
+  }
+
+  .modal-content {
+    pointer-events: auto !important;
+  }
+</style>
+<div class="container-fluid py-4">
+
+  <!-- Employee Header -->
+  <div class="row mb-4">
+    <div class="col-12">
+      <div class="d-flex justify-content-end mb-3 gap-2">
+        {% if is_admin or is_team_lead %}
+        {% if pending_timesheet_count > 0 %}
+        <a href="{% url 'team_timesheet_approvals' %}" class="btn btn-warning btn-sm shadow-sm position-relative">
+          <i class="fas fa-clock"></i> Timesheet Approvals
+          <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
+            {{ pending_timesheet_count }}
+          </span>
+        </a>
+        {% endif %}
+        {% endif %}
+        {% if perms.employees.view_employee %}
+        <a href="{% url 'employee_list' %}?page={{ current_page }}" class="btn btn-outline-secondary btn-sm">
+          <i class="fas fa-arrow-left"></i> Back to Dashboard
+        </a>
+        {% endif %}
+      </div>
+      <div class="card">
+        <div class="card-body">
+          <div class="d-flex align-items-start justify-content-between">
+            <div class="flex-grow-1 pe-3">
+              <h2 class="mb-0 fw-bold employee-name" style="line-height: 1.1;">
+                {{ employee.first_name }} {{ employee.last_name }}
+                <span class="text-muted fw-normal employee-id" style="font-size: 1.1rem;">({{ employee.employee_id }})</span>
+              </h2>
+              <p class="text-muted mb-2 fs-5 employee-designation" style="margin-top: 2px;">
+                {{ employee.designation|default:"Employee" }}
+              </p>
+              <div class="mb-1">
+                <span
+                  class="badge {% if employee.status == 'active' %}bg-success{% else %}bg-danger{% endif %} px-3 py-2 rounded-pill shadow-sm status-badge"
+                  style="font-size: 0.85rem; letter-spacing: 0.5px;">
+                  {{ employee.get_status_display }}
+                </span>
+              </div>
+            </div>
+
+            <div class="profile-header-wrapper">
+              <a href="#" {% if user.pk == employee.pk or user.is_staff or user.is_superuser %}data-bs-toggle="modal"
+                data-bs-target="#photoActionModal" {% endif %} class="text-decoration-none">
+                {% if employee.profile_picture %}
+                <img src="{{ employee.profile_picture.url }}" alt="Profile" class="profile-header-pic shadow-sm">
+                {% else %}
+                <div class="profile-header-placeholder shadow-sm">
+                  <i class="fas fa-user fa-2x"></i>
+                </div>
+                {% endif %}
+                {% if user.pk == employee.pk or user.is_staff or user.is_superuser %}
+                <div class="profile-edit-overlay">
+                  <i class="fas fa-camera"></i>
+                </div>
+                {% endif %}
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Navigation Buttons -->
+  <div class="row mb-4">
+    <div class="col-12">
+      <div class="btn-group w-100 employee-nav-group" role="group" aria-label="Employee Information Navigation">
+        <button type="button" class="btn btn-outline-secondary employee-nav-btn active"
+          data-section="personal">{% if employee.is_full_time %}Employee Details{% else %}Personal{% endif %}</button>
+        {% if not employee.is_full_time %}
+        <button type="button" class="btn btn-outline-secondary employee-nav-btn" data-section="job">Job</button>
+        <button type="button" class="btn btn-outline-secondary employee-nav-btn" data-section="leave">Leave</button>
+        {% endif %}
+        {% if user.is_superuser or perms.employees.view_document or perms.employees.view_employeedocument %}
+        <button type="button" class="btn btn-outline-secondary employee-nav-btn"
+          data-section="documents">Documents</button>
+        {% endif %}
+        {% if not employee.is_full_time %}
+        <button type="button" class="btn btn-outline-secondary employee-nav-btn" data-section="more">More</button>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Content Sections -->
+  <div class="row">
+    <div class="col-12">
+      <!-- Personal Section -->
+      <div id="personal" class="content-section">
+
+        {% if employee.is_full_time %}
+        <!-- Employee Details Card (Full Time Employees) -->
+        <div class="card mb-4">
+          <div class="card-header d-flex justify-content-between align-items-center">
+            <h5 class="mb-0"><b>Employee Details</b></h5>
+          </div>
+          <div class="card-body">
+            <dl class="row mb-0">
+              <dt class="col-sm-3">Employee ID</dt>
+              <dd class="col-sm-9">{{ employee.employee_id|default:"-" }}</dd>
+
+              <dt class="col-sm-3">First Name</dt>
+              <dd class="col-sm-9">{{ employee.first_name|default:"-" }}</dd>
+
+              <dt class="col-sm-3">Last Name</dt>
+              <dd class="col-sm-9">{{ employee.last_name|default:"-" }}</dd>
+
+              <dt class="col-sm-3">Designation</dt>
+              <dd class="col-sm-9">{{ employee.designation|default:"-" }}</dd>
+
+              <dt class="col-sm-3">Email</dt>
+              <dd class="col-sm-9">{{ employee.email|default:"-" }}</dd>
+
+              <dt class="col-sm-3">Phone Number</dt>
+              <dd class="col-sm-9">{{ employee.phone_number|default:"-" }}</dd>
+
+              <dt class="col-sm-3">Date of Joining</dt>
+              <dd class="col-sm-9">{{ employee.date_of_joining|date:"d M Y"|default:"-" }}</dd>
+
+              <dt class="col-sm-3">Deployed To</dt>
+              <dd class="col-sm-9">{{ employee.deployed_to.company_name|default:"-" }}</dd>
+
+              <dt class="col-sm-3">Location</dt>
+              <dd class="col-sm-9">
+                {% if employee.deployed_location %}
+                  {{ employee.deployed_location.city|default:employee.deployed_location.location_name|default:employee.deployed_location.address }}{% if employee.deployed_location.state %}, {{ employee.deployed_location.state }}{% endif %}
+                {% else %}
+                  -
+                {% endif %}
+              </dd>
+
+              <dt class="col-sm-3">CTC (Annual)</dt>
+              <dd class="col-sm-9">
+                {% if employee.ctc %}
+                  <span class="fw-bold" style="color: #0a2a66;">₹{{ employee.ctc|floatformat:2 }}</span>
+                {% else %}
+                  -
+                {% endif %}
+              </dd>
+
+              <dt class="col-sm-3">Status</dt>
+              <dd class="col-sm-9">
+                <span class="badge {% if employee.status == 'active' %}bg-success{% else %}bg-danger{% endif %}">
+                  {{ employee.status|capfirst }}
+                </span>
+              </dd>
+            </dl>
+            <!-- Employee Details Card Actions -->
+            <div class="d-flex justify-content-end mt-3">
+              <div class="btn-group btn-group-sm" role="group">
+                {% if perms.employees.change_employee %}
+                <a href="{% url 'full_time_employee_update' employee.pk %}" class="btn btn-warning btn-sm">edit</a>
+                {% endif %}
+                {% if perms.employees.delete_employee %}
+                <a href="{% url 'employee_delete' employee.pk %}" class="btn btn-danger btn-sm">delete</a>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {% else %}
+        <!-- Basic Information Card (Regular Employees) -->
+        <div class="card mb-4">
+          <div class="card-header d-flex justify-content-between align-items-center">
+            <h5 class="mb-0"><b>Basic Information</b></h5>
+          </div>
+          <div class="card-body">
+            <dl class="row mb-0">
+              <dt class="col-sm-3">Employee ID</dt>
+              <dd class="col-sm-9">{{ employee.employee_id }}</dd>
+
+              <dt class="col-sm-3">Name</dt>
+              <dd class="col-sm-9">{{ employee.first_name }} {{ employee.last_name }}</dd>
+
+              <dt class="col-sm-3">Email</dt>
+              <dd class="col-sm-9">{{ employee.email }}</dd>
+
+              <dt class="col-sm-3">Phone</dt>
+              <dd class="col-sm-9">{{ employee.phone_number }}</dd>
+
+              <dt class="col-sm-3">Is Internal</dt>
+              <dd class="col-sm-9">{% if employee.is_internal %}Yes{% else %}No{% endif %}</dd>
+
+              <dt class="col-sm-3">Address</dt>
+              <dd class="col-sm-9">{{ employee.address }}</dd>
+
+              <dt class="col-sm-3">City</dt>
+              <dd class="col-sm-9">{{ employee.city }}</dd>
+
+              <dt class="col-sm-3">State</dt>
+              <dd class="col-sm-9">{{ employee.state }}</dd>
+
+              <dt class="col-sm-3">PAN Number</dt>
+              <dd class="col-sm-9">{{ employee.pan_number|default:"-" }}</dd>
+
+              <dt class="col-sm-3">Aadhar Number</dt>
+              <dd class="col-sm-9">{{ employee.aadhar_number|default:"-" }}</dd>
+            </dl>
+            <!-- Basic Information Card Actions -->
+            <div class="d-flex justify-content-end mt-3">
+              <div class="btn-group btn-group-sm" role="group">
+                <a href="{% url 'employee_detail' employee.pk %}" class="btn btn-info btn-sm"
+                  style="color: black;">view</a>
+                {% if perms.employees.change_employee %}
+                <a href="{% url 'employee_update' employee.pk %}" class="btn btn-warning btn-sm">edit</a>
+                {% endif %}
+                {% if perms.employees.delete_employee %}
+                <a href="{% url 'employee_delete' employee.pk %}" class="btn btn-danger btn-sm">delete</a>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Family Details Card -->
+        <div class="card">
+          <div class="card-header d-flex justify-content-between align-items-center">
+            <h5 class="mb-0">Family Details</h5>
+            {% if perms.employees.add_employeefamily %}
+            <a href="{% url 'family_create' employee.pk %}" class="btn btn-primary btn-sm">
+              Add Family Member
+            </a>
+            {% endif %}
+          </div>
+          <div class="card-body">
+            <div class="table-responsive">
+              <table class="text-center table table-hover">
+                <thead class="text-center">
+                  <tr class="align-middle" style="vertical-align: middle;">
+                    <th>Name</th>
+                    <th>Relationship</th>
+                    <th>Contact</th>
+                    <th style="width: 180px;">Actions</th>
+                  </tr>
+                </thead>
+                <tbody class="text-center">
+                  {% for family in employee.employeefamily_set.all %}
+                  <tr class="align-middle" style="vertical-align: middle;">
+                    <td>{{ family.member_name }}</td>
+                    <td>{{ family.relationship }}</td>
+                    <td>{{ family.contact|default:"-" }}</td>
+                    <td>
+                      <div class="btn-group btn-group-sm" role="group">
+                        <a href="{% url 'family_detail' family.pk %}" class="btn btn-info btn-sm me-1">View</a>
+                        {% if perms.employees.change_employeefamily %}
+                        <a href="{% url 'family_update' family.pk %}" class="btn btn-warning btn-sm me-1">Edit</a>
+                        {% endif %}
+                        {% if perms.employees.delete_employeefamily %}
+                        <a href="{% url 'family_delete' family.pk %}" class="btn btn-danger btn-sm">Delete</a>
+                        {% endif %}
+                      </div>
+                    </td>
+                  </tr>
+                  {% empty %}
+                  <tr class="align-middle" style="vertical-align: middle;">
+                    <td colspan="4" class="text-center">No family members found.</td>
+                  </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        {% endif %}
+
+      </div>
+
+
+      {% if not employee.is_full_time %}
+      <!-- Job Section -->
+      <div id="job" class="content-section" style="display: none;">
+        <div class="card">
+          <div class="card-header d-flex justify-content-between align-items-center">
+            <h5 class="mb-0">Job Information</h5>
+          </div>
+          <div class="card-body">
+            <!-- Project Assignments -->
+            <div class="card mb-4">
+              <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">Project Assignments</h5>
+                {% if perms.employees.add_employeeproject %}
+                <div>
+                  <a href="{% url 'employee_project_create' employee.pk %}" class="btn btn-primary btn-sm">
+                    Add Job Assignment
+                  </a>
+                </div>
+                {% endif %}
+              </div>
+              <div class="card-body">
+                <div class="table-responsive">
+                  <table class="text-center table table-hover">
+                    <thead class="text-center">
+                      <tr class="align-middle" style="vertical-align: middle;">
+                        <th>Project</th>
+                        <th>Role</th>
+                        <th>Start Date</th>
+                        <th>End Date</th>
+                        <th>Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody class="text-center">
+                      {% for assignment in project_assignments %}
+                      <tr class="align-middle" style="vertical-align: middle;">
+                        <td>{{ assignment.project.project_name }}</td>
+                        <td>{{ assignment.role }}</td>
+                        <td>{{ assignment.start_date|date:"M d, Y" }}</td>
+                        <td>{{ assignment.end_date|date:"M d, Y"|default:"-" }}</td>
+                        <td>
+                          <div class="btn-group" role="group">
+                            <a href="{% url 'employee_project_assignment_detail' assignment.pk %}"
+                              class="btn btn-info btn-sm">View</a>
+                            {% if perms.employees.change_employeeproject %}
+                            <a href="{% url 'employee_project_assignment_update' assignment.pk %}"
+                              class="btn btn-warning btn-sm">Edit</a>
+                            {% endif %}
+                            {% if perms.employees.delete_employeeproject %}
+                            <button type="button" class="btn btn-danger btn-sm"
+                              onclick="confirmDelete({{ assignment.pk }})">Delete</button>
+                            {% endif %}
+                          </div>
+                        </td>
+                      </tr>
+                      {% empty %}
+                      <tr class="align-middle" style="vertical-align: middle;">
+                        <td colspan="5" class="text-center">No project assignments found.</td>
+                      </tr>
+                      {% endfor %}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Leave Section -->
+      <div id="leave" class="content-section" style="display: none;">
+        <style>
+          .leave-card {
+            height: 110px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            border-radius: 15px;
+            transition: transform 0.2s;
+          }
+
+          .leave-card h3 {
+            margin-bottom: 2px !important;
+            font-size: 1.5rem;
+          }
+
+          .leave-card .label {
+            font-size: 0.9rem;
+            font-weight: 600;
+          }
+
+          .leave-card .breakdown {
+            font-size: 0.75rem;
+            opacity: 0.8;
+            margin-top: 1px;
+          }
+
+          .holiday-optional {
+            font-size: 0.7rem;
+            color: #12213f;
+            background: rgba(108, 117, 125, 0.1);
+            padding: 2px 6px;
+            border-radius: 4px;
+            margin-top: 4px;
+            display: inline-block;
+          }
+
+          .holiday-modal-content {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 20px;
+          }
+
+          .holiday-item {
+            padding: 8px 12px;
+            margin-bottom: 8px;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.4);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: all 0.3s ease;
+          }
+
+          .holiday-item:hover {
+            background: rgba(255, 255, 255, 0.6);
+            transform: translateX(5px);
+          }
+
+          .holiday-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: nowrap;
+          }
+
+          .holiday-date {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: #12213f;
+            white-space: nowrap;
+            min-width: 140px;
+          }
+
+          .holiday-name {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #12213f;
+          }
+
+          .holiday-optional {
+            font-size: 0.7rem;
+            color: #12213f;
+            background: rgba(108, 117, 125, 0.1);
+            padding: 2px 6px;
+            border-radius: 4px;
+            white-space: nowrap;
+          }
+
+          .leave-card {
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 1.25rem 1rem;
+            min-height: 100px;
+          }
+        </style>
+        <div class="row mb-4 g-3 row-cols-1 row-cols-sm-2 row-cols-lg-5">
+          <!-- Leaves Remaining Card -->
+          <div class="col">
+            <div class="card leave-card shadow-sm"
+              style="background-color: rgba(247, 67, 96, 0.08); border: 1px solid rgba(247, 67, 96, 0.2);">
+              <h3 style="color: #f74360; font-weight: 700 !important;">
+                {% if leave_balance.leaves_remaining < 0 %} 0 <span style="color: #d83550; font-size: 0.9rem; font-weight: 600;">({{ leave_balance.leaves_remaining|floatformat }} Overdrawn)</span>
+                  {% else %}
+                  {{ leave_balance.leaves_remaining|floatformat }}
+                  {% endif %}
+              </h3>
+              <div class="label" style="color: #f74360;">Leaves Remaining</div>
+            </div>
+          </div>
+          <!-- Leaves Taken Card -->
+          <div class="col">
+            <div class="card leave-card shadow-sm"
+              style="background-color: rgba(10, 42, 102, 0.08); border: 1px solid rgba(10, 42, 102, 0.2);">
+              <h3 style="color: #123b83; font-weight: 700 !important;">
+                {{ total_taken|default_if_none:0|floatformat }}
+              </h3>
+              <div class="label" style="color: #123b83;">
+                Leaves Taken <br>
+                ({{ total_paid|default_if_none:0|floatformat }} Paid & {{ total_lop|default_if_none:0|floatformat }}
+                LOP)
+              </div>
+            </div>
+          </div>
+          <!-- Apply Leave Card (Button style) -->
+          <div class="col">
+            <div class="card leave-card shadow-sm"
+              style="background-color: rgba(247, 67, 96, 0.08); border: 1px solid rgba(247, 67, 96, 0.18); cursor: pointer;"
+              data-bs-toggle="modal" data-bs-target="#applyLeaveModal">
+              <h3 style="font-size: 1.8rem; margin-top: -5px; line-height: 1;">
+                <span aria-hidden="true" style="display:inline-block;">&#9998;</span>
+              </h3>
+              <div class="label" style="color: #f74360;">Apply Leave</div>
+            </div>
+          </div>
+          <!-- Holiday List Card (Button style) -->
+          <div class="col">
+            <div class="card leave-card shadow-sm"
+              style="background-color: rgba(247, 67, 96, 0.08); border: 1px solid rgba(247, 67, 96, 0.2); cursor: pointer;"
+              data-bs-toggle="modal" data-bs-target="#holidayListModal">
+              <h3 style="font-size: 1.8rem; margin-top: -5px; line-height: 1;">
+                <span aria-hidden="true" style="display:inline-block;">&#128197;</span>
+              </h3>
+              <div class="label" style="color: #d83550;">Holiday List</div>
+            </div>
+          </div>
+          <div class="col">
+            <div class="card leave-card shadow-sm"
+              style="background-color: rgba(10, 42, 102, 0.08); border: 1px solid rgba(10, 42, 102, 0.2);">
+              <h3 style="color: #123b83; font-weight: 700 !important;">
+                {{ comp_off_balance.remaining|floatformat }}
+              </h3>
+              <div class="label" style="color: #123b83;">Comp-Off Remaining</div>
+
+
+            </div>
+          </div>
+        </div>
+
+        <div class="card mb-4">
+          <div class="card-header d-flex justify-content-between align-items-center">
+            <h5 class="mb-0">Leave Applications</h5>
+            <div class="d-flex align-items-center">
+              <form method="get" class="d-flex align-items-center me-2" id="leaveMonthFilterForm">
+                <input type="hidden" name="active_tab" value="leave">
+                <select name="leave_month" class="form-select form-select-sm" style="width: auto;"
+                  onchange="document.getElementById('leaveMonthFilterForm').submit()">
+                  <option value="">All Months</option>
+                  {% for month in available_months %}
+                  <option value="{{ month.val }}" {% if selected_month == month.val %}selected{% endif %}>{{ month.label }}</option>
+                  {% endfor %}
+                </select>
+              </form>
+              {% if selected_month %}
+              <a href="?active_tab=leave" class="btn btn-outline-secondary btn-sm">Reset</a>
+              {% endif %}
+            </div>
+          </div>
+          <div class="card-body">
+            {% if leave_applications %}
+            <div class="table-responsive">
+              <table class="table table-hover text-center leave-history-table">
+                <thead>
+                  <tr>
+                    <th>Start Date</th>
+                    <th>End Date</th>
+                    <th class="days-col">Days</th>
+                    <th class="type-col">Type</th>
+                    <th>Reason</th>
+                    <th>Status</th>
+                    <th>Admin Remarks</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for app in leave_applications %}
+                  <tr>
+                    <td>{{ app.start_date|date:"M d, Y" }}</td>
+                    <td>{{ app.end_date|date:"M d, Y" }}</td>
+                    <td class="fw-bold text-primary days-col"
+                      title="Total days (including weekends/holidays): {{ app.total_days }}">
+                      {% if app.status == 'cancelled' %}
+                      -
+                      {% elif app.paid_days > 0 or app.lop_days > 0 %}
+                      (
+                      {% if app.paid_days > 0 %}{{ app.paid_days|floatformat }} Paid{% endif %}
+                      {% if app.paid_days > 0 and app.lop_days > 0 %} + {% endif %}
+                      {% if app.lop_days > 0 %}{{ app.lop_days|floatformat }} LOP{% endif %}
+                      )
+                      {% else %}
+                      ({{ app.working_days|default_if_none:"0"|floatformat }})
+                      {% endif %}
+                    </td>
+                    <td class="type-col">
+                      <div>
+                        {% if app.get_leave_type_display %}
+                        {{ app.get_leave_type_display }}
+                        {% else %}
+                        {{ app.leave_type }}
+                        {% endif %}
+                      </div>
+                      <div class="type-badges">
+                        {% if app.is_sandwich_leave %}
+                        <span class="badge bg-warning text-dark ms-1" title="Bridge leave - spans weekend/holiday">
+                          Bridge Leave
+                        </span>
+                        {% if app.bridge_position_label %}
+                        <div
+                          class="small mt-1 {% if app.bridge_position > 1 %}text-danger{% else %}text-warning{% endif %}">
+                          <strong>{{ app.bridge_position_label }}</strong>
+                          {% if app.period_name %}
+                          <span class="text-muted">({{ app.period_name }})</span>
+                          {% endif %}
+                        </div>
+                        {% endif %}
+                        {% if app.bridge_dates_str %}
+                        <div class="small text-muted">Bridge dates: {{ app.bridge_dates_str }}</div>
+                        {% endif %}
+                        {% endif %}
+                        {% if app.is_sandwich_applied %}
+                        <span class="badge bg-danger text-dark ms-1"
+                          title="Sandwich rule applied - weekends/holidays excluded from leave count">
+                          sandwich rule applied
+                        </span>
+                        {% endif %}
+                      </div>
+                    </td>
+                    <td>
+                      {% if app.reason %}
+                      {% if app.reason|length > 30 %}
+                      <span class="small">
+                        {{ app.reason|truncatechars:30 }}
+                        <a href="javascript:void(0)" class="text-primary ms-1"
+                          onclick="showFullReason('{{ app.reason|escapejs }}')">view</a>
+                      </span>
+                      {% else %}
+                      {{ app.reason }}
+                      {% endif %}
+                      {% else %}
+                      -
+                      {% endif %}
+                    </td>
+                    <td>
+                      <span
+                        class="badge {% if app.status == 'approved' %}bg-success{% elif app.status == 'rejected' %}bg-danger{% elif app.status == 'cancel_requested' %}bg-info{% elif app.status == 'cancelled' %}bg-secondary{% else %}bg-warning{% endif %}">
+                        {{ app.get_status_display }}
+                      </span>
+                    </td>
+                    <td>
+                      {% if app.admin_comment %}
+                      {% if app.admin_comment|length > 30 %}
+                      <span class="text-muted small">
+                        {{ app.admin_comment|truncatechars:30 }}
+                        <a href="javascript:void(0)" class="text-primary ms-1"
+                          onclick="showFullRemark('{{ app.admin_comment|escapejs }}')">view</a>
+                      </span>
+                      {% else %}
+                      <small class="text-muted">{{ app.admin_comment }}</small>
+                      {% endif %}
+                      {% else %}
+                      <small class="text-muted">-</small>
+                      {% endif %}
+                    </td>
+                    <td>
+                      {% if app.status == 'approved' and app.start_date >= today %}
+                      <button type="button" class="btn btn-outline-danger btn-sm"
+                        onclick="openCancelModal('{{ app.pk }}')">
+                        Cancel
+                      </button>
+                      {% elif app.status == 'cancel_requested' %}
+                      <span class="text-info small">Pending Cancel Approval</span>
+                      {% else %}
+                      -
+                      {% endif %}
+                    </td>
+                  </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+            {% else %}
+            <div class="alert alert-info text-center my-4">
+              No leave applications found.
+            </div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+      {% endif %}
+
+
+      <!-- Pay Info Section -->
+      <div id="payinfo" class="content-section" style="display: none;">
+        <div class="card">
+          <div class="card-header d-flex justify-content-between align-items-center">
+            <h5 class="mb-0">Pay Information</h5>
+            {% if perms.employees.view_employee %}
+            <a href="{% url 'employee_list' %}" class="btn btn-outline-secondary btn-sm">
+              <i class="fas fa-arrow-left"></i> Back to Dashboard
+            </a>
+            {% endif %}
+          </div>
+          <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <h4>Pay Information</h4>
+              <div>
+                {% if not employee.employeepay_set.exists and perms.employees.add_employeepay %}
+                <a href="{% url 'pay_create' employee.pk %}" class="btn btn-outline-secondary btn-sm">
+                  <i class="fas fa-plus"></i> Add Pay Info
+                </a>
+                {% elif employee.employeepay_set.exists %}
+                <a href="{% url 'pay_detail' employee.employeepay_set.first.pk %}" class="btn btn-outline-info btn-sm">
+                  <i class="fas fa-info-circle"></i> View Pay Info
+                </a>
+                {% endif %}
+              </div>
+            </div>
+
+            {% if employee.employeepay_set.exists %}
+            <div class="table-responsive">
+              <table class="text-center table table-hover">
+                <thead class="text-center">
+                  <tr class="align-middle" style="vertical-align: middle;">
+                    <th>Effective Date</th>
+                    <th>Annual CTC</th>
+                    <th>Pay Frequency</th>
+                    <th>Bonus</th>
+                    <th>Rate Card</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody class="text-center">
+                  {% for pay in employee.employeepay_set.all %}
+                  <tr class="align-middle" style="vertical-align: middle;">
+                    <td>{{ pay.effective_date|date:"M d, Y"|default:"-" }}</td>
+                    <td>{{ pay.currency }} {{ pay.salary }}</td>
+                    <td>{{ pay.get_pay_frequency_display }}</td>
+                    <td>{{ pay.bonus|default:"N/A" }}</td>
+                    <td>{{ pay.rate_card|default:"-" }}</td>
+                    <td>
+                      <!-- Pay Information Actions -->
+                      <div class="btn-group" role="group">
+                        <a href="{% url 'pay_detail' pay.pk %}" class="btn btn-info btn-sm">View</a>
+                        {% if perms.employees.change_employeepay %}
+                        <a href="{% url 'pay_update' pay.pk %}" class="btn btn-warning btn-sm">Edit</a>
+                        {% endif %}
+                        {% if perms.employees.delete_employeepay %}
+                        <button type="button" class="btn btn-danger btn-sm"
+                          onclick="confirmPayDelete({{ pay.pk }})">Delete</button>
+                        {% endif %}
+                      </div>
+                    </td>
+                  </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+            {% else %}
+            <p>No pay information available</p>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+
+      <!-- Performance Section -->
+      <div id="performance" class="content-section" style="display: none;">
+        <div class="card">
+          <div class="card-header d-flex justify-content-between align-items-center">
+            <h5 class="mb-0">Performance Information</h5>
+            {% if perms.employees.add_performance %}
+            <a href="{% url 'performance_create' employee.pk %}" class="btn btn-outline-secondary btn-xs">
+              Add Performance Review
+            </a>
+            {% endif %}
+            {% if perms.employees.view_employee %}
+            <a href="{% url 'employee_list' %}" class="btn btn-outline-secondary btn-sm ms-2">
+              <i class="fas fa-arrow-left"></i> Back to Dashboard
+            </a>
+            {% endif %}
+          </div>
+          <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <h4>Performance Reviews</h4>
+            </div>
+            {% if performance %}
+            {% for review in performance %}
+            <div class="mb-4">
+              <h6>Review Date: {{ review.review_date|date:"M d, Y" }}</h6>
+              <dl class="row">
+                <dt class="col-sm-3">Rating</dt>
+                <dd class="col-sm-9">{{ review.rating }}/5</dd>
+
+                <dt class="col-sm-3">Reviewer</dt>
+                <dd class="col-sm-9">{{ review.reviewer }}</dd>
+
+                <dt class="col-sm-3">Feedback</dt>
+                <dd class="col-sm-9">{{ review.feedback }}</dd>
+
+                <dt class="col-sm-3">Improvement Plan</dt>
+                <dd class="col-sm-9">{{ review.improvement_plan }}</dd>
+              </dl>
+              <div class="mt-2">
+                <div class="btn-group btn-group-sm" role="group">
+                  <a href="{% url 'performance_detail' review.pk %}" class="btn btn-info btn-xs">View</a>
+                  {% if perms.employees.change_performance %}
+                  <a href="{% url 'performance_update' review.pk %}" class="btn btn-warning btn-xs">Edit</a>
+                  {% endif %}
+                  {% if perms.employees.delete_performance %}
+                  <a href="{% url 'performance_delete' review.pk %}" class="btn btn-danger btn-xs">Delete</a>
+                  {% endif %}
+                </div>
+              </div>
+            </div>
+            {% endfor %}
+            {% else %}
+            <p>No performance reviews available</p>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+
+      <!-- Documents Section -->
+      {% if user.is_superuser or perms.employees.view_document or perms.employees.view_employeedocument %}
+      <div id="documents" class="content-section" style="display: none;">
+        <div class="card mb-4">
+          <div class="card-header d-flex justify-content-between align-items-center">
+            <h5 class="mb-0">Documents</h5>
+            {% if perms.employees.add_document %}
+            <a href="{% url 'document_create' employee.pk %}" class="btn btn-success btn-sm">
+              <i class="fas fa-plus"></i> Add Document
+            </a>
+            {% endif %}
+          </div>
+          <div class="card-body">
+            {% if documents %}
+            <div class="table-responsive">
+              <table class="table table-hover text-center">
+                <thead class="text-center">
+                  <tr class="align-middle" style="vertical-align: middle;">
+
+                    <th>Document Type</th>
+                    <th>Upload Date</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody class="text-center">
+                  {% for doc in documents %}
+                  <tr class="align-middle" style="vertical-align: middle;">
+
+                    <td>{{ doc.document_type }}</td>
+                    <td>{{ doc.insert_date_time|date:"M d, Y" }}</td>
+                    <td>
+                      <a href="{{ doc.file_path.url }}" class="btn btn-info btn-sm" target="_blank">View</a>
+                      <a href="{% url 'document_download' doc.pk %}" class="btn btn-success btn-sm"
+                        target="_blank">Download</a>
+                      {% if perms.employees.change_document %}
+                      <a href="{% url 'document_update' doc.pk %}" class="btn btn-warning btn-sm">Edit</a>
+                      {% endif %}
+                      {% if perms.employees.delete_document %}
+                      <a href="{% url 'document_delete' doc.pk %}" class="btn btn-danger btn-sm">Delete</a>
+                      {% endif %}
+                    </td>
+                  </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+            {% else %}
+            <p class="text-center">No documents available.</p>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+
+      {% endif %}
+
+      {% if not employee.is_full_time %}
+      <!-- More Section -->
+      <div id="more" class="content-section" style="display: none;">
+        <!-- Salary / Payslips Section -->
+        <div class="mb-4" id="salary-section">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <span class="section-title">Salary / Payslips</span>
+            {% if perms.employees.add_payslip %}
+            <a href="/employees/payslip/generate/?employee={{ employee.pk }}"
+              class="btn custom-btn btn-success">Generate
+              Payslip</a>
+            {% endif %}
+          </div>
+          {% if payslip_summary %}
+          <div class="table-responsive">
+            <table class="text-center table table-striped table-hover" style="border-radius:8px;overflow:hidden;">
+              <thead style="background:linear-gradient(90deg,#123b83,#12213f);color:#fff;">
+                <tr class="text-center">
+                  <th style="width: 33.33%;">Month</th>
+                  <th style="width: 33.33%;">Year</th>
+                  <th style="width: 33.33%;">Actions</th>
+                </tr>
+              </thead>
+              <tbody class="text-center">
+                {% for payslip in payslip_summary %}
+                <tr class="text-center" style="vertical-align: middle;">
+                  <td>{{ payslip.month_name }}</td>
+                  <td>{{ payslip.year }}</td>
+                  <td>
+                    <a href="{% url 'payslip_detail' payslip.pk %}" class="btn custom-btn btn-info">View</a>
+                    <a href="{% url 'payslip_pdf' payslip.pk %}" class="btn custom-btn btn-success"
+                      style="color: black;">Download</a> {% if perms.employees.delete_payslip %}
+                    <form method="post" action="{% url 'payslip_delete' payslip.pk %}" style="display:inline;">
+                      {% csrf_token %}
+                      <input type="hidden" name="next" value="/employees/employee/{{ employee.pk }}/dashboard/#more" />
+                      <button type="submit" class="btn custom-btn btn-danger"
+                        onclick="return confirm('Are you sure you want to delete this payslip for {{ payslip.month_name }} {{ payslip.year }}?');">Delete</button>
+                    </form>
+                    {% endif %}
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+          {% if payslips.count > 3 %}
+          <div class="d-flex justify-content-end mt-2">
+            <a href="{% url 'payslip_list' %}?employee={{ employee.pk }}" class="btn custom-btn btn-link">View All
+              Payslips</a>
+          </div>
+          {% endif %}
+          {% else %}
+          <div class="d-flex flex-column align-items-center justify-content-center py-4">
+            <span class="text-muted" style="font-size:1.1rem;">No payslips available</span>
+          </div>
+          {% endif %}
+        </div>
+
+        <!-- Margin Section -->
+        {% if is_admin %}
+        <div class="mb-4" id="margin-section">
+          <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">
+            <span class="section-title">Monthly Margin Reports</span>
+            <div class="d-flex align-items-center gap-2 flex-nowrap">
+              {% if employee_margin_reports_enabled %}
+              <form method="post" action="{% url 'employee_margin_report_generate' employee.pk %}"
+                class="d-flex align-items-center gap-2 flex-nowrap">
+                {% csrf_token %}
+                <select name="period" class="form-select"
+                  style="width: auto; min-width: 140px; padding-right: 2.5rem; min-height: 38px; padding-top: 6px; padding-bottom: 6px; font-size: 0.875rem; line-height: 1.5;"
+                  required {% if not employee_margin_month_choices %}disabled{% endif %}>
+                  {% if employee_margin_month_choices %}
+                  {% for option in employee_margin_month_choices %}
+                  <option value="{{ option.year }}-{{ option.month }}">{{ option.label }}</option>
+                  {% endfor %}
+                  {% else %}
+                  <option value="">No eligible months</option>
+                  {% endif %}
+                </select>
+                <button type="submit" class="btn custom-btn btn-success text-nowrap"
+                  style="height: 38px; padding: 0 16px; font-size: 0.875rem;" {% if not employee_margin_month_choices %}disabled{% endif %}>Generate</button>
+              </form>
+              {% endif %}
+
+              {% if employee_margin_reports %}
+              <div class="btn-group">
+                <button type="button" class="btn custom-btn btn-success dropdown-toggle"
+                  style="height: 38px; padding: 0 16px; font-size: 0.875rem; color: black;" data-bs-toggle="dropdown"
+                  aria-expanded="false">
+                  Download
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end">
+                  <li><button type="button" class="dropdown-item" onclick="submitSelectedMarginReports('pdf')">Download
+                      PDF</button></li>
+                  <li><button type="button" class="dropdown-item" onclick="submitSelectedMarginReports('xlsx')">Download
+                      Excel</button></li>
+                </ul>
+              </div>
+              {% endif %}
+            </div>
+          </div>
+
+          {% if not employee_margin_reports_enabled %}
+          <div class="alert alert-warning py-2">
+            Monthly margin reports are not ready yet. Please run database migrations first.
+          </div>
+          {% endif %}
+
+          {% if employee_margin_reports %}
+          <form id="bulkMarginDownloadForm" method="post"
+            action="{% url 'employee_margin_report_bulk_download' employee.pk %}">
+            {% csrf_token %}
+            <input type="hidden" name="format" id="marginDownloadFormat" value="">
+            <div class="table-responsive">
+              <table class="text-center table table-striped table-hover" style="border-radius:8px;overflow:hidden;">
+                <thead style="background:linear-gradient(90deg,#123b83,#12213f);color:#fff;">
+                  <tr class="text-center">
+                    <th><input type="checkbox" id="marginSelectAll" onclick="toggleAllMarginRows(this)"></th>
+                    <th>S.No</th>
+                    <th>Month</th>
+                    <th>Hourly Rate Card (A)</th>
+                    <th>Total Hours (B)</th>
+                    <th>Client Billable Amount (C=AxB)</th>
+                    <th>Pro Rated Gross (D)</th>
+                    <th>Includes Employer's Contribution</th>
+                    <th>PF Adjustment (E)</th>
+                    <th>Health Insurance (F)</th>
+                    <th>Margin (G=C-D-E-F)</th>
+                    <th>Generated At</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody class="text-center">
+                  {% for report_item in employee_margin_reports %}
+                  {% with report=report_item.report row=report_item.row %}
+                  <tr {% if forloop.counter|gt:3 %} class="margin-report-extra d-none" {% endif %}
+                    style="vertical-align: middle;">
+                    <td><input type="checkbox" name="selected_report_ids" value="{{ report.pk }}"
+                        class="margin-row-checkbox"></td>
+                    <td>{{ forloop.counter }}</td>
+                    <td>{{ report.month_name }} {{ report.year }}</td>
+                    <td>{{ row.hourly_rate_card|floatformat:2 }}</td>
+                    <td>{{ row.total_hours|floatformat:1 }}</td>
+                    <td>{{ row.client_billable_amount|floatformat:2 }}</td>
+                    <td>{{ row.pro_rated_gross|floatformat:2 }}</td>
+                    <td>{{ row.pf_contributor }}</td>
+                    <td>{{ row.pf_adjustment|floatformat:2 }}</td>
+                    <td>{{ row.health_insurance|floatformat:2 }}</td>
+                    <td class="fw-bold {% if report.total_margin < 0 %}text-danger{% else %}text-success{% endif %}">{{ report.total_margin|floatformat:2 }}</td>
+                    <td>{{ report.generated_at|date:"d-M-Y H:i" }}</td>
+                    <td>
+                      <div class="d-flex gap-1 justify-content-center flex-wrap">
+                        <button type="submit" class="btn btn-sm btn-warning"
+                          formaction="{% url 'employee_margin_report_generate' employee.pk %}" formmethod="post"
+                          name="period" value="{{ report.year }}-{{ report.month }}">Regenerate</button>
+                        {% if is_admin %}
+                        <button type="submit" class="btn btn-sm btn-danger"
+                          formaction="{% url 'employee_margin_report_delete' employee.pk report.pk %}" formmethod="post"
+                          onclick="return confirm('Delete this margin report?');">Delete</button>
+                        {% endif %}
+                      </div>
+                    </td>
+                  </tr>
+                  {% endwith %}
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          </form>
+          {% if employee_margin_reports|length > 3 %}
+          <div class="d-flex justify-content-end mt-2">
+            <button class="btn custom-btn btn-link" onclick="toggleExtra('margin-report-extra', this)">View All Margin
+              Reports</button>
+          </div>
+          {% endif %}
+          {% endif %}
+          {% if not employee_margin_reports %}
+          <div class="d-flex flex-column align-items-center justify-content-center py-4">
+            <span class="text-muted" style="font-size:1.05rem;">No monthly margin reports available.</span>
+          </div>
+          {% endif %}
+          {% if not is_bindz %}
+          <p class="text-muted small mb-0">Employees without a valid Rate card,Timesheet and Payslip are excluded from
+            margin report generation.</p>
+          {% endif %}
+        </div>
+        {% endif %}
+
+        <!-- Salary Advance Section -->
+        <div class="mb-4" id="salary-advance-section">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <span class="section-title">Salary Advance</span>
+            {% if user.is_staff or user.is_superuser %}
+            <a href="{% url 'salary_advance_create' employee.pk %}" class="btn btn-success btn-sm">Add
+              Advance</a>
+            {% endif %}
+          </div>
+          {% if salary_advances %}
+          <div class="table-responsive">
+            <table class="text-center table ">
+              <thead class="text-center">
+                <tr class="align-middle" style="vertical-align: middle;">
+                  <th>Date</th>
+                  <th>Amount</th>
+                  <th>Deduction / Month</th>
+                  <th>Remaining Balance</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody class="text-center">
+                {% for advance in salary_advances %}
+                <tr {% if forloop.counter|gt:3 %} class="advance-extra d-none" {% endif %}>
+                  <td>{{ advance.request_date|date:"d-M-Y" }}</td>
+                  <td>₹{{ advance.amount }}</td>
+                  <td>₹{{ advance.deduction_per_month }}</td>
+                  <td>₹{{ advance.remaining_balance }}</td>
+                  <td>
+                    <span
+                      class="badge {% if advance.status == 'approved' %}bg-success{% elif advance.status == 'pending' %}bg-warning{% elif advance.status == 'recovered' %}bg-info{% else %}bg-secondary{% endif %}">
+                      {{ advance.get_status_display }}
+                    </span>
+                  </td>
+                  <td>
+                    <a href="{% url 'salary_advance_detail' advance.pk %}" class="btn btn-info btn-sm">View</a>
+                    {% if user.is_staff or user.is_superuser %}
+                    <a href="{% url 'salary_advance_update' advance.pk %}" class="btn btn-warning btn-sm">Edit</a>
+                    <a href="{% url 'salary_advance_delete' advance.pk %}" class="btn btn-danger btn-sm">Delete</a>
+                    {% endif %}
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+          {% if salary_advances.count > 3 %}
+          <div class="d-flex justify-content-end mt-2">
+            <button class="btn custom-btn btn-link" onclick="toggleExtra('advance-extra', this)">View All
+              Advances</button>
+          </div>
+          {% endif %}
+          {% else %}
+          <p class="text-center">No salary advance records available</p>
+          {% endif %}
+        </div>
+
+        <!-- Education Section -->
+        <div class="mb-4" id="education-section">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <span class="section-title">Education</span>
+            {% if perms.employees.add_employeeeducation %}
+            <a href="{% url 'education_create' employee.pk %}" class="btn btn-success btn-sm">Add
+              Education</a>
+            {% endif %}
+          </div>
+          {% if education %}
+          <div class="table-responsive">
+            <table class="text-center table ">
+              <thead class="text-center">
+                <tr class="align-middle" style="vertical-align: middle;">
+                  <th>Institution</th>
+                  <th>Degree</th>
+
+                  <th>Graduation</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody class="text-center">
+                {% for edu in education %}
+                <tr {% if forloop.counter|gt:3 %} class="edu-extra d-none" {% endif %}>
+                  <td>{{ edu.institution }}</td>
+                  <td>{{ edu.degree }}</td>
+                  <td>{{ edu.graduation_date|date:"M Y" }}</td>
+                  <td>
+                    <a href="{% url 'education_detail' edu.pk %}" class="btn btn-info btn-sm">View</a>
+                    {% if perms.employees.change_employeeeducation %}
+                    <a href="{% url 'education_update' edu.pk %}" class="btn btn-warning btn-sm">Edit</a>
+                    {% endif %}
+                    {% if perms.employees.delete_employeeeducation %}
+                    <a href="{% url 'education_delete' edu.pk %}" class="btn btn-danger btn-sm">Delete</a>
+                    {% endif %}
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+          {% if education.count > 3 %}
+          <div class="d-flex justify-content-end mt-2">
+            <button class="btn custom-btn btn-link" onclick="toggleExtra('edu-extra', this)">View All
+              Education</button>
+          </div>
+          {% endif %}
+          {% else %}
+          <p class="text-center">No education details available</p>
+          {% endif %}
+        </div>
+
+        <!-- Skills Section -->
+        <div class="mb-4" id="skills-section">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <span class="section-title">Skills</span>
+            {% if perms.employees.add_employeeskills %}
+            <a href="{% url 'skill_create' employee.pk %}" class="btn btn-success btn-sm">Add Skill</a>
+            {% endif %}
+          </div>
+          {% if skills %}
+          <div class="table-responsive">
+            <table class="text-center table ">
+              <thead class="text-center">
+                <tr class="align-middle" style="vertical-align: middle;">
+                  <th>Skill</th>
+                  <th>Proficiency</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody class="text-center">
+                {% for skill in skills %}
+                <tr {% if forloop.counter|gt:3 %} class="skill-extra d-none" {% endif %}>
+                  <td>{{ skill.skill_name }}</td>
+                  <td>{{ skill.proficiency_level }}</td>
+                  <td>
+                    <a href="{% url 'skill_detail' skill.pk %}" class="btn btn-info btn-sm">View</a>
+                    {% if perms.employees.change_employeeskills %}
+                    <a href="{% url 'skill_update' skill.pk %}" class="btn btn-warning btn-sm">Edit</a>
+                    {% endif %}
+                    {% if perms.employees.delete_employeeskills %}
+                    <a href="{% url 'skill_delete' skill.pk %}" class="btn btn-danger btn-sm">Delete</a>
+                    {% endif %}
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+          {% if skills.count > 3 %}
+          <div class="d-flex justify-content-end mt-2">
+            <button class="btn custom-btn btn-link" onclick="toggleExtra('skill-extra', this)">View All
+              Skills</button>
+          </div>
+          {% endif %}
+          {% else %}
+          <p class="text-center">No skills available</p>
+          {% endif %}
+        </div>
+
+        <!-- Notes Section -->
+        <div class="mb-4" id="notes-section">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <span class="section-title">Notes</span>
+            {% if perms.employees.add_note %}
+            <a href="{% url 'note_create' employee.pk %}" class="btn btn-success btn-sm">Add Note</a>
+            {% endif %}
+          </div>
+          {% if notes %}
+          <div class="table-responsive">
+            <table class="text-center table ">
+              <thead class="text-center">
+                <tr class="align-middle" style="vertical-align: middle;">
+                  <th>Communication Type</th>
+                  <th>Content</th>
+                  <th>Created By</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody class="text-center">
+                {% for note in notes %}
+                <tr {% if forloop.counter|gt:3 %} class="note-extra d-none" {% endif %}>
+                  <td>{{ note.get_communication_type_display }}</td>
+                  <td>{{ note.content }}</td>
+                  <td>{{ note.created_by }}</td>
+                  <td>
+                    <a href="{% url 'note_detail' note.pk %}" class="btn btn-info btn-sm">View</a>
+                    {% if perms.employees.change_note %}
+                    <a href="{% url 'note_update' note.pk %}" class="btn btn-warning btn-sm">Edit</a>
+                    {% endif %}
+                    {% if perms.employees.delete_note %}
+                    <a href="{% url 'note_delete' note.pk %}" class="btn btn-danger btn-sm">Delete</a>
+                    {% endif %}
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+          {% if notes.count > 3 %}
+          <div class="d-flex justify-content-end mt-2">
+            <button class="btn custom-btn btn-link" onclick="toggleExtra('note-extra', this)">View All
+              Notes</button>
+          </div>
+          {% endif %}
+          {% else %}
+          <p class="text-center">No notes available</p>
+          {% endif %}
+        </div>
+
+        <!-- Emergency Contacts -->
+        <div class="mb-4" id="emergency-section">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <span class="section-title">Emergency Contacts</span>
+            {% if perms.employees.add_employeeemergency %}
+            <a href="{% url 'emergency_create' employee.pk %}" class="btn btn-success btn-sm">Add
+              Contact</a>
+            {% endif %}
+          </div>
+          {% if emergency %}
+          <div class="table-responsive">
+            <table class="text-center table ">
+              <thead class="text-center">
+                <tr class="align-middle" style="vertical-align: middle;">
+                  <th>Name</th>
+                  <th>Relationship</th>
+                  <th>Phone</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody class="text-center">
+                {% for contact in emergency %}
+                <tr {% if forloop.counter|gt:3 %} class="emergency-extra d-none" {% endif %}>
+                  <td>{{ contact.contact_name }}</td>
+                  <td>{{ contact.relationship }}</td>
+                  <td>{{ contact.contact_number }}</td>
+                  <td>
+                    <a href="{% url 'emergency_detail' contact.pk %}" class="btn btn-info btn-sm">View</a>
+                    {% if perms.employees.change_employeeemergency %}
+                    <a href="{% url 'emergency_update' contact.pk %}" class="btn btn-warning btn-sm">Edit</a>
+                    {% endif %}
+                    {% if perms.employees.delete_employeeemergency %}
+                    <a href="{% url 'emergency_delete' contact.pk %}" class="btn btn-danger btn-sm">Delete</a>
+                    {% endif %}
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+          {% if emergency.count > 3 %}
+          <div class="d-flex justify-content-end mt-2">
+            <button class="btn custom-btn btn-link" onclick="toggleExtra('emergency-extra', this)">View All
+              Emergency Contacts</button>
+          </div>
+          {% endif %}
+          {% else %}
+          <p class="text-center">No emergency contacts available</p>
+          {% endif %}
+        </div>
+
+
+
+        <!-- Immigration Information -->
+        <div class="mb-4" id="immigration-section">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <span class="section-title">Immigration Details</span>
+            {% if perms.employees.add_employeeimmigration %}
+            <a href="{% url 'immigration_create' employee.pk %}" class="btn btn-success btn-sm">Add
+              Immigration
+              Info</a>
+            {% endif %}
+          </div>
+          {% if immigration %}
+          <div class="table-responsive">
+            <table class="text-center table ">
+              <thead class="text-center">
+                <tr class="align-middle" style="vertical-align: middle;">
+                  <th>Visa Type</th>
+                  <th>Work Authorization Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody class="text-center">
+                {% for immi in employee.employeeimmigration_set.all %}
+                <tr {% if forloop.counter|gt:3 %} class="immigration-extra d-none" {% endif %}>
+                  <td>{{ immi.visa_type }}</td>
+                  <td>{{ immi.get_work_authorization_status_display }}</td>
+                  <td>
+                    <!-- Immigration Actions -->
+                    <a href="{% url 'immigration_detail' immi.pk %}" class="btn btn-info btn-sm">View</a>
+                    {% if perms.employees.change_employeeimmigration %}
+                    <a href="{% url 'immigration_update' immi.pk %}" class="btn btn-warning btn-sm">Edit</a>
+                    {% endif %}
+                    {% if perms.employees.delete_employeeimmigration %}
+                    <a href="{% url 'immigration_delete' immi.pk %}" class="btn btn-danger btn-sm">Delete</a>
+                    {% endif %}
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+          {% if employee.employeeimmigration_set.count > 3 %}
+          <div class="d-flex justify-content-end mt-2">
+            <button class="btn custom-btn btn-link" onclick="toggleExtra('immigration-extra', this)">View All
+              Immigration Details</button>
+          </div>
+          {% endif %}
+          {% else %}
+          <p class="text-center">No immigration information available</p>
+          {% endif %}
+        </div>
+
+        <!-- Employment Details Section -->
+        <div class="mb-4" id="employment-section">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <span class="section-title">Employment Details</span>
+            {% if perms.employees.add_employmentdetails %}
+            <a href="{% url 'employment_details_add' employee.pk %}" class="btn btn-success btn-sm">Add
+              Employment Detail</a>
+            {% endif %}
+          </div>
+          {% if employment_details %}
+          <div class="table-responsive">
+            <table class="text-center table table-hover table-bordered ">
+              <thead class="text-center">
+                <tr class="align-middle" style="vertical-align: middle;">
+                  <th>Previous Company</th>
+                  <th>Designation</th>
+                  <th>Start Date</th>
+                  <th>End Date</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody class="text-center">
+                {% for detail in employment_details %}
+                <tr {% if forloop.counter|gt:3 %} class="employment-extra d-none" {% endif %}>
+                  <td>{{ detail.previous_company }}</td>
+                  <td>{{ detail.designation|default:"-" }}</td>
+                  <td>{{ detail.start_month|month_year }}</td>
+                  <td>{{ detail.end_month|month_year }}</td>
+                  <td>
+                    <a href="{% url 'employment_details_view' detail.pk %}" class="btn btn-info btn-sm">View</a>
+                    {% if perms.employees.change_employmentdetails %}
+                    <a href="{% url 'employment_details_edit' detail.pk %}" class="btn btn-warning btn-sm">Edit</a>
+                    {% endif %}
+                    {% if perms.employees.delete_employmentdetails %}
+                    <a href="{% url 'employment_details_delete' detail.pk %}" class="btn btn-danger btn-sm">Delete</a>
+                    {% endif %}
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+          {% if employment_details.count > 3 %}
+          <div class="d-flex justify-content-end mt-2">
+            <a href="{% url 'employment_details_list' employee.pk %}" class="btn custom-btn btn-link">View
+              All Employment Details</a>
+          </div>
+          {% endif %}
+          {% else %}
+          <p class="text-center">No employment details available</p>
+          {% endif %}
+        </div>
+
+        <!-- Bank Details -->
+        <div class="mb-4" id="bank-section">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <span class="section-title">Bank Details</span>
+            {% if perms.employees.add_employeebankdetails %}
+            <a href="{% url 'bank_create' employee.pk %}" class="btn btn-success btn-sm">Add Bank
+              Details</a>
+            {% endif %}
+          </div>
+          {% if bank_details %}
+          <div class="table-responsive">
+            <table class="text-center table table-hover table-bordered ">
+              <thead class="text-center">
+                <tr class="align-middle" style="vertical-align: middle;">
+                  <th>Account Holder Name</th>
+                  <th>Bank Name</th>
+                  <th>Account Number</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody class="text-center">
+                {% for bank in bank_details %}
+                <tr {% if forloop.counter|gt:3 %} class="bank-extra d-none" {% endif %}>
+                  <td>{{ bank.account_holder_name|default:bank.employee.first_name }}</td>
+                  <td>{{ bank.bank_name }}</td>
+                  <td>{{ bank.account_number }}</td>
+                  <td>
+                    <a href="{% url 'bank_detail' bank.pk %}" class="btn btn-info btn-sm">View</a>
+                    {% if perms.employees.change_employeebankdetails %}
+                    <a href="{% url 'bank_update' bank.pk %}" class="btn btn-warning btn-sm">Edit</a>
+                    {% endif %}
+                    {% if perms.employees.delete_employeebankdetails %}
+                    <a href="{% url 'bank_delete' bank.pk %}" class="btn btn-danger btn-sm">Delete</a>
+                    {% endif %}
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+          {% if bank_details.count > 3 %}
+          <div class="d-flex justify-content-end mt-2">
+            <button class="btn custom-btn btn-link" onclick="toggleExtra('bank-extra', this)">View All Bank
+              Details</button>
+          </div>
+          {% endif %}
+          {% else %}
+          <p class="text-center">No bank details available</p>
+          {% endif %}
+        </div>
+
+        <div class="mb-4" id="timesheet-section">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <span class="section-title">Timesheets</span>
+            {% if employee.is_internal or perms.employees.add_timesheet %}
+            <a href="{% url 'timesheet_create' employee.pk %}?from=dashboard" class="btn btn-success btn-sm">
+              <i class="fas fa-calendar-week"></i> Add Timesheet
+            </a>
+            {% endif %}
+          </div>
+          {% if monthly_timesheets %}
+          <div class="table-responsive">
+            <table class="text-center table table-hover table-bordered ">
+              <thead class="table-header">
+                <tr class="align-middle" style="vertical-align: middle;">
+                  <th>Month</th>
+                  <th>Year</th>
+                  <th class="text-center">Working Days</th>
+                  <th class="text-center">Leave Days</th>
+                  <th class="text-center">Total Hours</th>
+                  <th class="text-center">Actions</th>
+                </tr>
+              </thead>
+              <tbody class="text-center">
+                {% for month_key, data in monthly_timesheets %}
+                <tr {% if forloop.counter|gt:3 %} class="timesheet-extra d-none" {% endif %}>
+                  <td>
+                    <strong>{{ data.month_name }}</strong>
+                    {% if data.is_joining_month %}
+                    <br><small class="text-success" style="color: #28a745 !important;">(Joining month: {{ data.joining_date|date:"d-M-Y" }})</small>
+                    {% endif %}
+                    {% if data.is_relieving_month %}
+                    <br><small class="text-danger" style="color: #dc3545 !important;">(Relieving month: {{ data.relieving_date|date:"d-M-Y" }})</small>
+                    {% endif %}
+                    {% for range in data.missing_ranges %}
+                    <br><small class="text-danger" style="color: #dc3545 !important;">({{ range }} timesheet is
+                      missing)</small>
+                    {% endfor %}
+                    {% if data.has_pending %}
+                    <br><span class="badge bg-warning text-dark" style="font-size: 0.7rem;">Approval is Pending</span>
+                    {% elif data.has_rejected %}
+                    <br><span class="badge bg-danger" style="font-size: 0.7rem;">Rejected</span>
+                    {% elif data.all_approved %}
+                    <br><span class="badge bg-success" style="font-size: 0.7rem;">Approved</span>
+                    {% else %}
+                    <br><span class="badge bg-secondary" style="font-size: 0.7rem;">Partial</span>
+                    {% endif %}
+                  </td>
+                  <td>{{ data.year }}</td>
+                  <td class="text-center">{{ data.working_days }}</td>
+                  <td class="text-center">{{ data.leave_days }}</td>
+                  <td class="text-center">{{ data.total_hours|floatformat:1 }}</td>
+                  <td class="text-center">
+                    <div class="btn-group btn-group-sm" role="group">
+                      <a href="{% url 'timesheet_list' employee.pk %}" class="btn btn-info btn-sm">
+                        View
+                      </a>
+                      {% if perms.employees.delete_timesheet %}
+                      <form method="POST" action="{% url 'timesheet_month_delete' employee.pk data.year data.month %}"
+                        style="display: inline;"
+                        onsubmit="return confirm('Are you sure you want to delete all timesheets for {{ data.month_name }} {{ data.year }}?');">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-danger btn-sm">
+                          Delete
+                        </button>
+                      </form>
+                      {% endif %}
+                    </div>
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+          {% if monthly_timesheets|length > 3 %}
+          <div class="d-flex justify-content-end mt-2">
+            <a href="{% url 'timesheet_list' employee.pk %}" class="btn custom-btn btn-link">View All
+              Timesheets</a>
+          </div>
+          {% endif %}
+          {% else %}
+          <p class="text-muted text-center mb-2">No timesheet entries available</p>
+          {% endif %}
+        </div>
+
+        <!-- Pay Information Section -->
+        <div class="mb-4" id="pay-section">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <span class="section-title">Pay Information</span>
+            {% if perms.employees.add_employeepay %}
+            <a href="{% url 'pay_create' employee.pk %}" class="btn btn-success btn-sm">Add Pay Info</a>
+            {% endif %}
+          </div>
+          {% if employee.employeepay_set.exists %}
+          <div class="table-responsive">
+            <table class="text-center table table-hover table-bordered ">
+              <thead class="text-center">
+                <tr class="align-middle" style="vertical-align: middle;">
+                  <th>Effective Date</th>
+                  <th>Annual CTC</th>
+                  <th>Pay Frequency</th>
+                  <th>Bonus</th>
+                  <th>Rate Card</th>
+                  <th>Currency</th>
+                  <th>UAN</th>
+                  <th>Last Updated</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody class="text-center">
+                {% for pay in employee.employeepay_set.all %}
+                <tr {% if forloop.counter|gt:3 %} class="pay-extra d-none" {% endif %}>
+                  <td>{{ pay.effective_date|date:"M d, Y"|default:"-" }}</td>
+                  <td>{{ pay.salary }}</td>
+                  <td>{{ pay.get_pay_frequency_display }}</td>
+                  <td>{{ pay.bonus|default:"-" }}</td>
+                  <td>{{ pay.rate_card|default:"-" }}</td>
+                  <td>{{ pay.currency }}</td>
+                  <td>{{ pay.uan|default:pay.employee.uan_number|default:"-" }}</td>
+                  <td>{{ pay.update_date_time|date:"M d, Y" }}</td>
+                  <td>
+                    <div class="btn-group" role="group">
+                      <a href="{% url 'pay_detail' pay.pk %}" class="btn btn-info btn-sm">View</a>
+                      {% if perms.employees.change_employeepay %}
+                      <a href="{% url 'pay_update' pay.pk %}" class="btn btn-warning btn-sm">Edit</a>
+                      {% endif %}
+                      {% if perms.employees.delete_employeepay %}
+                      <button type="button" class="btn btn-danger btn-sm"
+                        onclick="confirmPayDelete({{ pay.pk }})">Delete</button>
+                      {% endif %}
+                    </div>
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+          {% if employee.employeepay_set.count > 3 %}
+          <div class="d-flex justify-content-end mt-2">
+            <button class="btn custom-btn btn-link" onclick="toggleExtra('pay-extra', this)">View All Pay
+              Information</button>
+          </div>
+          {% endif %}
+          {% else %}
+          <div class="alert alert-info text-center mb-2">
+            <p class="mb-1">No detailed pay records found.</p>
+            <p class="mb-0 small">
+              <b>UAN:</b> {{ employee.uan_number|default:"Not set" }} |
+              <b>ESIC:</b> {{ employee.esic|default:"Not set" }}
+            </p>
+          </div>
+          {% endif %}
+        </div>
+
+        <!-- W-4 Details Section -->
+        <div class="mb-4" id="w4-section">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <span class="section-title">W-4 Details</span>
+            {% if not employee.w4_set.exists and perms.employees.add_w4 %}
+            <a href="{% url 'w4_create' employee.pk %}" class="btn btn-success btn-sm">Add W-4 Details</a>
+            {% endif %}
+          </div>
+          {% if employee.w4_set.exists %}
+          <div class="table-responsive">
+            <table class="text-center table table-hover table-bordered ">
+              <thead class="text-center">
+                <tr class="align-middle" style="vertical-align: middle;">
+                  <th>Filing Status</th>
+                  <th>Total Allowances</th>
+                  <th>Additional Withholding</th>
+                  <th>Last Updated</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody class="text-center">
+                {% for w4 in employee.w4_set.all %}
+                <tr {% if forloop.counter|gt:3 %} class="w4-extra d-none" {% endif %}>
+                  <td>{{ w4.get_filing_status_display }}</td>
+                  <td>{{ w4.total_allowances }}</td>
+                  <td>${{ w4.additional_withholding }}</td>
+                  <td>{{ w4.update_date_time|date:"M d, Y" }}</td>
+                  <td>
+                    <div class="btn-group">
+                      <a href="{% url 'w4_detail' w4.pk %}" class="btn btn-info btn-xs">View</a>
+                      {% if perms.employees.change_w4 %}
+                      <a href="{% url 'w4_update' w4.pk %}" class="btn btn-warning btn-sm">Edit</a>
+                      {% endif %}
+                      {% if perms.employees.delete_w4 %}
+                      <a href="{% url 'w4_delete' w4.pk %}" class="btn btn-danger btn-sm">Delete</a>
+                      {% endif %}
+                    </div>
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+          {% if employee.w4_set.count > 3 %}
+          <div class="d-flex justify-content-end mt-2">
+            <button class="btn custom-btn btn-link" onclick="toggleExtra('w4-extra', this)">View All W-4
+              Details</button>
+          </div>
+          {% endif %}
+          {% else %}
+          <p class="text-muted text-center mb-2">No W-4 details available.</p>
+          {% endif %}
+        </div>
+
+        <!-- Insurance Premium Details Section -->
+        <div class="mb-4" id="insurance-section">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <span class="section-title">Insurance Premium Details</span>
+            {% if perms.employees.add_insurancepremium %}
+            <a href="{% url 'insurance_premium_create' employee.pk %}" class="btn btn-success btn-sm">Add Insurance
+              Premium</a>
+            {% endif %}
+          </div>
+          {% if insurance_premiums %}
+          <div class="table-responsive">
+            <table class="text-center table table-hover table-bordered ">
+              <thead class="text-center">
+                <tr class="align-middle" style="vertical-align: middle;">
+                  <th>Health Card ID</th>
+                  <th>Yearly Premium Amount (Employee Share)</th>
+                  <th>Premium Start Date</th>
+                  <th>Premium End Date</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody class="text-center">
+                {% for insurance in insurance_premiums %}
+                <tr {% if forloop.counter|gt:3 %} class="insurance-extra d-none" {% endif %}>
+                  <td>{{ insurance.health_card_id }}</td>
+                  <td>₹{{ insurance.premium_amount }}</td>
+                  <td>{{ insurance.premium_start_date|date:"M d, Y" }}</td>
+                  <td>{{ insurance.premium_end_date|date:"M d, Y" }}</td>
+                  <td>
+                    <div class="btn-group">
+                      <a href="{% url 'insurance_premium_detail' insurance.pk %}" class="btn btn-info btn-sm">View</a>
+                      {% if perms.employees.change_insurancepremium %}
+                      <a href="{% url 'insurance_premium_update' insurance.pk %}"
+                        class="btn btn-warning btn-sm">Edit</a>
+                      {% endif %}
+                      {% if perms.employees.delete_insurancepremium %}
+                      <a href="{% url 'insurance_premium_delete' insurance.pk %}"
+                        class="btn btn-danger btn-sm">Delete</a>
+                      {% endif %}
+                    </div>
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+          {% if insurance_premiums.count > 3 %}
+          <div class="d-flex justify-content-end mt-2">
+            <button class="btn custom-btn btn-link" onclick="toggleExtra('insurance-extra', this)">View All Insurance
+              Premiums</button>
+          </div>
+          {% endif %}
+          {% else %}
+          <p class="text-muted text-center mb-2">No insurance premium details available.</p>
+          {% endif %}
+        </div>
+      </div> <!-- End More Section -->
+      {% endif %}
+
+      <!-- Margin Section -->
+      {% if is_admin %}
+      <div id="margin" class="content-section" style="display: none;">
+        <div class="card mb-4">
+          <div class="card-header d-flex justify-content-between align-items-center">
+            <h5 class="mb-0"><b>Monthly Margin Reports</b></h5>
+            <div class="d-flex align-items-center gap-2 flex-nowrap">
+              {% if employee_margin_reports_enabled %}
+              <form method="post" action="{% url 'employee_margin_report_generate' employee.pk %}"
+                class="d-flex align-items-center gap-2 flex-nowrap">
+                {% csrf_token %}
+                <select name="period" class="form-select"
+                  style="width: auto; min-width: 140px; padding-right: 2.5rem; min-height: 38px; padding-top: 6px; padding-bottom: 6px; font-size: 0.875rem; line-height: 1.5;"
+                  required {% if not employee_margin_month_choices %}disabled{% endif %}>
+                  {% if employee_margin_month_choices %}
+                  {% for option in employee_margin_month_choices %}
+                  <option value="{{ option.year }}-{{ option.month }}">{{ option.label }}</option>
+                  {% endfor %}
+                  {% else %}
+                  <option value="">No eligible months</option>
+                  {% endif %}
+                </select>
+                <button type="submit" class="btn btn-outline-primary text-nowrap"
+                  style="height: 38px; padding: 0 16px; font-size: 0.875rem;" {% if not employee_margin_month_choices %}disabled{% endif %}>Generate</button>
+              </form>
+              {% endif %}
+
+              {% if employee_margin_reports %}
+              <div class="btn-group">
+                <button type="button" class="btn btn-outline-success dropdown-toggle"
+                  style="height: 38px; padding: 0 16px; font-size: 0.875rem;" data-bs-toggle="dropdown"
+                  aria-expanded="false">
+                  Download
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end">
+                  <li><button type="button" class="dropdown-item" onclick="submitSelectedMarginReports('pdf')">Download
+                      PDF</button></li>
+                  <li><button type="button" class="dropdown-item" onclick="submitSelectedMarginReports('xlsx')">Download
+                      Excel</button></li>
+                </ul>
+              </div>
+              {% endif %}
+            </div>
+          </div>
+          <div class="card-body">
+            {% if not employee_margin_reports_enabled %}
+            <div class="alert alert-warning py-2">
+              Monthly margin reports are not ready yet. Please run database migrations first.
+            </div>
+            {% endif %}
+
+            {% if employee_margin_reports %}
+            <form id="bulkMarginDownloadForm" method="post"
+              action="{% url 'employee_margin_report_bulk_download' employee.pk %}">
+              {% csrf_token %}
+              <input type="hidden" name="format" id="marginDownloadFormat" value="">
+              <div class="table-responsive">
+                <table class="text-center table table-striped table-hover" style="border-radius:8px;overflow:hidden;">
+                  <thead style="background:linear-gradient(90deg,#123b83,#0a2a66);color:#fff;">
+                    <tr class="text-center">
+                      <th><input type="checkbox" id="marginSelectAll" onclick="toggleAllMarginRows(this)"></th>
+                      <th>S.No</th>
+                      <th>Month</th>
+                      <th>Hourly Rate Card (A)</th>
+                      <th>Total Hours (B)</th>
+                      <th>Client Billable Amount (C=AxB)</th>
+                      <th>Pro Rated Gross (D)</th>
+                      <th>Includes Employer's Contribution</th>
+                      <th>PF Adjustment (E)</th>
+                      <th>Health Insurance (F)</th>
+                      <th>Margin (G=C-D-E-F)</th>
+                      <th>Generated At</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody class="text-center">
+                    {% for report_item in employee_margin_reports %}
+                    {% with report=report_item.report row=report_item.row %}
+                    <tr {% if forloop.counter|gt:3 %} class="margin-report-extra d-none" {% endif %}
+                      style="vertical-align: middle;">
+                      <td><input type="checkbox" name="selected_report_ids" value="{{ report.pk }}"
+                          class="margin-row-checkbox"></td>
+                      <td>{{ forloop.counter }}</td>
+                      <td>{{ report.month_name }} {{ report.year }}</td>
+                      <td>{{ row.hourly_rate_card|floatformat:2 }}</td>
+                      <td>{{ row.total_hours|floatformat:1 }}</td>
+                      <td>{{ row.client_billable_amount|floatformat:2 }}</td>
+                      <td>{{ row.pro_rated_gross|floatformat:2 }}</td>
+                      <td>{{ row.pf_contributor }}</td>
+                      <td>{{ row.pf_adjustment|floatformat:2 }}</td>
+                      <td>{{ row.health_insurance|floatformat:2 }}</td>
+                      <td class="fw-bold {% if report.total_margin < 0 %}text-danger{% else %}text-success{% endif %}">
+                        {{ report.total_margin|floatformat:2 }}</td>
+                      <td>{{ report.generated_at|date:"d-M-Y H:i" }}</td>
+                      <td>
+                        <div class="d-flex gap-1 justify-content-center flex-wrap">
+                          <button type="submit" class="btn btn-sm btn-warning"
+                            formaction="{% url 'employee_margin_report_generate' employee.pk %}" formmethod="post"
+                            name="period" value="{{ report.year }}-{{ report.month }}">Regenerate</button>
+                          {% if is_admin %}
+                          <button type="submit" class="btn btn-sm btn-danger"
+                            formaction="{% url 'employee_margin_report_delete' employee.pk report.pk %}"
+                            formmethod="post" onclick="return confirm('Delete this margin report?');">Delete</button>
+                          {% endif %}
+                        </div>
+                      </td>
+                    </tr>
+                    {% endwith %}
+                    {% endfor %}
+                  </tbody>
+                </table>
+              </div>
+            </form>
+            {% if employee_margin_reports|length > 3 %}
+            <div class="d-flex justify-content-end mt-2">
+              <button class="btn custom-btn btn-link" onclick="toggleExtra('margin-report-extra', this)">View All Margin
+                Reports</button>
+            </div>
+            {% endif %}
+            {% else %}
+            <div class="d-flex flex-column align-items-center justify-content-center py-4">
+              <span class="text-muted" style="font-size:1.05rem;">No monthly margin reports available.</span>
+            </div>
+            {% endif %}
+            {% if not is_bindz %}
+            <p class="text-muted small mb-0">Employees without a valid Rate card,Timesheet and Payslip are excluded from
+              margin report generation.</p>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+      {% endif %}
+
+      <style>
+        /* Light Green Color Scheme */
+        :root {
+          --light-green: #f74360;
+          --light-green-dark: #d83550;
+          --light-green-light: rgba(247, 67, 96, 0.08);
+          --light-green-glow: rgba(247, 67, 96, 0.24);
+          --ash-color: #12213f;
+          /* Bootstrap's gray-600 */
+          --ash-light: #123b83;
+          /* Lighter ash for gradient */
+          --ash-dark: #12213f;
+          /* Darker ash for text */
+        }
+
+        .dashboard-header {
+          background: linear-gradient(135deg, var(--light-green), var(--light-green-light)) !important;
+          color: #123b83;
+          padding: 1.5rem;
+          border-radius: 15px;
+          margin-bottom: 1.5rem;
+          box-shadow: 0 0 20px var(--light-green-glow);
+        }
+
+        .btn-group .btn {
+          border-color: var(--light-green) !important;
+          color: #123b83;
+          transition: all 0.3s ease;
+          border-radius: 20px;
+        }
+
+        .btn-group .btn.active {
+          background: linear-gradient(to right, var(--light-green), var(--light-green-light)) !important;
+          color: #123b83;
+          font-weight: bold;
+          box-shadow: 0 0 15px var(--light-green-glow);
+        }
+
+        .content-section .card {
+          border: 1px solid var(--light-green-light);
+          box-shadow: 0 0 15px var(--light-green-glow);
+          border-radius: 15px;
+        }
+
+        .section-title {
+          color: var(--light-green-dark);
+          border-bottom: 2px solid var(--light-green);
+          text-shadow: 0 0 5px var(--light-green-glow);
+        }
+
+        .btn-success,
+        .btn-primary,
+        .btn-info {
+          background: linear-gradient(to right, var(--light-green), var(--light-green-light)) !important;
+          border: none;
+          color: #123b83 !important;
+          font-weight: bold;
+          box-shadow: 0 0 10px var(--light-green-glow);
+          border-radius: 20px;
+        }
+
+        .btn-success:hover,
+        .btn-primary:hover,
+        .btn-info:hover {
+          transform: translateY(-2px);
+          box-shadow: 0 5px 15px var(--light-green-glow);
+        }
+
+        /* Softer animations */
+        .content-section {
+          animation: softFadeIn 0.6s ease-in-out;
+        }
+
+        @keyframes softFadeIn {
+          from {
+            opacity: 0;
+            transform: translateY(10px);
+          }
+
+          to {
+            opacity: 1;
+            transform: translateY(0);
+          }
+        }
+
+        /* Table header styling */
+        .table thead th,
+        .table-header {
+          background: linear-gradient(135deg, var(--ash-color), var(--ash-light)) !important;
+          color: #fff !important;
+          font-weight: 400;
+          border-bottom: none;
+          padding: 4px 6px;
+          font-size: 0.85rem;
+          text-align: center;
+          vertical-align: middle;
+        }
+
+        /* First and last th border radius */
+        .table thead tr th:first-child {
+          border-top-left-radius: 8px;
+        }
+
+        .table thead tr th:last-child {
+          border-top-right-radius: 8px;
+        }
+
+        /* Table styling */
+        .table {
+          border-collapse: separate;
+          border-spacing: 0;
+          width: 100%;
+          margin-bottom: 1rem;
+          background-color: transparent;
+        }
+
+        /* Table cell padding */
+        .table td {
+          padding: 12px 8px;
+          vertical-align: middle;
+        }
+
+        /* Hover effect on table rows */
+        .table tbody tr:hover {
+          background-color: rgba(108, 117, 125, 0.05);
+        }
+
+        /* Responsive table shadow */
+        .table-responsive {
+          border-radius: 8px;
+          box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+
+        .btn-outline-secondary {
+          border-color: var(--light-green);
+          color: #123b83;
+
+          transition: all 0.3s ease;
+        }
+
+        .btn-outline-secondary:hover {
+          background: linear-gradient(to right, var(--light-green), var(--light-green-light));
+          border-color: var(--light-green);
+          color: #123b83;
+          transform: translateY(-1px);
+          box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        .card-header {
+          position: relative;
+        }
+
+        /* Table styling enhancements */
+        .table {
+          margin-bottom: 0;
+          background-color: white;
+        }
+
+        .table thead th {
+          background: linear-gradient(135deg, var(--ash-color), var(--ash-light));
+          color: #fff !important;
+          font-weight: 500;
+          border-bottom: none;
+          padding: 12px 8px;
+          vertical-align: middle;
+        }
+
+        .table tbody tr:hover {
+          background-color: rgba(144, 238, 144, 0.1);
+        }
+
+        .table td {
+          vertical-align: middle;
+          padding: 12px 8px;
+        }
+
+        /* Button group styling */
+        .btn-group {
+          display: inline-flex;
+          gap: 0.5rem;
+        }
+
+        .btn-sm {
+          padding: 0.25rem 0.5rem;
+          font-size: 0.875rem;
+          border-radius: 15px;
+        }
+
+        /* Table container styling */
+        .table-responsive {
+          border-radius: 8px;
+          box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+          margin-top: 1rem;
+        }
+
+        /* Empty state styling */
+        .text-muted {
+          color: #12213f !important;
+          font-style: italic;
+          padding: 1rem;
+        }
+
+        /* Classic Table Styling */
+        .classic-table {
+          border: 1px solid rgba(10, 42, 102, 0.18);
+          background-color: #ffffff;
+          margin-bottom: 1rem;
+        }
+
+        .classic-table thead th {
+          background: black;
+          color: #fff !important;
+          font-weight: 400;
+          border-bottom: 1px solid rgba(10, 42, 102, 0.18);
+          padding: 4px 6px;
+          font-size: 0.85rem;
+          text-transform: none;
+          letter-spacing: 0.3px;
+        }
+
+        .classic-table tbody tr:nth-child(even) {
+          background-color: rgba(10, 42, 102, 0.05);
+        }
+
+        .classic-table td {
+          padding: 6px 8px;
+          border: 1px solid rgba(10, 42, 102, 0.18);
+          font-size: 0.85rem;
+        }
+
+        .classic-table tbody tr:hover {
+          background-color: #f2f7ff !important;
+        }
+
+        /* Section Title */
+        .section-title {
+          color: #12213f;
+          font-size: 1.1rem;
+          font-weight: 600;
+          padding-bottom: 0.5rem;
+          border-bottom: 2px solid rgba(10, 42, 102, 0.18);
+        }
+
+        /* Button Styling */
+        .btn-outline-primary {
+          color: #123b83;
+          border-color: #123b83;
+          background-color: transparent;
+          transition: all 0.3s ease;
+        }
+
+        .btn-outline-primary:hover {
+          color: #ffffff;
+          background-color: #123b83;
+          border-color: #123b83;
+        }
+
+        .btn-sm {
+          padding: 0.25rem 0.5rem;
+          font-size: 0.875rem;
+        }
+
+        /* Alert Styling */
+        .alert-info {
+          background-color: rgba(10, 42, 102, 0.05);
+          border-color: rgba(10, 42, 102, 0.18);
+          color: #12213f;
+        }
+
+        /* Table Container */
+        .table-responsive {
+          border-radius: 4px;
+          box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Action Buttons Container */
+        .btn-group {
+          display: inline-flex;
+          gap: 0.5rem;
+        }
+
+        /* Navigation Button Styling */
+        .btn-group {
+          gap: 0 !important;
+          /* Remove the gap between buttons */
+        }
+
+        .btn-group .btn {
+          padding: 0.5rem 1rem;
+          /* Decrease padding to make buttons smaller */
+          font-size: 0.9rem;
+          /* Decrease font size */
+          flex: 1;
+          /* Make buttons take equal width */
+          text-transform: uppercase;
+          /* Make text uppercase */
+          font-weight: 500;
+          /* Make font slightly bolder */
+          letter-spacing: 0.3px;
+          /* Reduce letter spacing */
+        }
+
+        .btn-group .btn.active {
+          background-color: var(--light-green) !important;
+          color: #123b83 !important;
+          border-color: var(--light-green) !important;
+        }
+
+        .btn-group .btn:hover {
+          background-color: var(--light-green-light);
+          color: #123b83;
+          border-color: var(--light-green);
+        }
+
+        /* Button styling for all tables */
+        .table .btn,
+        .btn-group-sm .btn {
+          padding: 0.15rem 0.4rem;
+          font-size: 0.75rem;
+          line-height: 1.2;
+          border-radius: 0.2rem;
+          min-width: 60px;
+          margin-right: 2px;
+          white-space: nowrap;
+          display: inline-block;
+          text-align: center;
+        }
+
+        .btn-group .btn:last-child {
+          margin-right: 0;
+          min-width: fit-content;
+          /* Allow the delete button to fit its content */
+        }
+
+        /* Ensure consistent button text alignment */
+        .btn-group-sm .btn {
+          padding: 0.15rem 0.4rem;
+          white-space: nowrap;
+        }
+
+        /* Ensure the header styling is applied to classic tables */
+        .classic-table thead.table-header th {
+          background: linear-gradient(135deg, var(--ash-color), var(--ash-light)) !important;
+          color: white !important;
+          font-weight: 500;
+          border-bottom: none;
+          text-transform: none;
+        }
+
+        /* Override any conflicting styles */
+        .classic-table thead.table-header th {
+          background: linear-gradient(135deg, var(--ash-color), var(--ash-light)) !important;
+          color: white !important;
+        }
+
+        /* Custom button size */
+        .btn-xs {
+          padding: 0.1rem 0.3rem;
+          font-size: 0.75rem;
+          line-height: 1.2;
+          border-radius: 0.2rem;
+        }
+
+        .btn-group-sm .btn {
+          padding: 0.15rem 0.4rem;
+          font-size: 0.75rem;
+          line-height: 1.2;
+          border-radius: 0.2rem;
+        }
+
+        /* Main Navigation Tabs Styling */
+        .nav-tabs {
+          border-bottom: 8px solid #f74360;
+          margin-bottom: 40px;
+          background-color: rgba(10, 42, 102, 0.05);
+          box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .nav-tabs .nav-item {
+          flex: 1;
+          min-width: 300px;
+          /* Increased minimum width */
+        }
+
+        .nav-tabs .nav-link {
+          color: #12213f;
+          border: none;
+          padding: 70px 40px;
+          /* Increased padding for bigger height and width */
+          font-size: 52px;
+          /* Increased font size for bigger text */
+          font-weight: 700;
+          text-transform: uppercase;
+          letter-spacing: 3px;
+          text-align: center;
+          transition: all 0.3s ease;
+          position: relative;
+          background: white;
+          margin: 0 2px;
+          /* Add small gap between tabs */
+        }
+
+        .nav-tabs .nav-link i {
+          font-size: 64px;
+          /* Increased icon size */
+          display: block;
+          margin-bottom: 25px;
+          /* More space between icon and text */
+          color: #f74360;
+        }
+
+        .nav-tabs .nav-link:hover {
+          color: #f74360;
+          background-color: #fff;
+          transform: translateY(-5px);
+          box-shadow: 0 8px 25px rgba(0, 255, 127, 0.3);
+        }
+
+        .nav-tabs .nav-link.active {
+          color: white;
+          background: linear-gradient(145deg, #f74360, #d83550);
+          border: none;
+          box-shadow: 0 8px 30px rgba(0, 255, 127, 0.5);
+          transform: translateY(-5px) scale(1.05);
+          /* Make active tab slightly larger */
+        }
+
+        .nav-tabs .nav-link.active i {
+          color: white;
+        }
+
+        /* Container adjustments */
+        .container-fluid {
+          padding: 30px;
+        }
+
+        /* Card Header styling */
+        .card-header-custom {
+          background-color: white !important;
+          padding: 1rem;
+          border-bottom: 1px solid rgba(10, 42, 102, 0.18);
+          min-height: 60px !important;
+        }
+
+        .card-header-custom h5 {
+          color: #12213f;
+          font-size: 1.5rem;
+          font-weight: 600;
+          margin: 0;
+          line-height: 1.2;
+        }
+
+        /* Document View Button Specific Style */
+        .table .btn-primary {
+          background: linear-gradient(to right, #0a2a66, #071c45);
+          border: none;
+          color: white !important;
+          font-weight: bold;
+          box-shadow: 0 0 10px rgba(0, 123, 255, 0.4);
+          border-radius: 20px;
+        }
+
+        /* Keep existing styles */
+        .btn-group .btn {
+          border-color: var(--light-green) !important;
+          color: #123b83;
+          transition: all 0.3s ease;
+          border-radius: 20px;
+        }
+
+        .table .btn,
+        .btn-group-sm .btn {
+          padding: 0.15rem 0.4rem;
+          font-size: 0.75rem;
+          line-height: 1.2;
+          border-radius: 0.2rem;
+          min-width: 60px;
+          margin-right: 2px;
+          white-space: nowrap;
+          display: inline-block;
+          text-align: center;
+        }
+
+        .btn-success {
+          background: linear-gradient(to right, var(--light-green), var(--light-green-light)) !important;
+          border: none;
+          color: #123b83 !important;
+          font-weight: bold;
+          box-shadow: 0 0 10px var(--light-green-glow);
+          border-radius: 20px;
+        }
+
+        /* Stronger: Standardize all text in More tab */
+        #more,
+        #more * {
+          font-size: 1rem !important;
+          color: #12213f !important;
+          font-family: 'Segoe UI', Arial, sans-serif !important;
+          font-weight: 400 !important;
+        }
+
+        .content-section,
+        .content-section * {
+          font-size: 1rem !important;
+
+          color: #12213f !important;
+          font-family: 'Segoe UI', Arial, sans-serif !important;
+          font-weight: 400 !important;
+        }
+
+        .table .btn-info {
+          background-color: #123b83 !important;
+          color: #fff !important;
+          border-color: #123b83 !important;
+        }
+
+        .table .btn-success {
+          background-color: #123b83 !important;
+          color: #fff !important;
+          border-color: #123b83 !important;
+        }
+
+        /* Ensure section headers on dark bars are readable */
+        #personal .card-header h5,
+        #personal .card-header h5 *,
+        #personal .card-header,
+        #personal .card-header * {
+          color: #fff !important;
+        }
+
+        /* Personal section action buttons */
+        #personal .btn-info {
+          background-color: #123b83 !important;
+          border-color: #123b83 !important;
+          color: #fff !important;
+        }
+
+        #personal .btn-info:hover,
+        #personal .btn-info:focus {
+          background-color: #071c45 !important;
+          border-color: #071c45 !important;
+          color: #fff !important;
+        }
+
+        #more .section-title {
+          font-weight: 700 !important;
+          font-size: 1.15rem !important;
+          color: #123b83 !important;
+          border-bottom: 2px solid rgba(10, 42, 102, 0.18);
+          padding-bottom: 0.5rem;
+          display: inline-block;
+        }
+
+        #more .btn-primary,
+        #more .btn-success,
+        #more .btn-info,
+        #more .btn-danger,
+        #more .btn-secondary,
+        #more .btn-download,
+        #more .btn-back {
+          color: #fff !important;
+          transition: color 0.2s ease !important;
+        }
+
+        #more .btn-primary:hover,
+        #more .btn-success:hover,
+        #more .btn-danger:hover,
+        #more .btn-back:hover {
+          color: #fff !important;
+        }
+
+        #more .btn-info:hover,
+        #more .btn-secondary:hover,
+        #more .btn-download:hover {
+          color: #000 !important;
+        }
+
+        /* Keep Edit buttons readable on light warning background */
+        #more .btn-warning {
+          color: #111 !important;
+        }
+
+        /* Keep table headers readable inside #more section */
+        #more .table thead th,
+        #more .table thead th * {
+          color: #fff !important;
+        }
+
+        #more .section-title {
+          font-weight: 700 !important;
+          font-size: 1.15rem !important;
+          color: #123b83 !important;
+          border-bottom: 2px solid rgba(10, 42, 102, 0.18);
+          padding-bottom: 0.5rem;
+          display: inline-block;
+        }
+
+        /* Keep top navigation tabs inside card on mobile */
+        .employee-nav-group {
+          display: flex !important;
+          width: 100%;
+          gap: 0 !important;
+          flex-wrap: nowrap;
+        }
+
+        .employee-nav-group .employee-nav-btn {
+          flex: 1 1 0 !important;
+          min-width: 0 !important;
+          padding: 0.45rem 0.25rem !important;
+          font-size: 0.72rem !important;
+          letter-spacing: 0 !important;
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
+        }
+
+        @media (max-width: 768px) {
+          .employee-nav-group .employee-nav-btn {
+            padding: 0.4rem 0.15rem !important;
+            font-size: 0.65rem !important;
+          }
+        }
+      </style>
+
+      <script>
+        // --- Overlapping Leave Dates Validation ---
+        let approvedLeaveDates = {};
+        let pendingLeaveDates = {};
+        try {
+          approvedLeaveDates = window.approvedLeaveDatesRaw || {};
+          if (typeof approvedLeaveDates === 'string') {
+            approvedLeaveDates = JSON.parse(approvedLeaveDates);
+          }
+          pendingLeaveDates = window.pendingLeaveDatesRaw || {};
+          if (typeof pendingLeaveDates === 'string') {
+            pendingLeaveDates = JSON.parse(pendingLeaveDates);
+          }
+        } catch (e) {
+          approvedLeaveDates = {};
+          pendingLeaveDates = {};
+        }
+        console.log('Approved leave dates array updated to dictionary:', approvedLeaveDates);
+        document.addEventListener('DOMContentLoaded', function () {
+          // Get all nav buttons and content sections
+          const navButtons = document.querySelectorAll('.employee-nav-btn');
+          const contentSections = document.querySelectorAll('.content-section');
+
+          // Function to show a section
+          function showSection(targetId) {
+            const targetElement = document.getElementById(targetId);
+            if (!targetElement) return;
+
+            // Find if the target is a content section or inside one
+            const parentSection = targetElement.closest('.content-section');
+            const sectionId = parentSection ? parentSection.id : targetId;
+
+            // Hide all sections
+            contentSections.forEach(section => {
+              section.style.display = 'none';
+            });
+
+            // Remove active class from all nav buttons
+            navButtons.forEach(button => {
+              button.classList.remove('active');
+            });
+
+            // Show the selected section
+            const selectedSection = document.getElementById(sectionId);
+            if (selectedSection) {
+              selectedSection.style.display = 'block';
+            }
+
+            // Add active class to the correct nav button
+            const activeButton = document.querySelector(`[data-section="${sectionId}"]`);
+            if (activeButton) {
+              activeButton.classList.add('active');
+            }
+
+            // If it's a deep link, scroll to it after a short delay
+            if (parentSection && targetElement !== parentSection) {
+              setTimeout(() => {
+                targetElement.scrollIntoView({ behavior: 'smooth', block: 'start' });
+              }, 100);
+            }
+          }
+
+          // Add click event listeners to nav buttons
+          navButtons.forEach(button => {
+            button.addEventListener('click', function () {
+              const sectionId = this.getAttribute('data-section');
+              showSection(sectionId);
+              // Update URL hash
+              window.location.hash = sectionId;
+            });
+          });
+
+          // Show section based on active_tab param, URL hash or default to personal
+          const urlParams = new URLSearchParams(window.location.search);
+          const activeTab = urlParams.get('active_tab');
+          const hash = window.location.hash.substring(1);
+
+          if (activeTab) {
+            showSection(activeTab);
+          } else if (hash) {
+            showSection(hash);
+          } else {
+            showSection('personal');
+          }
+        });
+
+        function confirmPayDelete(payId) {
+          if (confirm('Are you sure you want to delete this pay information?')) {
+            const form = document.createElement('form');
+            form.method = 'POST';
+            form.action = "{% url 'pay_delete' 0 %}".replace('0', payId);
+
+            const csrfToken = document.createElement('input');
+            csrfToken.type = 'hidden';
+            csrfToken.name = 'csrfmiddlewaretoken';
+            csrfToken.value = '{{ csrf_token }}';
+            form.appendChild(csrfToken);
+
+            document.body.appendChild(form);
+            form.submit();
+          }
+        }
+
+        function confirmDelete(assignmentId) {
+          if (confirm('Are you sure you want to delete this project assignment?')) {
+            const form = document.createElement('form');
+            form.method = 'POST';
+            form.action = "{% url 'employee_project_assignment_delete' 0 %}".replace('0', assignmentId);
+
+            const csrfToken = document.createElement('input');
+            csrfToken.type = 'hidden';
+            csrfToken.name = 'csrfmiddlewaretoken';
+            csrfToken.value = '{{ csrf_token }}';
+            form.appendChild(csrfToken);
+
+            document.body.appendChild(form);
+            form.submit();
+          }
+        }
+        function toggleExtra(className, btn) {
+          const extras = document.querySelectorAll('.' + className);
+          extras.forEach(el => {
+            el.classList.toggle('d-none');
+          });
+          if (extras[0].classList.contains('d-none')) {
+            btn.innerText = btn.innerText.replace('Hide', 'View All');
+          } else {
+            btn.innerText = btn.innerText.replace('View All', 'Hide');
+          }
+        }
+
+        function toggleAllMarginRows(masterCheckbox) {
+          const rowCheckboxes = document.querySelectorAll('.margin-row-checkbox');
+          rowCheckboxes.forEach(box => {
+            box.checked = masterCheckbox.checked;
+          });
+        }
+
+        function submitSelectedMarginReports(format) {
+          const selectedRows = document.querySelectorAll('.margin-row-checkbox:checked');
+          if (!selectedRows.length) {
+            alert('Please select at least one row to download.');
+            return;
+          }
+          const formatField = document.getElementById('marginDownloadFormat');
+          const form = document.getElementById('bulkMarginDownloadForm');
+          if (!formatField || !form) {
+            return;
+          }
+          formatField.value = format;
+          form.submit();
+        }
+
+        // Leave day counter
+        document.addEventListener('DOMContentLoaded', function () {
+          const startDateInput = document.getElementById('{{ leave_form.start_date.id_for_label }}');
+          const endDateInput = document.getElementById('{{ leave_form.end_date.id_for_label }}');
+          const halfDayCheckbox = document.getElementById('{{ leave_form.is_half_day.id_for_label }}');
+          const leaveTypeSelect = document.getElementById('{{ leave_form.leave_type.id_for_label }}');
+          const halfDayDateContainer = document.getElementById('halfDayDateContainer');
+          const halfDayDateInput = document.getElementById('{{ leave_form.half_day_date.id_for_label }}');
+          const dayCount = document.getElementById('dayCount');
+          const dayCounter = document.getElementById('dayCounter');
+          const compOffRemaining = parseFloat('{{ comp_off_balance.remaining|default_if_none:"0" }}') || 0;
+
+          const holidayList = {% if holiday_list %}{{ holiday_list| safe }}{% else %}[]{% endif %};
+        let currentTotalDays = 0;
+
+        function getCurrentSandwichCount(periodName) {
+          // Calculate current sandwich count from displayed leave applications by period
+          let sandwichCount = 0;
+          const leaveRows = document.querySelectorAll('tbody tr');
+
+          leaveRows.forEach(row => {
+            const statusCell = row.querySelector('td:nth-child(6)'); // Status column
+            const sandwichBadge = row.querySelector('.badge.bg-warning'); // Sandwich badge
+            const startDateCell = row.querySelector('td:nth-child(1)'); // Start date column
+
+            if (statusCell && sandwichBadge && startDateCell) {
+              const status = statusCell.textContent.trim().toLowerCase();
+              const startDateText = startDateCell.textContent.trim();
+
+              // Extract month from start date to determine period
+              const monthMatch = startDateText.match(/(\w+)\s+\d+/);
+              if (monthMatch) {
+                const month = monthMatch[1];
+                const monthNum = new Date(month + ' 1, 2026').getMonth() + 1;
+
+                // Check if this leave is in the same period
+                const isSamePeriod = (periodName === 'Jan-Jun' && monthNum >= 1 && monthNum <= 6) ||
+                  (periodName === 'Jul-Dec' && monthNum >= 7 && monthNum <= 12);
+
+                // Only count approved sandwich leaves in the same period
+                if (status === 'approved' && isSamePeriod) {
+                  sandwichCount++;
+                }
+              }
+            }
+          });
+
+          return sandwichCount;
+        }
+
+        function recalculateDays() {
+          // Recalculate days when sandwich count might have changed
+          const startDate = startDateInput.value;
+          const endDate = endDateInput.value;
+          if (startDate && endDate) {
+            calculateDays();
+          }
+        }
+
+        function calculateDays() {
+          const startDate = startDateInput.value;
+          const endDate = endDateInput.value;
+          const isHalfDay = halfDayCheckbox && halfDayCheckbox.checked;
+          const isCompOff = leaveTypeSelect && leaveTypeSelect.value === 'comp_off';
+          const dateRangeDays = (startDate && endDate) ? (Math.floor((new Date(endDate) - new Date(startDate)) / 86400000) + 1) : 0;
+
+          if (halfDayDateContainer && halfDayDateInput) {
+            if (isHalfDay && startDate && endDate && dateRangeDays >= 2) {
+              halfDayDateContainer.style.display = 'block';
+              halfDayDateInput.required = true;
+
+              const previousValue = halfDayDateInput.value;
+              while (halfDayDateInput.options.length > 1) {
+                halfDayDateInput.remove(1);
+              }
+
+              const rangeStart = new Date(startDate);
+              const rangeEnd = new Date(endDate);
+              let cursor = new Date(rangeStart);
+
+              while (cursor <= rangeEnd) {
+                const year = cursor.getFullYear();
+                const month = String(cursor.getMonth() + 1).padStart(2, '0');
+                const day = String(cursor.getDate()).padStart(2, '0');
+                const value = `${year}-${month}-${day}`;
+                const label = `${day}-${month}-${year}`;
+                const dayOfWeek = cursor.getDay();
+
+                if (dayOfWeek === 0 || dayOfWeek === 6) {
+                  cursor.setDate(cursor.getDate() + 1);
+                  continue;
+                }
+
+                const option = document.createElement('option');
+                option.value = value;
+                option.textContent = label;
+                halfDayDateInput.appendChild(option);
+
+                cursor.setDate(cursor.getDate() + 1);
+              }
+
+              if (previousValue && previousValue >= startDate && previousValue <= endDate) {
+                halfDayDateInput.value = previousValue;
+              } else {
+                halfDayDateInput.value = '';
+              }
+            } else {
+              halfDayDateContainer.style.display = 'none';
+              halfDayDateInput.required = false;
+            }
+          }
+
+          if (startDate && endDate) {
+            let start = new Date(startDate);
+            let end = new Date(endDate);
+
+            if (end >= start) {
+              let diffDays = 0;
+              let totalDays = 0;
+              let curr = new Date(start);
+
+              // User-side preview counts full calendar days (including weekends/holidays).
+              while (curr <= end) {
+                const dayOfWeek = curr.getDay(); // 0=Sunday, 6=Saturday
+
+                // Format to YYYY-MM-DD locally
+                const year = curr.getFullYear();
+                const month = String(curr.getMonth() + 1).padStart(2, '0');
+                const day = String(curr.getDate()).padStart(2, '0');
+                const dateString = `${year}-${month}-${day}`;
+
+                totalDays++;
+                diffDays++;
+                curr.setDate(curr.getDate() + 1);
+              }
+
+              if (isHalfDay) {
+                diffDays -= 0.5;
+                if (diffDays < 0) diffDays = 0;
+              }
+
+              // Display the days count
+              dayCount.textContent = diffDays;
+
+              if (isCompOff && diffDays > compOffRemaining) {
+                dayCount.innerHTML += ` <span class="text-danger fw-bold">(Only ${compOffRemaining} comp-off available)</span>`;
+              }
+              dayCounter.style.display = 'block';
+
+              // Show bridge information only in user UI.
+              checkBridgeLeave(startDate, endDate);
+            } else {
+              dayCounter.style.display = 'none';
+              hideBridgeAlert();
+            }
+          } else if (startDate && isHalfDay) {
+            // If only start date is selected and half day is checked, assume 0.5
+            dayCount.textContent = "0.5";
+            dayCounter.style.display = 'block';
+          } else {
+            dayCounter.style.display = 'none';
+            hideBridgeAlert();
+          }
+        }
+
+        function checkBridgeLeave(startDate, endDate) {
+          // Check if this leave bridges non-working days between working days.
+          let hasInternalNonWorking = false;
+          let hasWorkingBeforeGap = false;
+          let hasWorkingAfterGap = false;
+
+          let start = new Date(startDate);
+          let end = new Date(endDate);
+          let curr = new Date(start);
+
+          while (curr <= end) {
+            const dayOfWeek = curr.getDay();
+            const year = curr.getFullYear();
+            const month = String(curr.getMonth() + 1).padStart(2, '0');
+            const day = String(curr.getDate()).padStart(2, '0');
+            const dateString = `${year}-${month}-${day}`;
+
+            // Check if current day is weekend or holiday
+            if (dayOfWeek === 0 || dayOfWeek === 6 || holidayList.includes(dateString)) {
+              hasInternalNonWorking = true;
+
+              // Check if there are working days before this gap
+              let check = new Date(start);
+              while (check < curr) {
+                const checkDayOfWeek = check.getDay();
+                const checkYear = check.getFullYear();
+                const checkMonth = String(check.getMonth() + 1).padStart(2, '0');
+                const checkDay = String(check.getDate()).padStart(2, '0');
+                const checkDateString = `${checkYear}-${checkMonth}-${checkDay}`;
+
+                if (checkDayOfWeek !== 0 && checkDayOfWeek !== 6 && !holidayList.includes(checkDateString)) {
+                  hasWorkingBeforeGap = true;
+                  break;
+                }
+                check.setDate(check.getDate() + 1);
+              }
+
+              // Check if there are working days after this gap
+              check = new Date(curr);
+              check.setDate(check.getDate() + 1);
+              while (check <= end) {
+                const checkDayOfWeek = check.getDay();
+                const checkYear = check.getFullYear();
+                const checkMonth = String(check.getMonth() + 1).padStart(2, '0');
+                const checkDay = String(check.getDate()).padStart(2, '0');
+                const checkDateString = `${checkYear}-${checkMonth}-${checkDay}`;
+
+                if (checkDayOfWeek !== 0 && checkDayOfWeek !== 6 && !holidayList.includes(checkDateString)) {
+                  hasWorkingAfterGap = true;
+                  break;
+                }
+                check.setDate(check.getDate() + 1);
+              }
+              break;
+            }
+            curr.setDate(curr.getDate() + 1);
+          }
+
+          const isBridgeLeave = hasInternalNonWorking && hasWorkingBeforeGap && hasWorkingAfterGap;
+
+          if (isBridgeLeave) {
+            showBridgeAlert();
+          } else {
+            hideBridgeAlert();
+          }
+        }
+
+        function showBridgeAlert() {
+          // Remove existing alert if any
+          hideBridgeAlert();
+
+          // Create bridge alert
+          const alertDiv = document.createElement('div');
+          alertDiv.id = 'bridgeAlert';
+          alertDiv.className = 'alert alert-danger mt-3';
+          alertDiv.innerHTML = `
+      <strong>Bridge Leave Notice:</strong> Your selected range spans a weekend/holiday between working days. 
+      Final sandwich deduction is decided by admin during approval.
+    `;
+
+          // Insert after the day counter
+          const dayCounter = document.getElementById('dayCounter');
+          if (dayCounter && dayCounter.parentNode) {
+            dayCounter.parentNode.insertBefore(alertDiv, dayCounter.nextSibling);
+          }
+        }
+
+        function hideBridgeAlert() {
+          const existingAlert = document.getElementById('bridgeAlert');
+          if (existingAlert) {
+            existingAlert.remove();
+          }
+        }
+
+        if (startDateInput && endDateInput) {
+          const handleDateChange = function () {
+            calculateDays();
+            checkLeaveOverlap();
+          };
+          startDateInput.addEventListener('change', handleDateChange);
+          startDateInput.addEventListener('input', handleDateChange);
+          endDateInput.addEventListener('change', handleDateChange);
+          endDateInput.addEventListener('input', handleDateChange);
+        }
+        // Check overlap when modal opens and reset any stale warning
+        document.getElementById('applyLeaveModal').addEventListener('shown.bs.modal', function () {
+          hideOverlapAlert();
+          enableSubmit();
+          checkLeaveOverlap();
+        });
+        if (halfDayCheckbox) {
+          halfDayCheckbox.addEventListener('change', function () {
+            calculateDays();
+            checkLeaveOverlap();
+          });
+        }
+        if (halfDayDateInput) {
+          halfDayDateInput.addEventListener('change', function () {
+            calculateDays();
+            checkLeaveOverlap();
+          });
+        }
+
+        // Watch for changes in the leave applications table (when leaves are cancelled)
+        const leaveTable = document.querySelector('tbody');
+        if (leaveTable) {
+          const observer = new MutationObserver(function (mutations) {
+            mutations.forEach(function (mutation) {
+              if (mutation.type === 'childList' || mutation.type === 'characterData') {
+                // Table changed, recalculate days
+                setTimeout(recalculateDays, 100); // Small delay to ensure DOM is updated
+              }
+            });
+          });
+
+          observer.observe(leaveTable, {
+            childList: true,    // Watch for added/removed nodes
+            subtree: true,      // Watch all descendants
+            characterData: true // Watch for text changes
+          });
+        }
+
+        // Prevent double submission of leave application
+        const leaveForm = document.getElementById('leaveApplicationForm');
+        const submitBtn = document.getElementById('submitLeaveBtn');
+
+        if (leaveForm && submitBtn) {
+          leaveForm.addEventListener('submit', function (e) {
+            // Only block submission for validation errors or overlap
+            const startDate = startDateInput.value;
+            const endDate = endDateInput.value;
+            const isHalfDay = halfDayCheckbox && halfDayCheckbox.checked;
+            const isCompOff = leaveTypeSelect && leaveTypeSelect.value === 'comp_off';
+            const dateRangeDays = (startDate && endDate) ? (Math.floor((new Date(endDate) - new Date(startDate)) / 86400000) + 1) : 0;
+            if (isHalfDay && dateRangeDays >= 2 && halfDayDateInput && !halfDayDateInput.value) {
+              e.preventDefault();
+              alert('Please select which date is the half day.');
+              return false;
+            }
+            if (isCompOff && dayCount) {
+              const requestedDays = parseFloat(dayCount.textContent) || 0;
+              if (requestedDays > compOffRemaining) {
+                e.preventDefault();
+                alert(`You have only ${compOffRemaining} comp-off available.`);
+                return false;
+              }
+            }
+            const halfDayDateInputVal = halfDayDateInput ? halfDayDateInput.value : null;
+
+            const selectedDates = getDateRangeArray(startDate, endDate);
+            const isHalfDayVal = halfDayCheckbox ? halfDayCheckbox.checked : false;
+            let overlapApproved = [];
+            let overlapPending = [];
+
+            selectedDates.forEach(date => {
+              const prevApproved = approvedLeaveDates[date] || 0;
+              const prevPending = pendingLeaveDates[date] || 0;
+              const reqWeight = getRequestedWeight(date, startDate, endDate, isHalfDayVal, halfDayDateInputVal);
+
+              if (prevApproved + reqWeight > 1.001) {
+                overlapApproved.push(date);
+              } else if (prevApproved + prevPending + reqWeight > 1.001) {
+                overlapPending.push(date);
+              }
+            });
+
+            if (overlapApproved.length > 0 || overlapPending.length > 0) {
+              e.preventDefault();
+              disableSubmit();
+              showOverlapAlert(overlapApproved, overlapPending);
+              return false;
+            }
+            // Disable the submit button to prevent double submission
+            submitBtn.disabled = true;
+            // Allow native form submission so browser shows loading indicator
+          });
+        }
+  });
+
+        function showFullRemark(text) {
+          document.getElementById('fullRemarkText').innerText = text;
+          new bootstrap.Modal(document.getElementById('remarkDetailModal')).show();
+        }
+
+        function showFullReason(text) {
+          document.getElementById('fullReasonText').innerText = text;
+          new bootstrap.Modal(document.getElementById('reasonDetailModal')).show();
+        }
+
+        function openCancelModal(pk) {
+          const form = document.getElementById('cancelRequestForm');
+          let url = "{% url 'leave_application_cancel_request' 0 %}".replace('0', pk);
+          form.action = url;
+          document.getElementById('cancellation_reason').value = '';
+          new bootstrap.Modal(document.getElementById('requestCancelModal')).show();
+        }
+
+        function getRequestedWeight(dateStr, startDateStr, endDateStr, isHalfDay, halfDayDateStr) {
+          if (!isHalfDay) return 1.0;
+          if (startDateStr === endDateStr) return 0.5;
+          if (halfDayDateStr && halfDayDateStr === dateStr) return 0.5;
+          if (!halfDayDateStr) return 0.5;
+          return 1.0;
+        }
+
+        // Restore missing functions for leave overlap validation
+        function checkLeaveOverlap() {
+          const startDate = document.getElementById('{{ leave_form.start_date.id_for_label }}').value;
+          const endDate = document.getElementById('{{ leave_form.end_date.id_for_label }}').value;
+          const isHalfDay = document.getElementById('{{ leave_form.is_half_day.id_for_label }}') ? document.getElementById('{{ leave_form.is_half_day.id_for_label }}').checked : false;
+          const halfDayDate = document.getElementById('{{ leave_form.half_day_date.id_for_label }}') ? document.getElementById('{{ leave_form.half_day_date.id_for_label }}').value : null;
+
+          if (!startDate || !endDate) return;
+
+          const selectedDates = getDateRangeArray(startDate, endDate);
+          let overlapApproved = [];
+          let overlapPending = [];
+
+          selectedDates.forEach(date => {
+            const prevApproved = approvedLeaveDates[date] || 0;
+            const prevPending = pendingLeaveDates[date] || 0;
+            const reqWeight = getRequestedWeight(date, startDate, endDate, isHalfDay, halfDayDate);
+
+            if (prevApproved + reqWeight > 1.001) {
+              overlapApproved.push(date);
+            } else if (prevApproved + prevPending + reqWeight > 1.001) {
+              overlapPending.push(date);
+            }
+          });
+
+          if (overlapApproved.length > 0 || overlapPending.length > 0) {
+            showOverlapAlert(overlapApproved, overlapPending);
+            disableSubmit();
+          } else {
+            hideOverlapAlert();
+            enableSubmit();
+          }
+        }
+
+        function getDateRangeArray(start, end) {
+          const dates = [];
+          let curr = new Date(start);
+          const last = new Date(end);
+          while (curr <= last) {
+            // Always format as YYYY-MM-DD
+            const year = curr.getFullYear();
+            const month = String(curr.getMonth() + 1).padStart(2, '0');
+            const day = String(curr.getDate()).padStart(2, '0');
+            dates.push(`${year}-${month}-${day}`);
+            curr.setDate(curr.getDate() + 1);
+          }
+          return dates;
+        }
+
+        function showOverlapAlert(overlappingApproved = null, overlappingPending = null) {
+          let alert = document.getElementById('overlapAlert');
+
+          // If arrays not passed, calculate them
+          if (!overlappingApproved || !overlappingPending) {
+            const startDate = document.getElementById('{{ leave_form.start_date.id_for_label }}').value;
+            const endDate = document.getElementById('{{ leave_form.end_date.id_for_label }}').value;
+            const isHalfDay = document.getElementById('{{ leave_form.is_half_day.id_for_label }}') ? document.getElementById('{{ leave_form.is_half_day.id_for_label }}').checked : false;
+            const halfDayDate = document.getElementById('{{ leave_form.half_day_date.id_for_label }}') ? document.getElementById('{{ leave_form.half_day_date.id_for_label }}').value : null;
+
+            const selectedDates = getDateRangeArray(startDate, endDate);
+            overlappingApproved = [];
+            overlappingPending = [];
+            selectedDates.forEach(date => {
+              const prevApproved = approvedLeaveDates[date] || 0;
+              const prevPending = pendingLeaveDates[date] || 0;
+              const reqWeight = getRequestedWeight(date, startDate, endDate, isHalfDay, halfDayDate);
+
+              if (prevApproved + reqWeight > 1.001) {
+                overlappingApproved.push(date);
+              } else if (prevApproved + prevPending + reqWeight > 1.001) {
+                overlappingPending.push(date);
+              }
+            });
+          }
+
+          let overlapText = '';
+          if (overlappingApproved.length > 0) {
+            overlapText += '<span style="font-size:0.95em;">Already <strong>approved</strong> on this date: <strong>' + overlappingApproved.join(', ') + '</strong></span>';
+          }
+          if (overlappingPending.length > 0) {
+            if (overlapText) overlapText += '<br>';
+            overlapText += '<span style="font-size:0.95em;">Already <strong>in pending</strong> on this date: <strong>' + overlappingPending.join(', ') + '</strong></span>';
+          }
+          if (!alert) {
+            alert = document.createElement('div');
+            alert.id = 'overlapAlert';
+            alert.className = 'alert alert-danger mt-3';
+            alert.innerHTML = overlapText;
+            const dayCounter = document.getElementById('dayCounter');
+            if (dayCounter) dayCounter.parentNode.insertBefore(alert, dayCounter.nextSibling);
+          } else {
+            alert.innerHTML = overlapText;
+          }
+          alert.style.display = 'block';
+        }
+
+        function hideOverlapAlert() {
+          const alert = document.getElementById('overlapAlert');
+          if (alert) alert.style.display = 'none';
+        }
+
+        function disableSubmit() {
+          const btn = document.getElementById('submitLeaveBtn');
+          if (btn) btn.disabled = true;
+        }
+
+        function enableSubmit() {
+          const btn = document.getElementById('submitLeaveBtn');
+          if (btn) btn.disabled = false;
+        }
+      </script>
+
+
+      {% endblock %}
+
+      {% block extra_js %}
+      <script>
+        document.addEventListener('DOMContentLoaded', function () {
+          // Move all modals to body to escape any relative/animated parent stacking context
+          const modalIds = ['photoActionModal', 'applyLeaveModal', 'holidayListModal', 'remarkDetailModal', 'requestCancelModal', 'reasonDetailModal'];
+          modalIds.forEach(id => {
+            const modal = document.getElementById(id);
+            if (modal) {
+              document.body.appendChild(modal);
+            }
+          });
+        });
+      </script>
+      {% endblock %}
+
+      {% block extra_content %}
+      <!-- Modals moved here to escape animated container stacking context -->
+      <div class="modal fade" id="holidayListModal" tabindex="-1" aria-labelledby="holidayListModalLabel"
+        aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+          <div class="modal-content holiday-modal-content">
+            <div class="modal-header border-0 pb-0">
+              <h5 class="modal-title fw-bold" id="holidayListModalLabel">
+                <i class="fas fa-calendar-alt me-2" style="color: #f74360;"></i> Holiday List 2026
+              </h5>
+              <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+              <div class="holiday-list">
+                {% for holiday in holidays_qs %}
+                <div class="holiday-item {% if holiday.is_past %}opacity-50{% endif %}">
+                  <div class="holiday-info d-flex align-items-center w-100">
+                    <div class="holiday-date flex-shrink-0" style="color: #12213f; font-weight: bold; width: 140px;">
+                      {{ holiday.formatted_date }}
+                    </div>
+                    <div class="holiday-name flex-grow-1" style="color: #12213f;">{{ holiday.occasion }}</div>
+                  </div>
+                  {% if holiday.is_optional %}
+                  <span class="holiday-optional">Optional</span>
+                  {% endif %}
+                </div>
+                {% empty %}
+                <p class="text-muted text-center py-4">No holidays found.</p>
+                {% endfor %}
+              </div>
+            </div>
+            <div class="modal-footer border-0 pt-0">
+              <button type="button" class="btn btn-secondary rounded-pill" data-bs-dismiss="modal">Close</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal fade" id="applyLeaveModal" tabindex="-1" aria-labelledby="applyLeaveModalLabel"
+        aria-hidden="true">
+        <div class="modal-dialog">
+          <div class="modal-content">
+            <div class="modal-header">
+              <h5 class="modal-title" id="applyLeaveModalLabel">Apply for Leave</h5>
+              <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="leaveApplicationForm" method="post" action="{% url 'leave_application_create' employee.pk %}"
+              enctype="multipart/form-data">
+              {% csrf_token %}
+              <div class="modal-body">
+                <div class="mb-3">
+                  <label for="{{ leave_form.leave_type.id_for_label }}" class="form-label">Leave Type</label>
+                  {{ leave_form.leave_type }}
+                </div>
+                <div class="row">
+                  <div class="col-md-6 mb-3">
+                    <label for="{{ leave_form.start_date.id_for_label }}" class="form-label">Start Date</label>
+                    {{ leave_form.start_date }}
+                  </div>
+                  <div class="col-md-6 mb-3">
+                    <label for="{{ leave_form.end_date.id_for_label }}" class="form-label">End Date</label>
+                    {{ leave_form.end_date }}
+                  </div>
+                </div>
+                <div class="mb-3 form-check">
+                  {{ leave_form.is_half_day }}
+                  <label class="form-check-label ms-1" for="{{ leave_form.is_half_day.id_for_label }}">
+                    <strong>Includes a Half Day</strong>
+                  </label>
+                  <div class="form-text mt-0">If checked, 0.5 days will be subtracted from the total duration (e.g., 2
+                    days
+                    becomes 1.5).</div>
+                </div>
+                <div class="mb-3" id="halfDayDateContainer" style="display: none;">
+                  <label for="{{ leave_form.half_day_date.id_for_label }}" class="form-label">Half Day Date</label>
+                  <select id="{{ leave_form.half_day_date.id_for_label }}" name="half_day_date" class="form-control">
+                    <option value="">Select a date</option>
+                  </select>
+                  <div class="form-text">Select which date is the half day.</div>
+                </div>
+                <div class="mb-3">
+                  <div class="alert alert-info" id="dayCounter" style="display: none;">
+                    <strong>Days:</strong> <span id="dayCount">0</span>
+                  </div>
+                </div>
+                <div class="mb-3">
+                  <label for="{{ leave_form.reason.id_for_label }}" class="form-label">Reason</label>
+                  {{ leave_form.reason }}
+                </div>
+                {% if doc_upload_required %}
+                <div class="mb-3">
+                  <label for="{{ leave_form.document.id_for_label }}" class="form-label">Upload Leave Document <span
+                      class="text-danger">*</span></label>
+                  {{ leave_form.document }}
+                  <div class="form-text">Allowed formats: Images, PDF, DOC, DOCX. (Required under company policy)</div>
+                </div>
+                {% endif %}
+              </div>
+              <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="submit" id="submitLeaveBtn" class="btn btn-primary">Submit Application</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal fade" id="remarkDetailModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+          <div class="modal-content">
+            <div class="modal-header">
+              <h5 class="modal-title">Admin Remarks</h5>
+              <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+              <p id="fullRemarkText" style="white-space: pre-wrap;"></p>
+            </div>
+            <div class="modal-footer">
+              <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal fade" id="reasonDetailModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+          <div class="modal-content">
+            <div class="modal-header">
+              <h5 class="modal-title">Leave Reason</h5>
+              <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+              <p id="fullReasonText" style="white-space: pre-wrap;" class="text-dark"></p>
+            </div>
+            <div class="modal-footer">
+              <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal fade" id="requestCancelModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+          <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+              <h5 class="modal-title">Request Leave Cancellation</h5>
+              <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"
+                aria-label="Close"></button>
+            </div>
+            <form id="cancelRequestForm" method="post">
+              {% csrf_token %}
+              <div class="modal-body">
+                <p>Are you sure you want to request cancellation for this leave?</p>
+                <div class="mb-3">
+                  <label for="cancellation_reason" class="form-label">Reason for Cancellation (Optional)</label>
+                  <textarea name="cancellation_reason" id="cancellation_reason" class="form-control" rows="3"
+                    placeholder="Enter reason here..."></textarea>
+                </div>
+              </div>
+              <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="submit" class="btn btn-danger">Confirm Cancellation Request</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+
+
+      {% if user.pk == employee.pk or user.is_staff or user.is_superuser %}
+      <!-- Profile Photo Actions Modal -->
+      <div class="modal" id="photoActionModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static">
+        <div class="modal-dialog modal-dialog-centered">
+          <div class="modal-content border-0 shadow-lg" style="border-radius: 20px; overflow: hidden;">
+            <div class="modal-body p-0">
+              <div class="position-relative">
+                {% if employee.profile_picture %}
+                <img src="{{ employee.profile_picture.url }}" class="w-100"
+                  style="max-height: 500px; object-fit: contain; background: #000;">
+                {% else %}
+                <div class="w-100 py-5 text-center bg-light">
+                  <i class="fas fa-user fa-5x text-muted"></i>
+                  <p class="mt-3 text-muted">No profile picture set</p>
+                </div>
+                {% endif %}
+                <button type="button" class="btn-close btn-close-white position-absolute top-0 end-0 m-3 shadow-none"
+                  data-bs-dismiss="modal"></button>
+              </div>
+
+              <div class="p-4 bg-white text-center">
+                <h5 class="fw-bold mb-3">Manage Profile Photo</h5>
+                <div class="d-flex justify-content-center gap-2">
+                  <form action="{% url 'profile_picture_upload_admin' employee.pk %}" method="post"
+                    enctype="multipart/form-data" id="photoUploadForm">
+                    {% csrf_token %}
+                    <input type="file" name="profile_picture" id="photoInput" class="d-none" accept="image/*"
+                      onchange="this.form.submit()">
+                    <button type="button" class="btn btn-primary px-4 rounded-pill"
+                      style="position: relative; z-index: 3000 !important; pointer-events: all !important;"
+                      onclick="console.log('Edit Photo clicked'); document.getElementById('photoInput').click();">
+                      <i class="fas fa-edit me-2"></i> Edit Photo
+                    </button>
+                  </form>
+
+                  {% if employee.profile_picture %}
+                  <form action="{% url 'profile_picture_delete_admin' employee.pk %}" method="post" class="d-inline"
+                    onsubmit="console.log('Delete Form submitted'); return confirm('Are you sure you want to delete this profile picture?')">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-outline-danger px-4 rounded-pill"
+                      style="position: relative; z-index: 3000 !important; pointer-events: all !important;">
+                      <i class="fas fa-trash-alt me-2"></i> Delete
+                    </button>
+                  </form>
+                  {% endif %}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      {% endif %}
+
+      {% endblock %}

@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Insurance Premium Details{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="card detail-card">
+        <div class="card-header detail-card-header d-flex justify-content-between align-items-center">
+            <h2 class="mb-0">Insurance Premium Details</h2>
+            <div>
+                <a href="{% url 'employee_dashboard' insurance.employee.pk %}#more" class="btn btn-outline-light btn-sm">Back</a>
+                {% if request.user.is_superuser or request.user.is_staff %}
+                <a href="{% url 'insurance_premium_update' insurance.pk %}" class="btn btn-warning btn-sm">Edit</a>
+                <button type="button" class="btn btn-danger btn-sm" data-bs-toggle="modal" data-bs-target="#deleteInsuranceModal">Delete</button>
+                {% endif %}
+            </div>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table detail-table">
+                    <tbody>
+                        <tr>
+                            <th>Employee</th>
+                            <td>{{ insurance.employee.first_name }} {{ insurance.employee.last_name }}</td>
+                        </tr>
+                        <tr>
+                            <th>Health Card ID</th>
+                            <td>{{ insurance.health_card_id }}</td>
+                        </tr>
+                        <tr>
+                            <th>Yearly Premium Amount</th>
+                            <td>₹{{ insurance.premium_amount }}</td>
+                        </tr>
+                        <tr>
+                            <th>Premium Start Date</th>
+                            <td>{{ insurance.premium_start_date|date:"F d, Y" }}</td>
+                        </tr>
+                        <tr>
+                            <th>Premium End Date</th>
+                            <td>{{ insurance.premium_end_date|date:"F d, Y" }}</td>
+                        </tr>
+                        <tr>
+                            <th>Created</th>
+                            <td>{{ insurance.insert_date_time|date:"F d, Y g:i A" }}</td>
+                        </tr>
+                        <tr>
+                            <th>Last Updated</th>
+                            <td>{{ insurance.update_date_time|date:"F d, Y g:i A" }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div class="modal fade" id="deleteInsuranceModal" tabindex="-1" aria-labelledby="deleteInsuranceModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="deleteInsuranceModalLabel">Confirm Delete</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                Are you sure you want to delete this insurance premium record?
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <form method="post" action="{% url 'insurance_premium_delete' insurance.pk %}" style="display: inline;">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger">Delete</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

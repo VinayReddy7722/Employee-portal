@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container py-4">
+    <h4>Employment Details for {{ employee.full_name }}</h4>
+    <a href="{% url 'employment_details_add' employee.pk %}" class="btn btn-success mb-3">Add Employment Detail</a>
+    <table class="table table-bordered">
+        <thead>
+            <tr>
+                <th class="text-center">Previous Company</th>
+                <th class="text-center">Designation</th>
+                <th class="text-center">Description</th>
+                <th class="text-center">Start Date</th>
+                <th class="text-center">End Date</th>
+                <th class="text-center">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for detail in details %}
+            <tr>
+                <td class="text-center">{{ detail.previous_company }}</td>
+                <td class="text-center">{{ detail.designation }}</td>
+                <td class="text-center">{{ detail.description }}</td>
+                <td class="text-center">{{ detail.start_month|default:"-" }}</td>
+                <td class="text-center">{{ detail.end_month|default:"-" }}</td>
+                <td class="text-center">
+                    <a href="{% url 'employment_details_view' detail.pk %}" class="btn btn-info btn-sm"
+                        title="View">View</a>
+                    <a href="{% url 'employment_details_edit' detail.pk %}" class="btn btn-primary btn-sm"
+                        title="Edit">Edit</a>
+                    <a href="{% url 'employment_details_delete' detail.pk %}" class="btn btn-danger btn-sm"
+                        title="Delete">Delete</a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="6" class="text-center">No employment details found.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

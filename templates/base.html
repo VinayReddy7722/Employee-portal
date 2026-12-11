@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee Management System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="{% static 'css/custom.css' %}?v=brand-20260415-2" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
+    <style>
+        :root {
+            --brand-navy: #0a2a66;
+            --brand-navy-deep: #071c45;
+            --brand-navy-soft: #123b83;
+            --brand-coral: #f74360;
+            --brand-coral-deep: #d83550;
+            --brand-coral-soft: #ffe7eb;
+            --brand-ink: #12213f;
+            --brand-muted: #5f6f8f;
+            --brand-border: rgba(10, 42, 102, 0.12);
+            --brand-surface: rgba(255, 255, 255, 0.9);
+            --brand-surface-strong: #ffffff;
+            --brand-bg: #f4f7fc;
+            --brand-shadow: 0 18px 40px rgba(8, 28, 68, 0.12);
+        }
+
+        body {
+            font-family: 'Outfit', Arial, sans-serif;
+            background:
+                radial-gradient(circle at top left, rgba(247, 67, 96, 0.08), transparent 28%),
+                radial-gradient(circle at right, rgba(10, 42, 102, 0.08), transparent 36%),
+                linear-gradient(180deg, #f9fbff 0%, var(--brand-bg) 100%);
+            color: var(--brand-ink);
+            min-height: 100vh;
+        }
+
+        .navbar {
+            padding: 0.9rem 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+            background: linear-gradient(135deg, rgba(7, 28, 69, 0.98), rgba(10, 42, 102, 0.94), rgba(18, 59, 131, 0.9));
+            box-shadow: 0 10px 28px rgba(7, 28, 69, 0.22);
+            backdrop-filter: blur(14px);
+        }
+
+        .navbar>.container {
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 24px;
+            background: rgba(255, 255, 255, 0.03);
+            padding: 0.35rem 1rem;
+        }
+
+        .navbar-brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.9rem;
+            font-size: 1rem;
+            color: #fff !important;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+        }
+
+        .navbar-brand img {
+            width: 116px;
+            height: auto;
+            display: block;
+            border-radius: 14px;
+            background: rgba(255, 255, 255, 0.96);
+            padding: 0.35rem 0.65rem;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.14);
+        }
+
+        .navbar-toggler {
+            border-color: rgba(255, 255, 255, 0.18);
+            box-shadow: none !important;
+        }
+
+        .navbar-nav .nav-link {
+            color: rgba(255, 255, 255, 0.84) !important;
+            font-weight: 600;
+            margin-left: 0.45rem;
+            padding: 0.72rem 1rem !important;
+            border-radius: 999px;
+            transition: all 0.2s ease;
+        }
+
+        .navbar-nav .nav-link.active,
+        .navbar-nav .nav-link:hover {
+            color: #fff !important;
+            background: rgba(247, 67, 96, 0.18);
+            box-shadow: inset 0 0 0 1px rgba(247, 67, 96, 0.22);
+        }
+
+        .main-content {
+            min-height: 80vh;
+            padding: 2.5rem 0 3rem;
+        }
+
+        .main-content.container {
+            position: relative;
+        }
+
+        .footer {
+            padding: 1.2rem 0 1.7rem;
+            color: var(--brand-muted);
+            text-align: center;
+            font-size: 0.95rem;
+        }
+
+        .alert {
+            border: 1px solid rgba(10, 42, 102, 0.08);
+            border-radius: 18px;
+            box-shadow: 0 12px 28px rgba(8, 28, 68, 0.08);
+        }
+
+        .shadow-card {
+            border-radius: 24px;
+            box-shadow: var(--brand-shadow);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--brand-navy) 0%, var(--brand-coral) 100%);
+            border: none;
+            box-shadow: 0 14px 28px rgba(10, 42, 102, 0.18);
+        }
+
+        .btn-primary:hover,
+        .btn-primary:focus {
+            background: linear-gradient(135deg, var(--brand-navy-deep) 0%, var(--brand-coral-deep) 100%);
+        }
+
+        .btn-secondary {
+            background: rgba(10, 42, 102, 0.08);
+            border: 1px solid rgba(10, 42, 102, 0.12);
+            color: var(--brand-navy);
+        }
+    </style>
+    {% block extra_css %}{% endblock %}
+    <link rel="icon" type="image/x-icon" href="{% static 'favicon.ico' %}">
+</head>
+
+<body>
+    {% include 'includes/navbar.html' %}
+    {% if messages %}
+    <div class="container mt-3" id="django-messages-container">
+        {% for message in messages %}
+        <div
+            class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} alert-dismissible fade show animate__animated animate__fadeInDown">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        {% endfor %}
+    </div>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const container = document.getElementById('django-messages-container');
+            if (container) {
+                setTimeout(function () {
+                    container.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }, 300); // short delay to override browser hash/anchor scrolling
+            }
+        });
+    </script>
+    {% endif %}
+
+    <div class="container main-content animate__animated animate__fadeIn">
+        {% block content %}{% endblock %}
+    </div>
+
+    {% block extra_content %}{% endblock %}
+
+    <style>
+        .card-header-custom,
+        .card-header,
+        .modal-header,
+        .table thead th,
+        .table th,
+        .custom-tab-item.active,
+        .nav-tabs .nav-link.active,
+        .btn-primary,
+        .btn-success,
+        .bg-primary,
+        .badge-primary {
+            color: #fff !important;
+        }
+
+        .card-header-custom,
+        .card-header,
+        .modal-header,
+        .nav-tabs .nav-link.active,
+        .custom-tab-item.active,
+        .btn-primary,
+        .btn-success,
+        .bg-primary,
+        .badge-primary {
+            background: linear-gradient(135deg, #071c45 0%, #0a2a66 58%, #f74360 100%) !important;
+            border-color: transparent !important;
+        }
+
+        .table thead th,
+        .table th {
+            background: linear-gradient(135deg, #071c45 0%, #123b83 100%) !important;
+            color: #fff !important;
+            border-color: rgba(10, 42, 102, 0.08) !important;
+        }
+
+        .section-title,
+        .nav-tabs .nav-link i,
+        .custom-tab-item,
+        .custom-tab-item i,
+        .text-primary {
+            color: #0a2a66 !important;
+        }
+
+        .nav-tabs .nav-link:hover,
+        .custom-tab-item:hover:not(.active),
+        .btn-info:hover,
+        .btn-warning:hover {
+            background: rgba(247, 67, 96, 0.08) !important;
+            color: #f74360 !important;
+        }
+
+        .btn-info,
+        .btn-warning,
+        .btn-outline-secondary,
+        .btn-outline-primary {
+            background: rgba(10, 42, 102, 0.06) !important;
+            color: #0a2a66 !important;
+            border-color: rgba(10, 42, 102, 0.16) !important;
+        }
+
+        .employee-stat-card.total,
+        .employee-stat-card.active,
+        .employee-stat-card.inactive {
+            border-color: rgba(10, 42, 102, 0.12) !important;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.95), rgba(239, 243, 251, 0.96)) !important;
+        }
+
+        .employee-stat-card.selected {
+            box-shadow: 0 0 0 2px rgba(247, 67, 96, 0.22) !important;
+        }
+
+        /* Flat color mode: remove gradients */
+        .navbar,
+        .card-header-custom,
+        .card-header,
+        .modal-header,
+        .table thead th,
+        .table th,
+        .custom-tab-item.active,
+        .nav-tabs .nav-link.active,
+        .btn-primary,
+        .btn-success,
+        .bg-primary,
+        .badge-primary {
+            background: #0a2a66 !important;
+            color: #fff !important;
+        }
+
+        .btn-danger {
+            background: #f74360 !important;
+            border-color: #f74360 !important;
+            color: #fff !important;
+        }
+    </style>
+
+    <div class="footer">
+        Built on the MLOPS visual system for a cleaner, professional workspace.
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const currentPath = window.location.pathname;
+            const navLinks = document.querySelectorAll('.navbar-nav .nav-link');
+            navLinks.forEach(link => link.classList.remove('active'));
+            navLinks.forEach(link => {
+                const href = link.getAttribute('href');
+                if (href && (currentPath === href || currentPath.startsWith(href + '/'))) {
+                    link.classList.add('active');
+                }
+            });
+        });
+
+        function confirmLogout(event) {
+            event.preventDefault();
+            if (confirm('Are you sure you want to logout?')) {
+                window.location.href = "{% url 'logout' %}";
+            }
+            return false;
+        }
+    </script>
+    {% block extra_js %}{% endblock %}
+</body>
+
+</html>

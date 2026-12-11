@@ -1,0 +1,203 @@
+﻿{% extends 'base.html' %}
+
+{% block content %}
+<style>
+    .container.py-4 {
+        padding-top: 1rem !important;
+        padding-bottom: 1rem !important;
+        max-width: 1200px !important;
+    }
+    
+    .card-header {
+       
+        border-bottom: none;
+        min-height: 50px;
+        display: flex;
+        align-items: center;
+        border-top-left-radius: 4px;
+        border-top-right-radius: 4px;
+        justify-content: center;
+    }
+    
+    .card-header h5 {
+        margin: 0;
+        font-size: 1.2rem;
+        font-weight: 600;
+        color: white;
+        line-height: 1.2;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        text-shadow: 1px 1px 2px rgba(0,0,0,0.2);
+        text-align: center;
+        width: 100%;
+        padding: 0.25rem;
+        background: linear-gradient(to right, #ffffff, #e0ffe0);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        border-bottom: 1px solid rgba(255,255,255,0.2);
+    }
+    
+    .section-title {
+        font-size: 1.2rem;
+        font-weight: 600;
+        color: #12213f;
+        margin-bottom: 1rem;
+        padding-bottom: 0.3rem;
+        border-bottom: 1px solid #f74360;
+    }
+
+    .card {
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        border: none;
+        background-color: #fff;
+    }
+
+    .card-body {
+        padding: 1rem;
+    }
+
+    dl.row {
+        margin-bottom: 0;
+        font-size: 0.9rem;
+    }
+
+    dt {
+        font-weight: 600;
+        font-size: 0.9rem;
+        color: #12213f;
+        padding: 0.4rem 0;
+    }
+
+    dd {
+        font-size: 0.9rem;
+        color: #12213f;
+        padding: 0.4rem 0;
+    }
+
+    .section-divider {
+        border-top: 1px solid rgba(10, 42, 102, 0.18);
+        margin: 1rem 0;
+    }
+
+    .money-value {
+        font-family: monospace;
+        font-size: 0.9rem;
+        color: #f74360;
+        font-weight: 600;
+    }
+
+    .boolean-value {
+        display: inline-block;
+        padding: 0.2rem 0.5rem;
+        border-radius: 3px;
+        font-size: 0.8rem;
+        font-weight: 600;
+    }
+
+    .boolean-true {
+        background-color: #d4edda;
+        color: #155724;
+    }
+
+    .boolean-false {
+        background-color: rgba(10, 42, 102, 0.05);
+        color: #12213f;
+    }
+
+    .timestamp {
+        color: #12213f;
+        font-size: 0.95rem;
+    }
+
+    .mt-4 .btn {
+        padding: 0.5rem 1rem;
+        font-size: 1rem;
+        margin-right: 0.5rem;
+    }
+</style>
+
+<div class="container py-4">
+    <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h2 class="mb-0">W4 Details</h2>
+            <div>
+                <a href="{% url 'employee_dashboard' w4.employee.pk %}#more" class="btn btn-outline-secondary btn-sm">
+                    <i class="fas fa-arrow-left"></i> Back
+                </a>
+                {% if is_admin %}
+                <a href="{% url 'w4_update' w4.pk %}" class="btn btn-warning btn-sm">
+                    <i class="fas fa-edit"></i> Edit
+                </a>
+                <a href="{% url 'w4_delete' w4.pk %}" class="btn btn-danger btn-sm">
+                    <i class="fas fa-trash"></i> Delete
+                </a>
+                {% endif %}
+            </div>
+        </div>
+        <div class="card-body">
+            <!-- Basic Information Section -->
+            <h6 class="section-title">Basic Information</h6>
+            <dl class="row">
+                <dt class="col-sm-4">Employee ID</dt>
+                <dd class="col-sm-8">{{ w4.employee.employee_id }}</dd>
+
+                <dt class="col-sm-4">Employee Name</dt>
+                <dd class="col-sm-8">{{ w4.employee.first_name }} {{ w4.employee.last_name }}</dd>
+
+                <dt class="col-sm-4">Filing Status</dt>
+                <dd class="col-sm-8">{{ w4.get_filing_status_display }}</dd>
+            </dl>
+
+            <div class="section-divider"></div>
+
+            <!-- W4 Details Section -->
+            <h6 class="section-title">W-4 Details</h6>
+            <dl class="row">
+                <dt class="col-sm-4">Multiple Jobs/Spouse Works</dt>
+                <dd class="col-sm-8">
+                    <span class="boolean-value {% if w4.multiple_jobs %}boolean-true{% else %}boolean-false{% endif %}">
+                        {{ w4.multiple_jobs|yesno:"Yes,No" }}
+                    </span>
+                </dd>
+
+                <dt class="col-sm-4">Number of Dependents</dt>
+                <dd class="col-sm-8">{{ w4.dependents_count|default:"0" }}</dd>
+
+                <dt class="col-sm-4">Other Income</dt>
+                <dd class="col-sm-8">
+                    <span class="money-value">${{ w4.other_income|default:"0.00"|floatformat:2 }}</span>
+                </dd>
+
+                <dt class="col-sm-4">Deductions</dt>
+                <dd class="col-sm-8">
+                    <span class="money-value">${{ w4.deductions|default:"0.00"|floatformat:2 }}</span>
+                </dd>
+
+                <dt class="col-sm-4">Total Allowances</dt>
+                <dd class="col-sm-8">{{ w4.total_allowances|default:"0" }}</dd>
+
+                <dt class="col-sm-4">Additional Withholding</dt>
+                <dd class="col-sm-8">
+                    <span class="money-value">${{ w4.additional_withholding|default:"0.00"|floatformat:2 }}</span>
+                </dd>
+            </dl>
+
+            <div class="section-divider"></div>
+
+            <!-- Timestamps Section -->
+            <h6 class="section-title">Timestamps</h6>
+            <dl class="row">
+                <dt class="col-sm-4">Created</dt>
+                <dd class="col-sm-8">
+                    <span class="timestamp">{{ w4.insert_date_time|date:"M d, Y H:i:s" }}</span>
+                </dd>
+
+                <dt class="col-sm-4">Last Updated</dt>
+                <dd class="col-sm-8">
+                    <span class="timestamp">{{ w4.update_date_time|date:"M d, Y H:i:s" }}</span>
+                </dd>
+            </dl>
+        </div>
+    </div>
+</div>
+{% endblock %} 

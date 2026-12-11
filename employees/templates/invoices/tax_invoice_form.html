@@ -1,0 +1,236 @@
+{% extends 'employees/base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold mb-1" style="color: #0a2a66;"><i class="fas fa-plus-circle text-danger me-2"></i> Create Tax Invoice</h2>
+            <p class="text-muted mb-0">Fill in recipient details, services, candidate fees, and auto-calculate GST</p>
+        </div>
+        <a href="{% url 'tax_invoice_list' %}" class="btn btn-outline-secondary rounded-pill"><i class="fas fa-arrow-left me-1"></i> Back to Invoices</a>
+    </div>
+
+    <form method="post" id="invoiceForm">
+        {% csrf_token %}
+        <div class="card border-0 shadow-sm rounded-4 mb-4">
+            <div class="card-header bg-white border-0 pt-4 px-4">
+                <h5 class="fw-bold text-primary mb-0"><i class="fas fa-info-circle me-2"></i> Invoice Header Information</h5>
+            </div>
+            <div class="card-body p-4">
+                <div class="row">
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label small fw-bold">Invoice Number</label>
+                        {{ form.invoice_number }}
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label small fw-bold">Period of Invoice</label>
+                        {{ form.period_of_invoice }}
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label small fw-bold">Date of Invoice</label>
+                        {{ form.invoice_date }}
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label small fw-bold">Our Company (Supplier)</label>
+                        {{ form.supplier_company }}
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label small fw-bold">Supplier Branch Location</label>
+                        {{ form.supplier_location }}
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label small fw-bold">Details of Recipient (Client Company)</label>
+                        {{ form.recipient_company }}
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label small fw-bold">Recipient Branch Location (State & GSTIN)</label>
+                        {{ form.recipient_location }}
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label small fw-bold">Place of Supply</label>
+                        {{ form.place_of_supply }}
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label small fw-bold">Bank Account Details</label>
+                        {{ form.bank_account }}
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label small fw-bold">Authorized Signatory</label>
+                        {{ form.signatory }}
+                    </div>
+                </div>
+
+                <div class="form-check mb-2">
+                    {{ form.reverse_charge }}
+                    <label class="form-check-label small fw-bold">Subject to Reverse Charge (Yes / No)</label>
+                </div>
+            </div>
+        </div>
+
+        <!-- Line Items Table -->
+        <div class="card border-0 shadow-sm rounded-4 mb-4">
+            <div class="card-header bg-white border-0 pt-4 px-4 d-flex justify-content-between align-items-center">
+                <h5 class="fw-bold text-primary mb-0"><i class="fas fa-list-ol me-2"></i> Particulars / Services Offered</h5>
+            </div>
+            <div class="card-body p-4">
+                {{ formset.management_form }}
+                <div class="table-responsive">
+                    <table class="table table-bordered align-middle" id="lineItemsTable">
+                        <thead class="table-light">
+                            <tr class="small text-muted">
+                                <th>Service / Description</th>
+                                <th>SAC Code</th>
+                                <th>Candidate Name</th>
+                                <th>Designation</th>
+                                <th>Joining Date</th>
+                                <th>Days</th>
+                                <th>Monthly CTC</th>
+                                <th class="d-none">Fee %</th>
+                                <th class="d-none">Taxable Value</th>
+                                <th class="d-none">GST %</th>
+                                <th>Delete</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for form_item in formset %}
+                            <tr class="item-row">
+                                <td>
+                                    <!-- Custom Dropdown to replace description/service -->
+                                    <select class="form-select custom-service-select" data-row-prefix="{{ form_item.prefix }}">
+                                        <option value="">-- Select Service --</option>
+                                    </select>
+                                    <div class="d-none">
+                                        {{ form_item.id }}
+                                        {{ form_item.service }}
+                                        {{ form_item.description }}
+                                    </div>
+                                </td>
+                                <td>{{ form_item.sac_code }}</td>
+                                <td>{{ form_item.candidate_name }}</td>
+                                <td>{{ form_item.designation }}</td>
+                                <td>{{ form_item.date_of_joining }}</td>
+                                <td>{{ form_item.days_worked }}</td>
+                                <td>{{ form_item.monthly_ctc }}</td>
+                                <td class="d-none">{{ form_item.payroll_fee_rate }}</td>
+                                <td class="d-none">{{ form_item.fee_amount }}</td>
+                                <td class="d-none">{{ form_item.tax_rate }}</td>
+                                <td class="text-center">
+                                    {% if form_item.DELETE %}
+                                    {{ form_item.DELETE }}
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="text-end mb-5">
+            <a href="{% url 'tax_invoice_list' %}" class="btn btn-light rounded-pill px-4 me-2">Cancel</a>
+            <button type="submit" class="btn btn-success rounded-pill px-5 fw-bold fs-6"><i class="fas fa-check-circle me-1"></i> Generate Tax Invoice</button>
+        </div>
+    </form>
+</div>
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const recipientSelect = document.getElementById('id_recipient_company');
+    const selects = document.querySelectorAll('.custom-service-select');
+    
+    function loadServices(companyId) {
+        if (!companyId) return;
+        
+        fetch(`/employees/api/company/${companyId}/locations/`)
+            .then(r => r.json())
+            .then(data => {
+                const isPercentage = (data.billing_type || 'percentage') === 'percentage';
+                let services = [];
+                
+                if (data.billing_services && data.billing_services.length > 0) {
+                    services = data.billing_services.map(s => ({
+                        id: 'bs_' + s.bs_id,
+                        service_id: s.service_id,
+                        name: s.service_name,
+                        sac: s.sac_code,
+                        rate: s.payroll_fee_percentage,
+                        tax: 18.00 // Assuming default tax if not provided by endpoint
+                    }));
+                } else {
+                    // Fallback to global services if needed, but endpoint doesn't return them directly.
+                    // We assume client always has billing services configured.
+                    console.warn("No billing services found for client.");
+                }
+
+                // Update each dropdown
+                selects.forEach(select => {
+                    const prefix = select.getAttribute('data-row-prefix');
+                    const currentDescInput = document.getElementById(`id_${prefix}-description`);
+                    const currentDesc = currentDescInput ? currentDescInput.value : '';
+                    const currentSacInput = document.getElementById(`id_${prefix}-sac_code`);
+                    const currentSac = currentSacInput ? currentSacInput.value : '';
+                    const currentFeeInput = document.getElementById(`id_${prefix}-payroll_fee_rate`);
+                    const currentFee = currentFeeInput ? parseFloat(currentFeeInput.value) : 0;
+                    
+                    let optionsHtml = '<option value="">-- Select Service --</option>';
+                    let matchedValue = '';
+
+                    services.forEach(s => {
+                        const displayText = (isPercentage && s.rate) ? `${s.name} (${s.rate}%)` : `${s.name} (${s.sac})`;
+                        optionsHtml += `<option value="${s.id}" data-service-id="${s.service_id}" data-name="${s.name}" data-sac="${s.sac}" data-rate="${s.rate}" data-tax="${s.tax}">${displayText}</option>`;
+                        
+                        // Try to auto-select based on existing data
+                        if (currentDesc === s.name && currentSac === s.sac && (!isPercentage || currentFee === s.rate)) {
+                            matchedValue = s.id;
+                        }
+                    });
+                    
+                    select.innerHTML = optionsHtml;
+                    if (matchedValue) {
+                        select.value = matchedValue;
+                    }
+                    
+                    // Add change listener
+                    select.addEventListener('change', function() {
+                        const option = this.options[this.selectedIndex];
+                        if (option.value) {
+                            const pfx = this.getAttribute('data-row-prefix');
+                            document.getElementById(`id_${pfx}-service`).value = option.getAttribute('data-service-id');
+                            document.getElementById(`id_${pfx}-description`).value = option.getAttribute('data-name');
+                            document.getElementById(`id_${pfx}-sac_code`).value = option.getAttribute('data-sac');
+                            document.getElementById(`id_${pfx}-payroll_fee_rate`).value = option.getAttribute('data-rate');
+                            document.getElementById(`id_${pfx}-tax_rate`).value = option.getAttribute('data-tax');
+                        }
+                    });
+                });
+            })
+            .catch(err => console.error('Error fetching billing services:', err));
+    }
+    
+    // Initial load
+    if (recipientSelect && recipientSelect.value) {
+        loadServices(recipientSelect.value);
+    }
+    
+    // Handle company change
+    if (recipientSelect) {
+        recipientSelect.addEventListener('change', function() {
+            loadServices(this.value);
+        });
+    }
+});
+</script>
+{% endblock %}
+{% endblock %}

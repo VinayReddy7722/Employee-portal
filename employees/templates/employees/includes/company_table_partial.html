@@ -1,0 +1,74 @@
+<div class="table-responsive">
+    <table class="table">
+        <thead>
+            <tr>
+                <th style="text-align: left !important;">Company Name</th>
+                <th style="text-align: left !important;">Location</th>
+                <th style="text-align: center !important;">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for company in companies %}
+            <tr class="company-row">
+                <td class="company-name" style="text-align: left;">{{ company.company_name }}</td>
+                <td style="text-align: left;">{{ company.location }}</td>
+                <td style="text-align: center;">
+                    <div class="btn-group" role="group">
+                        <a href="{% url 'company_detail' company.pk %}?page={{ companies.number }}"
+                            class="btn btn-primary btn-sm">View</a>
+                        {% if perms.employees.change_company %}
+                        <a href="{% url 'company_update' company.pk %}?page={{ companies.number }}"
+                            class="btn btn-warning btn-sm">Edit</a>
+                        {% endif %}
+                        {% if perms.employees.delete_company %}
+                        <a href="{% url 'company_delete' company.pk %}" class="btn btn-danger btn-sm">Delete</a>
+                        {% endif %}
+                    </div>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="3" class="text-center">No companies found matching your criteria.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% if companies.has_other_pages %}
+<nav aria-label="Page navigation" class="mt-4 mb-3">
+    <ul class="pagination pagination-custom d-flex justify-content-center align-items-center gap-2 mb-0 list-unstyled">
+        <li>
+            <a class="page-btn {% if companies.number == 1 %}disabled{% endif %}" 
+               href="?page=1{% if search_query %}&search={{ search_query }}{% endif %}" aria-label="First">
+                <i class="fas fa-angle-double-left"></i>
+            </a>
+        </li>
+        <li>
+            <a class="page-btn {% if not companies.has_previous %}disabled{% endif %}" 
+               href="?page={% if companies.has_previous %}{{ companies.previous_page_number }}{% else %}1{% endif %}{% if search_query %}&search={{ search_query }}{% endif %}" aria-label="Previous">
+                <i class="fas fa-angle-left"></i>
+            </a>
+        </li>
+
+        <li class="d-flex align-items-center mx-2">
+            <div class="current-page-box">
+                <input type="number" class="current-page-number" value="{{ companies.number }}" min="1" max="{{ companies.paginator.num_pages }}" data-url="?{% if search_query %}search={{ search_query }}&{% endif %}page=" aria-label="Current Page" title="Enter page number and hit Enter">
+            </div>
+            <span class="total-pages-text ms-2">of {{ companies.paginator.num_pages }}</span>
+        </li>
+
+        <li>
+            <a class="page-btn {% if not companies.has_next %}disabled{% endif %}" 
+               href="?page={% if companies.has_next %}{{ companies.next_page_number }}{% else %}{{ companies.paginator.num_pages }}{% endif %}{% if search_query %}&search={{ search_query }}{% endif %}" aria-label="Next">
+                <i class="fas fa-angle-right"></i>
+            </a>
+        </li>
+        <li>
+            <a class="page-btn {% if companies.number == companies.paginator.num_pages %}disabled{% endif %}" 
+               href="?page={{ companies.paginator.num_pages }}{% if search_query %}&search={{ search_query }}{% endif %}" aria-label="Last">
+                <i class="fas fa-angle-double-right"></i>
+            </a>
+        </li>
+    </ul>
+</nav>
+{% endif %}

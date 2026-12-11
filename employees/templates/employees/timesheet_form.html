@@ -1,0 +1,641 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load custom_filters %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-md-10 col-lg-9">
+            <div class="card">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">{{ action }} Timesheet Entry</h5>
+                    <small class="text-muted">Employee: {{ employee.first_name }} {{ employee.last_name }}</small>
+                </div>
+                <div class="card-body">
+                    {% if form.non_field_errors %}
+                    <div class="alert alert-danger">
+                        <strong>Please fix the following errors:</strong>
+                        <ul class="mb-0 mt-2">
+                            {% for error in form.non_field_errors %}
+                            <li>{{ error }}</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                    {% endif %}
+                    <!-- Toggle Switch -->
+                    <div class="d-flex justify-content-center mb-4">
+                        <div class="btn-group" role="group" aria-label="Entry Method">
+                            <input type="radio" class="btn-check" name="entry_method" id="method_weekly"
+                                autocomplete="off" checked onchange="toggleMethod('weekly')">
+                            <label class="btn btn-outline-primary" for="method_weekly">Weekly Entry</label>
+                            {% if not employee.is_internal or user.is_staff or user.is_superuser %}
+                            <input type="radio" class="btn-check" name="entry_method" id="method_monthly"
+                                autocomplete="off" onchange="toggleMethod('monthly')">
+                            <label class="btn btn-outline-primary" for="method_monthly">Monthly Generate</label>
+                            <input type="radio" class="btn-check" name="entry_method" id="method_upload"
+                                autocomplete="off" onchange="toggleMethod('upload')">
+                            <label class="btn btn-outline-primary" for="method_upload">Upload Timesheet</label>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <form method="post" enctype="multipart/form-data" class="row g-3" id="timesheetForm"
+                        autocomplete="off">
+                        {% csrf_token %}
+                        <input type="hidden" name="submission_type" id="submission_type" value="weekly">
+                        <input type="hidden" name="attendance_status" id="id_attendance_status" value="weekly">
+                        <input type="hidden" name="from_page" value="{{ request.GET.from }}">
+                        {{ form.status }}
+
+                        <!-- Weekly Entry Section -->
+                        <div id="weekly-section" class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Week Start Date*</label>
+                                {{ form.date }}
+                                <div class="form-text">Any selected date is automatically normalized to Monday.</div>
+                                {% if form.date.errors %}
+                                <div class="invalid-feedback d-block">{{ form.date.errors|join:", " }}</div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Project*</label>
+                                <select name="project" id="id_project" class="form-control" required onchange="updateWorkedForManual(this)">
+                                    <option value="">---------</option>
+                                    {% for project in form.fields.project.queryset %}
+                                    {% if form.instance.project_id == project.pk %}
+                                    <option value="{{ project.pk }}"
+                                        data-company="{{ project.company.company_name|default:'' }}" selected>
+                                        {{ project.project_name }}
+                                    </option>
+                                    {% else %}
+                                    <option value="{{ project.pk }}"
+                                        data-company="{{ project.company.company_name|default:'' }}">
+                                        {{ project.project_name }}
+                                    </option>
+                                    {% endif %}
+                                    {% endfor %}
+                                </select>
+                                {% if form.project.errors %}
+                                <div class="invalid-feedback d-block">{{ form.project.errors|join:", " }}</div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Total Weekly Hours*</label>
+                                {{ form.hours_worked }}
+                                {% if form.hours_worked.errors %}
+                                <div class="invalid-feedback d-block">{{ form.hours_worked.errors|join:", " }}</div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-8">
+                                <label class="form-label">Worked For*</label>
+                                {{ form.worked_for }}
+                                {% if form.worked_for.errors %}
+                                <div class="invalid-feedback d-block">{{ form.worked_for.errors|join:", " }}</div>
+                                {% endif %}
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label fw-semibold">Daily Hours &amp; Status (Mon–Sun)</label>
+                                <div class="table-responsive">
+                                    <table class="table table-bordered weekly-grid mb-0" id="weeklyGridTable">
+                                        <thead>
+                                            <tr class="table-dark">
+                                                <th class="row-label-col"></th>
+                                                <th id="week_day_label_0">Mon</th>
+                                                <th id="week_day_label_1">Tue</th>
+                                                <th id="week_day_label_2">Wed</th>
+                                                <th id="week_day_label_3">Thu</th>
+                                                <th id="week_day_label_4">Fri</th>
+                                                <th id="week_day_label_5" class="weekend-col">Sat</th>
+                                                <th id="week_day_label_6" class="weekend-col">Sun</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr id="status-row">
+                                                <td class="row-label-col"><small class="text-muted fw-semibold">Status</small></td>
+                                                {% for i in "0123456" %}
+                                                <td id="status_cell_{{ forloop.counter0 }}">
+                                                    <select name="day_status_{{ forloop.counter0 }}" id="day_status_{{ forloop.counter0 }}" class="form-select form-select-sm day-status">
+                                                        <option value="present">Present</option>
+                                                        <option value="wfh">WFH</option>
+                                                        <option value="leave">Leave</option>
+                                                        <option value="holiday">Holiday</option>
+                                                        <option value="day_off">Day Off</option>
+                                                    </select>
+                                                </td>
+                                                {% endfor %}
+                                            </tr>
+                                            <tr id="hours-row">
+                                                <td class="row-label-col"><small class="text-muted fw-semibold">Hours</small></td>
+                                                <td id="hours_cell_0"><input type="number" class="form-control form-control-sm day-hours" name="day_hours_0" id="day_hours_0" min="0" max="24" step="0.5" value="0"></td>
+                                                <td id="hours_cell_1"><input type="number" class="form-control form-control-sm day-hours" name="day_hours_1" id="day_hours_1" min="0" max="24" step="0.5" value="0"></td>
+                                                <td id="hours_cell_2"><input type="number" class="form-control form-control-sm day-hours" name="day_hours_2" id="day_hours_2" min="0" max="24" step="0.5" value="0"></td>
+                                                <td id="hours_cell_3"><input type="number" class="form-control form-control-sm day-hours" name="day_hours_3" id="day_hours_3" min="0" max="24" step="0.5" value="0"></td>
+                                                <td id="hours_cell_4"><input type="number" class="form-control form-control-sm day-hours" name="day_hours_4" id="day_hours_4" min="0" max="24" step="0.5" value="0"></td>
+                                                <td id="hours_cell_5" class="weekend-col"><input type="number" class="form-control form-control-sm day-hours" name="day_hours_5" id="day_hours_5" min="0" max="24" step="0.5" value="0"></td>
+                                                <td id="hours_cell_6" class="weekend-col"><input type="number" class="form-control form-control-sm day-hours" name="day_hours_6" id="day_hours_6" min="0" max="24" step="0.5" value="0"></td>
+                                            </tr>
+                                            <tr class="table-light">
+                                                <td class="row-label-col"><small class="fw-bold text-primary">Total</small></td>
+                                                <td colspan="7" class="text-end"><span class="fw-bold text-primary" id="weekTotalDisplay">0.0 hrs</span></td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <div class="form-text">Leave days are auto-detected from approved leave applications and locked.</div>
+                            </div>
+                            <!-- Summary Stat Cards -->
+                            <div class="col-12" id="weekSummaryCards">
+                                <div class="row g-2 mt-1">
+                                    <div class="col-6 col-md-3">
+                                        <div class="card border-0 shadow-sm text-center py-2" style="background:#e8f5e9">
+                                            <div class="card-body p-2">
+                                                <div class="fw-bold text-success fs-4" id="statWorkDays">0</div>
+                                                <small class="text-muted">Working Days</small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-6 col-md-3">
+                                        <div class="card border-0 shadow-sm text-center py-2" style="background:#e3f2fd">
+                                            <div class="card-body p-2">
+                                                <div class="fw-bold text-primary fs-4" id="statTotalHours">0.0</div>
+                                                <small class="text-muted">Total Hours</small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-6 col-md-3">
+                                        <div class="card border-0 shadow-sm text-center py-2" style="background:#fff3e0">
+                                            <div class="card-body p-2">
+                                                <div class="fw-bold text-warning fs-4" id="statLeaveDays">0</div>
+                                                <small class="text-muted">Leave Days</small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-6 col-md-3">
+                                        <div class="card border-0 shadow-sm text-center py-2" style="background:#f3e5f5">
+                                            <div class="card-body p-2">
+                                                <div class="fw-bold text-purple fs-4" id="statWfhDays" style="color:#7b1fa2">0</div>
+                                                <small class="text-muted">WFH Days</small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label">Task Description*</label>
+                                {{ form.task_description }}
+                                {% if form.task_description.errors %}
+                                <div class="invalid-feedback d-block">{{ form.task_description.errors|join:", " }}</div>
+                                {% endif %}
+                            </div>
+                            <!-- File Upload Section (Attachments for Manual) -->
+                            <div class="mb-3">
+                                <label class="form-label">Attachments (Optional)</label>
+                                {% if documents %}
+                                <div class="mb-3">
+                                    <h6 class="text-muted">Current Documents:</h6>
+                                    <div class="table-responsive">
+                                        <table class="table table-sm">
+                                            <tbody>
+                                                {% for doc in documents %}
+                                                <tr>
+                                                    <td>{{ doc.file.name|split:"/"|last }}</td>
+                                                    <td class="text-end">
+                                                        <div class="btn-group btn-group-sm">
+                                                            <a href="{% url 'timesheet_document_view' doc.pk %}"
+                                                                class="btn btn-info" target="_blank"><i
+                                                                    class="fas fa-eye"></i> View</a>
+                                                            <a href="{{ doc.file.url }}" class="btn btn-secondary"
+                                                                download><i class="fas fa-download"></i> Download</a>
+                                                            <a href="{% url 'timesheet_document_delete' doc.pk %}"
+                                                                class="btn btn-danger"
+                                                                onclick="return confirm('Are you sure you want to delete this document?')"><i
+                                                                    class="fas fa-trash"></i> Delete</a>
+                                                        </div>
+                                                    </td>
+                                                </tr>
+                                                {% endfor %}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                                {% endif %}
+                                <h6 class="text-muted">Add New Documents:</h6>
+                                <div id="fileUploads">
+                                    <div class="file-upload-row mb-3">
+                                        <div class="input-group">
+                                            <input type="file" name="documents" class="form-control"
+                                                accept=".pdf,.doc,.docx,.xls,.xlsx,.txt">
+                                            <button type="button" class="btn btn-danger remove-file"><i
+                                                    class="fas fa-minus"></i></button>
+                                        </div>
+                                    </div>
+                                </div>
+                                <button type="button" class="btn btn-success add-file mt-2"><i class="fas fa-plus"></i>
+                                    Add More Files</button>
+                                <div class="form-text">Supported formats: PDF, DOC, DOCX, XLS, XLSX, TXT</div>
+                            </div>
+                        </div>
+                        {% if not employee.is_internal or user.is_staff or user.is_superuser %}
+                        <!-- Monthly Generation Section -->
+                        <div id="monthly-section" class="d-none">
+                            <div class="alert alert-info">
+                                <i class="fas fa-info-circle"></i>
+                                Generate timesheet entries for an entire month. The system will automatically include
+                                all approved leave applications.
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <label class="form-label">Month*</label>
+                                    <select name="month" id="month_select" class="form-control" required>
+                                        <option value="">Select Month</option>
+                                        <option value="1">January</option>
+                                        <option value="2">February</option>
+                                        <option value="3">March</option>
+                                        <option value="4">April</option>
+                                        <option value="5">May</option>
+                                        <option value="6">June</option>
+                                        <option value="7">July</option>
+                                        <option value="8">August</option>
+                                        <option value="9">September</option>
+                                        <option value="10">October</option>
+                                        <option value="11">November</option>
+                                        <option value="12">December</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Year*</label>
+                                    <select name="year" id="year_select" class="form-control" required>
+                                        <option value="">Select Year</option>
+                                        <!-- Years will be populated by JavaScript -->
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="mt-3">
+                                <div class="alert alert-warning">
+                                    <i class="fas fa-exclamation-triangle"></i>
+                                    <strong>Note:</strong> This will create timesheet entries for all approved leaves in
+                                    the selected month.
+                                    Existing timesheet entries for the same dates will not be overwritten.
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Upload Timesheet Section -->
+                        <div id="upload-section" class="d-none">
+                            <div class="alert alert-info"><i class="fas fa-info-circle"></i> Upload your weekly or
+                                monthly timesheet files here. The system will automatically parse dates and attendance.
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Upload Timesheet File(s)*</label>
+                                <input type="file" name="timesheet_files" id="timesheet_files" class="form-control"
+                                    multiple accept=".xls,.xlsx,.csv,.pdf">
+                                <div class="form-text">Supports Excel, CSV, and PDF formats. You can upload multiple
+                                    files.</div>
+                            </div>
+                        </div>
+                        {% endif %}
+                        <div class="col-12 mt-3">
+                            <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Submit</button>
+                            {% if from_page == 'timesheet_list' %}
+                            <a href="{% url 'timesheet_list' employee.pk %}" class="btn btn-secondary"><i class="fas fa-times"></i> Cancel</a>
+                            {% else %}
+                            <a href="{% url 'employee_dashboard' employee.pk %}#timesheet-section" class="btn btn-secondary"><i class="fas fa-times"></i> Cancel</a>
+                            {% endif %}
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<style>
+    .table { font-size: 0.85rem; }
+    .table td { vertical-align: middle; }
+    .btn-group-sm .btn { padding: 0.15rem 0.4rem; font-size: 0.75rem; }
+    .file-upload-row { position: relative; margin-bottom: 10px; }
+    .input-group { display: flex; align-items: center; }
+    .input-group .btn { margin-left: 10px; }
+    .add-file { margin-top: 10px; }
+    .weekly-grid th, .weekly-grid td { text-align: center; vertical-align: middle; min-width: 70px; padding: 0.4rem 0.2rem !important; }
+    .row-label-col { min-width: 50px !important; background: #f8f9fa; font-weight: 600; font-size: 0.75rem; }
+    /* Weekend columns */
+    .weekend-col { background-color: #f8f9fa !important; color: #999; }
+    /* Leave day highlight */
+    .day-leave { background-color: #fff3cd !important; }
+    /* WFH highlight */
+    .day-wfh { background-color: #e3f2fd !important; }
+    /* Holiday highlight */
+    .day-holiday { background-color: #e8f5e9 !important; }
+    /* Leave badge */
+    .leave-badge { font-size: 0.65rem; padding: 1px 4px; border-radius: 4px; background:#ff9800; color:#fff; display:block; margin-top:2px; line-height: 1; }
+    .day-status { font-size: 0.75rem; padding: 0.2rem 0.4rem; }
+    .day-hours { font-size: 0.85rem; padding: 0.2rem 0.4rem; text-align: center; }
+</style>
+<script>
+    function toggleMethod(method) {
+        const weeklySection = document.getElementById('weekly-section');
+        const monthlySection = document.getElementById('monthly-section');
+        const uploadSection = document.getElementById('upload-section');
+        const submissionType = document.getElementById('submission_type');
+        const attendanceStatus = document.getElementById('id_attendance_status');
+        const weeklyInputs = weeklySection.querySelectorAll('input[type="text"], input[type="date"], input[type="number"], select, textarea');
+        const monthlyInputs = monthlySection.querySelectorAll('select');
+        const uploadInput = document.getElementById('timesheet_files');
+
+        // Hide all sections first
+        weeklySection.classList.add('d-none');
+        monthlySection.classList.add('d-none');
+        uploadSection.classList.add('d-none');
+
+        if (method === 'weekly') {
+            weeklySection.classList.remove('d-none');
+            submissionType.value = 'weekly';
+            if (attendanceStatus) attendanceStatus.value = 'weekly';
+            weeklyInputs.forEach(input => { if (!input.classList.contains('day-hours')) { input.required = true; } });
+            document.getElementById('id_date').required = true;
+            document.getElementById('id_project').required = true;
+            document.getElementById('id_hours_worked').required = true;
+            document.getElementById('id_worked_for').required = true;
+            document.getElementById('id_task_description').required = true;
+            monthlyInputs.forEach(input => input.required = false);
+            uploadInput.required = false;
+        } else if (method === 'monthly') {
+            monthlySection.classList.remove('d-none');
+            submissionType.value = 'monthly';
+            if (attendanceStatus) attendanceStatus.value = 'present'; // default
+            weeklyInputs.forEach(input => input.required = false);
+            monthlyInputs.forEach(input => input.required = true);
+            uploadInput.required = false;
+        } else {
+            uploadSection.classList.remove('d-none');
+            submissionType.value = 'upload';
+            if (attendanceStatus) attendanceStatus.value = 'present'; // default
+            weeklyInputs.forEach(input => input.required = false);
+            monthlyInputs.forEach(input => input.required = false);
+            uploadInput.required = true;
+        }
+    }
+
+    function toMonday(dateObj) {
+        const d = new Date(dateObj);
+        const day = d.getDay();
+        const diff = day === 0 ? -6 : 1 - day;
+        d.setDate(d.getDate() + diff);
+        return d;
+    }
+
+    function formatYMD(dateObj) {
+        const y = dateObj.getFullYear();
+        const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+        const d = String(dateObj.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+    }
+
+    const EMPLOYEE_ID = {{ employee.pk }};
+
+    function updateWeekDayHeaders(mondayDate) {
+        const shortDays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+        const shortMonths = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        for (let i = 0; i < 7; i++) {
+            const day = new Date(mondayDate);
+            day.setDate(mondayDate.getDate() + i);
+            const label = `${shortDays[i]} ${day.getDate()} ${shortMonths[day.getMonth()]}`;
+            const el = document.getElementById(`week_day_label_${i}`);
+            if (el) el.textContent = label;
+        }
+    }
+
+    function formatYMD(d) {
+        return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    }
+
+    function applyWeekendStyling() {
+        // Sat=index 5, Sun=index 6 — lock hours to 0
+        [5, 6].forEach(i => {
+            const hInput = document.getElementById(`day_hours_${i}`);
+            if (hInput) { hInput.value = 0; hInput.readOnly = true; hInput.style.background='#e9ecef'; }
+            const sSelect = document.getElementById(`day_status_${i}`);
+            if (sSelect) { sSelect.value = 'day_off'; sSelect.disabled = true; sSelect.style.background='#e9ecef'; }
+        });
+    }
+
+    function clearDayHighlights() {
+        for (let i = 0; i < 7; i++) {
+            const sc = document.getElementById(`status_cell_${i}`);
+            const hc = document.getElementById(`hours_cell_${i}`);
+            if (sc) { sc.classList.remove('day-leave','day-wfh','day-holiday','weekend-col'); }
+            if (hc) { hc.classList.remove('day-leave','day-wfh','day-holiday','weekend-col'); }
+            // remove leave badge
+            const badge = sc ? sc.querySelector('.leave-badge') : null;
+            if (badge) badge.remove();
+            // re-enable
+            const hInput = document.getElementById(`day_hours_${i}`);
+            const sSelect = document.getElementById(`day_status_${i}`);
+            if (hInput) { hInput.readOnly = false; hInput.style.background=''; }
+            if (sSelect) { sSelect.disabled = false; sSelect.style.background=''; }
+        }
+    }
+
+    function fetchAndApplyLeaves(mondayDate) {
+        const weekStart = formatYMD(mondayDate);
+        fetch(`/employees/api/${EMPLOYEE_ID}/week-leaves/?week_start=${weekStart}`, {
+            headers: {'X-Requested-With': 'XMLHttpRequest'}
+        })
+        .then(r => r.json())
+        .then(data => {
+            const leaves = data.leaves || {};
+            for (let i = 0; i < 7; i++) {
+                const dayDate = new Date(mondayDate);
+                dayDate.setDate(mondayDate.getDate() + i);
+                const dateStr = formatYMD(dayDate);
+                if (leaves[dateStr]) {
+                    const info = leaves[dateStr];
+                    const sc = document.getElementById(`status_cell_${i}`);
+                    const hc = document.getElementById(`hours_cell_${i}`);
+                    const sSelect = document.getElementById(`day_status_${i}`);
+                    const hInput = document.getElementById(`day_hours_${i}`);
+                    if (sc) {
+                        sc.classList.add('day-leave');
+                        const badge = document.createElement('span');
+                        badge.className = 'leave-badge';
+                        badge.textContent = '🔒 ' + info.leave_type;
+                        sc.appendChild(badge);
+                    }
+                    if (hc) hc.classList.add('day-leave');
+                    if (sSelect) { sSelect.value = 'leave'; sSelect.disabled = true; sSelect.style.background='#ffe082'; }
+                    if (hInput) { hInput.value = 0; hInput.readOnly = true; hInput.style.background='#fff3cd'; }
+                }
+            }
+            updateSummaryCards();
+        })
+        .catch(() => {});
+    }
+
+    function updateSummaryCards() {
+        let working = 0, totalHrs = 0, leaveDays = 0, wfhDays = 0;
+        for (let i = 0; i < 7; i++) {
+            const s = document.getElementById(`day_status_${i}`);
+            const h = document.getElementById(`day_hours_${i}`);
+            const status = s ? s.value : '';
+            const hrs = parseFloat(h ? h.value : 0) || 0;
+            totalHrs += hrs;
+            if (status === 'present') working++;
+            else if (status === 'wfh') { wfhDays++; working++; }
+            else if (status === 'leave') leaveDays++;
+            else if (status === 'holiday' || status === 'day_off') { /* not working */ }
+        }
+        const el = id => document.getElementById(id);
+        if (el('statWorkDays')) el('statWorkDays').textContent = working;
+        if (el('statTotalHours')) el('statTotalHours').textContent = totalHrs.toFixed(1);
+        if (el('statLeaveDays')) el('statLeaveDays').textContent = leaveDays;
+        if (el('statWfhDays')) el('statWfhDays').textContent = wfhDays;
+        if (el('weekTotalDisplay')) el('weekTotalDisplay').textContent = totalHrs.toFixed(1) + ' hrs';
+        
+        // Also update the hidden main hours field if needed (though existing script does it too)
+        const mainHours = document.getElementById('id_hours_worked');
+        if (mainHours) mainHours.value = totalHrs.toFixed(1);
+    }
+
+    // Status change → apply color highlight
+    document.addEventListener('change', function(e) {
+        if (!e.target.classList.contains('day-status')) return;
+        const idx = e.target.id.replace('day_status_', '');
+        const sc = document.getElementById(`status_cell_${idx}`);
+        const hc = document.getElementById(`hours_cell_${idx}`);
+        [sc, hc].forEach(el => {
+            if (!el) return;
+            el.classList.remove('day-wfh','day-holiday','day-leave');
+            if (e.target.value === 'wfh') el.classList.add('day-wfh');
+            else if (e.target.value === 'holiday') el.classList.add('day-holiday');
+            else if (e.target.value === 'leave') el.classList.add('day-leave');
+        });
+        updateSummaryCards();
+    });
+
+    // Hour change → update stats
+    document.addEventListener('input', function(e) {
+        if (e.target.classList.contains('day-hours')) {
+            updateSummaryCards();
+        }
+    });
+
+    function recalculateWeeklyTotal() {
+        const inputs = document.querySelectorAll('.day-hours');
+        let total = 0;
+        inputs.forEach(input => {
+            const value = parseFloat(input.value || '0');
+            if (!Number.isNaN(value)) {
+                total += value;
+            }
+        });
+        const hoursField = document.getElementById('id_hours_worked');
+        if (hoursField) {
+            hoursField.value = total.toFixed(1);
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+        const weeklyRadio = document.getElementById('method_weekly');
+        const submissionTypeInput = document.getElementById('submission_type');
+        if (weeklyRadio) {
+            weeklyRadio.checked = true;
+        }
+        if (submissionTypeInput) {
+            submissionTypeInput.value = 'weekly';
+        }
+
+        const dateInput = document.getElementById('id_date');
+        const initialMonday = toMonday(new Date());
+        if (dateInput) {
+            dateInput.value = formatYMD(initialMonday);
+            updateWeekDayHeaders(initialMonday);
+            applyWeekendStyling();
+            fetchAndApplyLeaves(initialMonday);
+            dateInput.addEventListener('change', function () {
+                if (!dateInput.value) return;
+                const selected = new Date(dateInput.value + 'T00:00:00');
+                const monday = toMonday(selected);
+                dateInput.value = formatYMD(monday);
+                updateWeekDayHeaders(monday);
+                clearDayHighlights();
+                applyWeekendStyling();
+                fetchAndApplyLeaves(monday);
+            });
+        }
+
+        const dayHourInputs = document.querySelectorAll('.day-hours');
+        dayHourInputs.forEach(input => {
+            input.addEventListener('input', recalculateWeeklyTotal);
+            input.addEventListener('change', recalculateWeeklyTotal);
+        });
+
+        const hoursField = document.getElementById('id_hours_worked');
+        if (hoursField) {
+            hoursField.readOnly = true;
+            hoursField.max = '168';
+        }
+        recalculateWeeklyTotal();
+
+        // Populate year dropdown
+        const yearSelect = document.getElementById('year_select');
+        if (yearSelect) {
+            const currentYear = new Date().getFullYear();
+            for (let year = currentYear - 2; year <= currentYear + 2; year++) {
+                const option = document.createElement('option');
+                option.value = year;
+                option.textContent = year;
+                if (year === currentYear) option.selected = true;
+                yearSelect.appendChild(option);
+            }
+        }
+
+        // Set current month as default
+        const monthSelect = document.getElementById('month_select');
+        if (monthSelect) {
+            monthSelect.value = new Date().getMonth() + 1;
+        }
+
+        // Project selection initial run
+        const projectSelect = document.getElementById('id_project');
+        if (projectSelect && projectSelect.value) { 
+            updateWorkedForManual(projectSelect); 
+        }
+
+        const fileUploads = document.getElementById('file-uploads');
+        const addFileBtn = document.getElementById('add-file');
+        if (addFileBtn && fileUploads) {
+            addFileBtn.addEventListener('click', function () {
+                const newRow = document.createElement('div');
+                newRow.className = 'file-upload-row mb-2 d-flex gap-2';
+                newRow.innerHTML = `
+                    <input type="file" name="timesheet_files" class="form-control" accept=".pdf,.doc,.docx,.xls,.xlsx,.png,.jpg,.jpeg">
+                    <button type="button" class="btn btn-outline-danger remove-file">×</button>
+                `;
+                fileUploads.appendChild(newRow);
+            });
+        }
+        
+        document.addEventListener('click', function (e) { 
+            if (e.target.closest('.remove-file')) { 
+                e.target.closest('.file-upload-row').remove(); 
+            } 
+        });
+
+        toggleMethod('weekly');
+        updateSummaryCards(); // Initial calculation
+    });
+
+    // 3. Project-to-Company mapping (Global Scope)
+    const projectCompanyMap = {
+        {% for project in form.fields.project.queryset %}
+        "{{ project.pk }}": "{{ project.company.company_name|escapejs }}",
+        {% endfor %}
+    };
+    
+    window.updateWorkedForManual = function(selectElement) {
+        const workedForInput = document.getElementById('timesheet_worked_for');
+        if (!selectElement || !workedForInput) return;
+        const projectId = selectElement.value;
+        const companyName = projectCompanyMap[projectId];
+        workedForInput.value = companyName || '';
+    };
+</script>
+{% endblock %}

@@ -1,0 +1,1590 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load widget_tweaks %}
+{% load custom_filters %}
+
+{% block content %}
+{# Add jQuery before any other scripts #}
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+{# Add Font Awesome #}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+
+<style>
+    .section-header {
+        font-size: 1.2rem;
+        font-weight: 600;
+        color: #2c3e50;
+        margin-bottom: 1.5rem;
+        padding-bottom: 0.5rem;
+        border-bottom: 2px solid #e9ecef;
+    }
+
+    .form-label {
+        font-weight: 500;
+        color: #12213f;
+        margin-bottom: 0.5rem;
+    }
+
+    .form-control,
+    .form-select {
+        border-radius: 6px;
+        border: 1px solid rgba(10, 42, 102, 0.18);
+        padding: 0.5rem 0.75rem;
+    }
+
+    .form-control:focus,
+    .form-select:focus {
+        border-color: #80bdff;
+        box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+    }
+
+    .card {
+        box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+        border: none;
+        border-radius: 10px;
+    }
+
+    .card-header {
+        background-color: rgba(10, 42, 102, 0.05);
+        border-bottom: 1px solid rgba(10, 42, 102, 0.18);
+        padding: 1rem 1.5rem;
+    }
+
+    .card-body {
+        padding: 1.5rem;
+    }
+
+    .btn-primary {
+        background-color: #0a2a66;
+        border-color: #0a2a66;
+        padding: 0.5rem 1.5rem;
+        font-weight: 500;
+    }
+
+    .btn-primary:hover {
+        background-color: #071c45;
+        border-color: #071c45;
+    }
+
+    .btn-secondary {
+        background-color: #12213f;
+        border-color: #12213f;
+        padding: 0.5rem 1.5rem;
+        font-weight: 500;
+    }
+
+    .btn-secondary:hover {
+        background-color: #5a6268;
+        border-color: #545b62;
+    }
+
+    .table {
+        width: 100%;
+        margin-bottom: 0;
+        background-color: #fff;
+        border-collapse: collapse;
+    }
+
+    .table th {
+        background-color: #0a2a66 !important;
+        color: black !important;
+        font-weight: 600;
+        text-align: center;
+    }
+
+    .table td {
+        padding: 0.75rem;
+        vertical-align: middle;
+        border: 1px solidrgb(139, 180, 222);
+    }
+
+    .table-bordered {
+        border: 1px solidrgb(143, 184, 225);
+    }
+
+    .table-bordered th,
+    .table-bordered td {
+        border: 1px solid rgba(10, 42, 102, 0.18);
+    }
+
+    .table-responsive {
+        display: block;
+        width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .current-file {
+        background-color: rgba(10, 42, 102, 0.05);
+        padding: 0.5rem;
+        border-radius: 4px;
+        border: 1px solid rgba(10, 42, 102, 0.18);
+        display: flex;
+        align-items: center;
+    }
+
+    .current-file i {
+        font-size: 1.1rem;
+        margin-right: 0.5rem;
+    }
+
+    .file-upload-wrapper {
+        margin-top: 0.5rem;
+    }
+
+    .text-muted {
+        font-size: 0.75rem;
+        color: #12213f;
+    }
+
+    .invalid-feedback {
+        font-size: 0.75rem;
+        margin-top: 0.25rem;
+    }
+
+    .btn-outline-danger {
+        color: #f74360;
+        border-color: #f74360;
+        background-color: transparent;
+        padding: 0.25rem 0.5rem;
+        font-size: 0.875rem;
+        border-radius: 0.25rem;
+        transition: all 0.2s ease-in-out;
+    }
+
+    .btn-outline-danger:hover {
+        color: #fff;
+        background-color: #f74360;
+        border-color: #f74360;
+        transform: scale(1.05);
+    }
+
+    .btn-outline-danger:focus {
+        box-shadow: 0 0 0 0.2rem rgba(220, 53, 69, 0.25);
+    }
+
+    .delete-document {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 30px;
+        height: 30px;
+    }
+
+    .delete-document i {
+        font-size: 0.875rem;
+    }
+
+    .btn-danger {
+        color: #fff;
+        background-color: #f74360;
+        border-color: #f74360;
+        padding: 0.25rem 0.5rem;
+        font-size: 0.875rem;
+        border-radius: 0.25rem;
+        transition: all 0.2s ease-in-out;
+    }
+
+    .btn-danger:hover {
+        background-color: #d83550;
+        border-color: #bd2130;
+        transform: scale(1.05);
+    }
+
+    .card-header-custom {
+        background-color: #0a2a66 !important;
+        color: #12213f;
+        padding: 0.75rem;
+        font-weight: bold;
+    }
+
+    .btn-danger:focus {
+        box-shadow: 0 0 0 0.2rem rgba(220, 53, 69, 0.25);
+    }
+</style>
+
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">{{ action }} Company</h5>
+                </div>
+                <div class="card-body">
+                    {% if messages %}
+                    <div class="messages">
+                        {% for message in messages %}
+                        <div class="alert alert-{{ message.tags }}">
+                            {{ message }}
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+
+                    <form method="post" enctype="multipart/form-data" id="companyForm"
+                        action="{% if action == 'Create' %}{% url 'company_create' %}{% elif company %}{% url 'company_update' company.pk %}{% endif %}">
+                        {% csrf_token %}
+                        <div id="general-errors" class="alert alert-danger d-none mb-3"></div>
+
+                        {# Company Information #}
+                        <div class="section-header">Company Information</div>
+                        <div class="row mb-4">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="id_company_name" class="form-label">Company Name</label>
+                                    {% if form.company_name.errors %}
+                                    {{ form.company_name|add_class:'form-control is-invalid' }}
+                                    {% else %}
+                                    {{ form.company_name|add_class:'form-control' }}
+                                    {% endif %}
+                                    <div id="company_name_error_block">
+                                        {% for error in form.company_name.errors %}
+                                        <div class="invalid-feedback d-block">{{ error }}</div>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="id_location" class="form-label">Company Location</label>
+                                    {% render_field form.location class="form-control" placeholder="Enter company location" %}
+                                    {% if form.location.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {{ form.location.errors|join:", " }}
+                                    </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row mb-4">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="id_cin_number" class="form-label">CIN Number</label>
+                                    {% render_field form.cin_number class="form-control" placeholder="Enter CIN number" %}
+                                    {% if form.cin_number.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {{ form.cin_number.errors|join:", " }}
+                                    </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="id_pan_number" class="form-label">PAN Number</label>
+                                    {% render_field form.pan_number class="form-control" placeholder="Enter PAN number" %}
+                                    {% if form.pan_number.errors %}
+                                    <div class="invalid-feedback d-block">
+                                        {{ form.pan_number.errors|join:", " }}
+                                    </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mb-4">
+                            <div class="form-check">
+                                {% render_field form.is_internal_company class="form-check-input" %}
+                                <label for="id_is_internal_company" class="form-check-label fw-bold"
+                                    style="color: #12213f;">Internal Company</label>
+                                {% if form.is_internal_company.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {{ form.is_internal_company.errors|join:", " }}
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="mb-4">
+                            <div class="mb-3">
+                                <label for="id_description" class="form-label">Description</label>
+                                {% render_field form.description class="form-control" rows="4" placeholder="Enter company description" %}
+                                {% if form.description.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {{ form.description.errors|join:", " }}
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="mb-4">
+                            <div class="mb-3">
+                                <label for="id_linkedin_url" class="form-label">LinkedIn URL</label>
+                                {% render_field form.linkedin_url class="form-control" placeholder="Enter LinkedIn profile URL" %}
+                                {% if form.linkedin_url.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {{ form.linkedin_url.errors|join:", " }}
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="mb-4">
+                            <div class="mb-3">
+                                <label for="id_website_url" class="form-label">Website URL</label>
+                                {% render_field form.website_url class="form-control" placeholder="Enter company website URL" %}
+                                {% if form.website_url.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {{ form.website_url.errors|join:", " }}
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="mb-4">
+                            <div class="form-check">
+                                {% render_field form.doc_upload_for_leave class="form-check-input" %}
+                                <label for="id_doc_upload_for_leave" class="form-check-label fw-bold"
+                                    style="color: #12213f;">Doc upload for leave</label>
+                                {% if form.doc_upload_for_leave.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {{ form.doc_upload_for_leave.errors|join:", " }}
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {# Management forms #}
+                        {{ contact_formset.management_form }}
+                        {{ document_formset.management_form }}
+                        {{ location_formset.management_form }}
+
+                        {# Error messages for formsets #}
+                        <div id="contacts-non-form-error" class="alert alert-danger d-none"></div>
+                        <div id="documents-non-form-error" class="alert alert-danger d-none"></div>
+                        <div id="locations-non-form-error" class="alert alert-danger d-none"></div>
+
+                        {# Documents Section #}
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <div class="section-header mb-0">Documents</div>
+                            <button type="button" class="btn btn-success btn-sm" id="add-document">
+                                <i class="fas fa-plus"></i> Add Document
+                            </button>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-bordered" id="document-forms">
+                                <thead>
+                                    <tr>
+                                        <th>Document</th>
+                                        <th>Document Name</th>
+                                        <th>Description</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for form in document_formset %}
+                                    <tr class="document-form">
+                                        <td>
+                                            {% if form.instance.document %}
+                                            <div class="current-file mb-2">
+                                                <i class="fas fa-file"></i>
+                                                <span>{{ form.instance.document.name|filename }}</span>
+                                            </div>
+                                            <div class="file-upload-wrapper">
+                                                <label class="btn btn-outline-primary btn-sm">
+                                                    <i class="fas fa-exchange-alt"></i> Replace Document
+                                                    <input type="file" name="{{ form.document.html_name }}"
+                                                        class="d-none document-file-input" accept=".pdf,.doc,.docx,.txt"
+                                                        data-index="{{ forloop.counter0 }}">
+                                                </label>
+                                            </div>
+                                            <input type="hidden" name="{{ form.document.html_name }}"
+                                                value="{{ form.instance.document.name }}" class="current-document">
+                                            {% else %}
+                                            <div class="input-group">
+                                                <input type="file" name="{{ form.document.html_name }}"
+                                                    class="form-control document-file-input"
+                                                    accept=".pdf,.doc,.docx,.txt" data-index="{{ forloop.counter0 }}">
+                                            </div>
+                                            {% endif %}
+                                            <div class="invalid-feedback"></div>
+                                        </td>
+                                        <td>
+                                            {{ form.document_name }}
+                                            {% if form.document_name.errors %}
+                                            <div class="invalid-feedback d-block">
+                                                {{ form.document_name.errors|join:", " }}
+                                            </div>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            {{ form.description }}
+                                            {% if form.description.errors %}
+                                            <div class="invalid-feedback d-block">
+                                                {{ form.description.errors|join:", " }}
+                                            </div>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            <button type="button" class="btn btn-danger btn-sm delete-document"
+                                                data-document-id="{{ form.instance.pk }}" title="Delete Document">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                            {% if form.instance.pk %}
+                                            {{ form.id }}
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                    <tr id="document-template" class="document-form d-none">
+                                        <td>
+                                            <div class="input-group">
+                                                <input type="file" name="documents-__prefix__-document"
+                                                    class="form-control document-file-input"
+                                                    accept=".pdf,.doc,.docx,.txt">
+                                            </div>
+                                            <input type="hidden" name="documents-__prefix__-DELETE" value="">
+                                        </td>
+                                        <td>
+                                            <input type="text" name="documents-__prefix__-document_name"
+                                                class="form-control" placeholder="Enter document name">
+                                        </td>
+                                        <td>
+                                            <textarea name="documents-__prefix__-description" class="form-control"
+                                                placeholder="Enter description"></textarea>
+                                        </td>
+                                        <td>
+                                            <button type="button" class="btn btn-danger btn-sm remove-document">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        {# Contacts Section #}
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <div class="section-header mb-0">Contacts</div>
+                            <button type="button" class="btn btn-success btn-sm" id="add-contact">
+                                <i class="fas fa-plus"></i> Add Contact
+                            </button>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-bordered" id="contact-forms">
+                                <thead>
+                                    <tr>
+                                        <th>Contact Person</th>
+                                        <th>Email</th>
+                                        <th>Phone</th>
+                                        <th>Primary</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for form in contact_formset %}
+                                    <tr class="contact-form">
+                                        <td>
+                                            {{ form.contact_person }}
+                                            {% if form.contact_person.errors %}
+                                            <div class="invalid-feedback d-block">
+                                                {{ form.contact_person.errors|join:", " }}
+                                            </div>
+                                            {% endif %}
+                                            {{ form.id }}
+                                        </td>
+                                        <td>
+                                            {{ form.contact_email }}
+                                            {% if form.contact_email.errors %}
+                                            <div class="invalid-feedback d-block">
+                                                {{ form.contact_email.errors|join:", " }}
+                                            </div>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            {% render_field form.contact_phone class="form-control form-control-sm" placeholder="Enter contact phone" %}
+                                            {% if form.contact_phone.errors %}
+                                            <div class="invalid-feedback d-block">
+                                                {{ form.contact_phone.errors|join:", " }}
+                                            </div>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            {{ form.is_primary }}
+                                            {% if form.is_primary.errors %}
+                                            <div class="invalid-feedback d-block">
+                                                {{ form.is_primary.errors|join:", " }}
+                                            </div>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            <button type="button" class="btn btn-danger btn-sm delete-contact"
+                                                data-contact-id="{{ form.instance.pk }}">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                            {{ form.DELETE }}
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                    <tr id="contact-template" class="contact-form d-none">
+                                        <td>
+                                            <input type="text" name="contacts-__prefix__-contact_person"
+                                                class="form-control" placeholder="Enter contact person name">
+                                            <input type="hidden" name="contacts-__prefix__-id" value="">
+                                            <input type="hidden" name="contacts-__prefix__-DELETE" value="">
+                                        </td>
+                                        <td>
+                                            <input type="email" name="contacts-__prefix__-contact_email"
+                                                class="form-control" placeholder="Enter contact email">
+                                        </td>
+                                        <td>
+                                            <input type="text" name="contacts-__prefix__-contact_phone"
+                                                class="form-control" placeholder="Enter contact phone">
+                                        </td>
+                                        <td>
+                                            <input type="checkbox" name="contacts-__prefix__-is_primary"
+                                                class="form-check-input">
+                                        </td>
+                                        <td>
+                                            <button type="button" class="btn btn-danger btn-sm remove-contact">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        {# Locations Section #}
+                        <div class="d-flex justify-content-between align-items-center mb-3 mt-4">
+                            <div class="section-header mb-0">Locations</div>
+                            <button type="button" class="btn btn-success btn-sm" id="add-location">
+                                <i class="fas fa-plus"></i> Add Location
+                            </button>
+                        </div>
+                        <div id="locations-non-form-error-inline" class="alert alert-danger d-none mb-2"></div>
+
+                        <div id="location-forms">
+                            {% for loc_form in location_formset %}
+                            <div class="location-form location-card border rounded p-3 mb-3 bg-light position-relative">
+                                {{ loc_form.id }}
+                                <div class="row g-2">
+                                    <div class="col-md-3">
+                                        <label class="form-label fw-semibold small mb-1">State</label>
+                                        {{ loc_form.state }}
+                                        {% if loc_form.state.errors %}
+                                        <div class="invalid-feedback d-block small">{{ loc_form.state.errors|join:", " }}</div>
+                                        {% endif %}
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label class="form-label fw-semibold small mb-1">State Code</label>
+                                        {{ loc_form.state_code }}
+                                        {% if loc_form.state_code.errors %}
+                                        <div class="invalid-feedback d-block small">{{ loc_form.state_code.errors|join:", " }}</div>
+                                        {% endif %}
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label class="form-label fw-semibold small mb-1">City</label>
+                                        {{ loc_form.city }}
+                                        {% if loc_form.city.errors %}
+                                        <div class="invalid-feedback d-block small">{{ loc_form.city.errors|join:", " }}</div>
+                                        {% endif %}
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label class="form-label fw-semibold small mb-1">GSTIN</label>
+                                        {{ loc_form.gstin }}
+                                        {% if loc_form.gstin.errors %}
+                                        <div class="invalid-feedback d-block small">{{ loc_form.gstin.errors|join:", " }}</div>
+                                        {% endif %}
+                                    </div>
+                                    <div class="col-md-12">
+                                        <label class="form-label fw-semibold small mb-1">Address</label>
+                                        {{ loc_form.address }}
+                                        {% if loc_form.address.errors %}
+                                        <div class="invalid-feedback d-block small">{{ loc_form.address.errors|join:", " }}</div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-center mt-2">
+                                    <div class="form-check form-check-inline mb-0">
+                                        {{ loc_form.is_primary }}
+                                        <label class="form-check-label small fw-semibold">Primary Location</label>
+                                    </div>
+                                    <button type="button" class="btn btn-sm btn-outline-danger remove-location">
+                                        <i class="fas fa-trash-alt me-1"></i> Remove
+                                    </button>
+                                </div>
+                                <div style="display:none;">{{ loc_form.DELETE }}</div>
+                            </div>
+                            {% endfor %}
+
+                            {# Template card for new rows (hidden) #}
+                            <div id="location-template" class="location-form location-card border rounded p-3 mb-3 bg-light d-none">
+                                <input type="hidden" name="locations-__prefix__-id" value="">
+                                <input type="hidden" name="locations-__prefix__-DELETE" value="">
+                                <div class="row g-2">
+                                    <div class="col-md-3">
+                                        <label class="form-label fw-semibold small mb-1">State</label>
+                                        <input type="text" name="locations-__prefix__-state" class="form-control form-control-sm" placeholder="e.g. Telangana">
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label class="form-label fw-semibold small mb-1">State Code</label>
+                                        <input type="text" name="locations-__prefix__-state_code" class="form-control form-control-sm" placeholder="e.g. 36">
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label class="form-label fw-semibold small mb-1">City</label>
+                                        <input type="text" name="locations-__prefix__-city" class="form-control form-control-sm" placeholder="e.g. Hyderabad">
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label class="form-label fw-semibold small mb-1">GSTIN</label>
+                                        <input type="text" name="locations-__prefix__-gstin" class="form-control form-control-sm" placeholder="e.g. 36AAQCM0105M1ZC">
+                                    </div>
+                                    <div class="col-md-12">
+                                        <label class="form-label fw-semibold small mb-1">Address</label>
+                                        <textarea name="locations-__prefix__-address" class="form-control form-control-sm" rows="1" placeholder="Full address"></textarea>
+                                    </div>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-center mt-2">
+                                    <div class="form-check form-check-inline mb-0">
+                                        <input type="checkbox" name="locations-__prefix__-is_primary" class="form-check-input">
+                                        <label class="form-check-label small fw-semibold">Primary Location</label>
+                                    </div>
+                                    <button type="button" class="btn btn-sm btn-outline-danger remove-location">
+                                        <i class="fas fa-trash-alt me-1"></i> Remove
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Billing Services Section -->
+                        <h5 class="card-title text-primary border-bottom pb-2 mt-4 mb-3">
+                            <i class="fas fa-file-invoice-dollar me-2"></i>Billing Services
+                        </h5>
+                        {{ billing_service_formset.management_form }}
+                        <div id="billing-service-form-errors" class="alert alert-danger d-none"></div>
+
+                        <div id="billing-service-forms">
+                            {% for bill_form in billing_service_formset %}
+                            <div class="billing-service-form billing-service-card border rounded p-3 mb-3 bg-light position-relative">
+                                {{ bill_form.id }}
+                                <div class="row g-2">
+                                    <div class="col-md-4">
+                                        <label class="form-label fw-semibold small mb-1">Service</label>
+                                        {{ bill_form.service }}
+                                        {% if bill_form.service.errors %}
+                                        <div class="invalid-feedback d-block small">{{ bill_form.service.errors|join:", " }}</div>
+                                        {% endif %}
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-label fw-semibold small mb-1">Billing Type</label>
+                                        {{ bill_form.billing_type }}
+                                        {% if bill_form.billing_type.errors %}
+                                        <div class="invalid-feedback d-block small">{{ bill_form.billing_type.errors|join:", " }}</div>
+                                        {% endif %}
+                                    </div>
+                                    <div class="col-md-4 fee-container">
+                                        <label class="form-label fw-semibold small mb-1">Payroll Fee %</label>
+                                        {{ bill_form.payroll_fee_percentage }}
+                                        {% if bill_form.payroll_fee_percentage.errors %}
+                                        <div class="invalid-feedback d-block small">{{ bill_form.payroll_fee_percentage.errors|join:", " }}</div>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                <div class="d-flex justify-content-end align-items-center mt-2">
+                                    <button type="button" class="btn btn-sm btn-outline-danger remove-billing-service">
+                                        <i class="fas fa-trash-alt me-1"></i> Remove
+                                    </button>
+                                </div>
+                                <div style="display:none;">{{ bill_form.DELETE }}</div>
+                            </div>
+                            {% endfor %}
+
+                            {# Template card for new rows (hidden) #}
+                            <div id="billing-service-template" class="billing-service-form billing-service-card border rounded p-3 mb-3 bg-light d-none">
+                                <input type="hidden" name="billing_services-__prefix__-id" value="">
+                                <input type="hidden" name="billing_services-__prefix__-DELETE" value="">
+                                <div class="row g-2">
+                                    <div class="col-md-4">
+                                        <label class="form-label fw-semibold small mb-1">Service</label>
+                                        {{ billing_service_formset.empty_form.service }}
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-label fw-semibold small mb-1">Billing Type</label>
+                                        {{ billing_service_formset.empty_form.billing_type }}
+                                    </div>
+                                    <div class="col-md-4 fee-container">
+                                        <label class="form-label fw-semibold small mb-1">Payroll Fee %</label>
+                                        {{ billing_service_formset.empty_form.payroll_fee_percentage }}
+                                    </div>
+                                </div>
+                                <div class="d-flex justify-content-end align-items-center mt-2">
+                                    <button type="button" class="btn btn-sm btn-outline-danger remove-billing-service">
+                                        <i class="fas fa-trash-alt me-1"></i> Remove
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="text-end mb-4">
+                            <button type="button" class="btn btn-sm btn-outline-primary" id="add-billing-service">
+                                <i class="fas fa-plus me-1"></i> Add Service
+                            </button>
+                        </div>
+
+                        <div class="mt-4">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save"></i> Save Company
+                            </button>
+                            <a href="{% url 'company_list' %}?page={{ current_page }}" class="btn btn-secondary">
+                                <i class="fas fa-times"></i> Cancel
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    $(document).ready(function () {
+        console.log("Document ready");
+
+        // Function to update form counts
+        function updateFormCounts() {
+            var contactCount = $('.contact-form:not(#contact-template)').length;
+            var documentCount = $('.document-form:not(#document-template)').length;
+            var locationCount = $('.location-form:not(#location-template)').length;
+            var billingServiceCount = $('.billing-service-form:not(#billing-service-template)').length;
+
+            $('#id_contacts-TOTAL_FORMS').val(contactCount);
+            $('#id_documents-TOTAL_FORMS').val(documentCount);
+            $('#id_locations-TOTAL_FORMS').val(locationCount);
+            $('#id_billing_services-TOTAL_FORMS').val(billingServiceCount);
+
+            console.log("Form counts updated - Contacts:", contactCount, "Documents:", documentCount, "Locations:", locationCount);
+        }
+
+        // Function to update document form indices
+        function updateDocumentFormIndices() {
+            $('.document-form:not(#document-template)').each(function (index) {
+                var form = $(this);
+                form.attr('data-form-index', index);
+
+                // Update field names
+                form.find('input[type="file"]').attr('name', `documents-${index}-document`);
+                form.find('input[name*="-document_name"]').attr('name', `documents-${index}-document_name`);
+                form.find('textarea[name*="-description"]').attr('name', `documents-${index}-description`);
+                form.find('input[name*="-DELETE"]').attr('name', `documents-${index}-DELETE`);
+                form.find('input[name*="-id"]').attr('name', `documents-${index}-id`);
+            });
+        }
+
+        // Function to update contact form indices
+        function updateContactFormIndices() {
+            $('.contact-form:not(#contact-template)').each(function (index) {
+                var form = $(this);
+                form.attr('data-form-index', index);
+
+                // Update field names
+                form.find('input[name*="-contact_person"]').attr('name', `contacts-${index}-contact_person`);
+                form.find('input[name*="-contact_email"]').attr('name', `contacts-${index}-contact_email`);
+                form.find('input[name*="-contact_phone"]').attr('name', `contacts-${index}-contact_phone`);
+                form.find('input[name*="-is_primary"]').attr('name', `contacts-${index}-is_primary`);
+                form.find('input[name*="-DELETE"]').attr('name', `contacts-${index}-DELETE`);
+                form.find('input[name*="-id"]').attr('name', `contacts-${index}-id`);
+            });
+        }
+
+        // Function to update location form indices
+        function updateLocationFormIndices() {
+            $('.location-form:not(#location-template)').each(function (index) {
+                var form = $(this);
+                form.attr('data-form-index', index);
+
+                // Update field names
+                form.find('textarea[name$="-address"]').attr('name', `locations-${index}-address`);
+                form.find('input[name$="-city"]').attr('name', `locations-${index}-city`);
+                form.find('input[name$="-state"]').attr('name', `locations-${index}-state`);
+                form.find('input[name$="-state_code"]').attr('name', `locations-${index}-state_code`);
+                form.find('input[name$="-gstin"]').attr('name', `locations-${index}-gstin`);
+                form.find('input[name*="-is_primary"]').attr('name', `locations-${index}-is_primary`);
+                form.find('input[name*="-DELETE"]').attr('name', `locations-${index}-DELETE`);
+                form.find('input[name*="-id"]').attr('name', `locations-${index}-id`);
+            });
+        }
+
+        // Initialize form counts and indices
+        updateContactFormIndices();
+        updateDocumentFormIndices();
+        updateLocationFormIndices();
+        updateFormCounts();
+
+        // Handle document file input change
+        $(document).on('change', '.document-file-input', function () {
+            var index = $(this).data('index');
+            var fileName = $(this).val().split('\\').pop();
+            var documentNameInput = $(this).closest('tr').find('input[name$="-document_name"]');
+            var currentFileDiv = $(this).closest('tr').find('.current-file');
+
+            // If document name is empty, set it to the file name
+            if (!documentNameInput.val()) {
+                documentNameInput.val(fileName);
+            }
+
+            // Update the current file display if it exists
+            if (currentFileDiv.length) {
+                currentFileDiv.find('span').text(fileName);
+            }
+
+            // Update requirements
+            updateDocumentRequirements();
+        });
+
+        // Handle document name input change
+        $(document).on('input', 'input[name$="-document_name"]', function () {
+            updateDocumentRequirements();
+        });
+
+        // Handle file input change for document replacement
+        $(document).on('change', 'input[type="file"]', function () {
+            var fileName = $(this).val().split('\\').pop();
+            if (fileName) {
+                var row = $(this).closest('tr');
+                var documentNameInput = row.find('input[name$="-document_name"]');
+                var currentDocumentInput = row.find('input.current-document');
+                var currentFileDiv = row.find('.current-file');
+
+                // Update document name if empty
+                if (!documentNameInput.val()) {
+                    documentNameInput.val(fileName);
+                }
+
+                // Update the current file display
+                if (currentFileDiv.length) {
+                    currentFileDiv.find('span').text(fileName);
+                }
+
+                // Remove the hidden input value to ensure the new file is uploaded
+                if (currentDocumentInput.length) {
+                    currentDocumentInput.val('');
+                }
+
+                // Update requirements after file selection
+                updateDocumentRequirements();
+            }
+        });
+
+        // Update document requirements
+        function updateDocumentRequirements() {
+            $('tr.document-form').each(function () {
+                var row = $(this);
+                var fileInput = row.find('input[type="file"]');
+                var docNameInput = row.find('input[name$="-document_name"]');
+                var deleteInput = row.find('input[name$="-DELETE"]');
+                var documentId = row.find('input[name$="-id"]').val();
+
+                // Check if this is an existing document being edited
+                var isEditMode = documentId !== undefined && documentId !== '';
+
+                // If the document is marked for deletion, make all fields optional
+                if (deleteInput.val() === 'on') {
+                    fileInput.prop('required', false);
+                    docNameInput.prop('required', false);
+                    return;
+                }
+
+                // For existing documents in edit mode
+                if (isEditMode) {
+                    // If either field has a value, make both required
+                    if (fileInput.val() || docNameInput.val()) {
+                        if (fileInput.is(':visible')) {
+                            fileInput.prop('required', true);
+                        }
+                        docNameInput.prop('required', true);
+                    } else {
+                        // If both fields are empty, make them optional
+                        fileInput.prop('required', false);
+                        docNameInput.prop('required', false);
+                    }
+                } else {
+                    // For new documents, make both fields required if either has a value
+                    if (fileInput.val() || docNameInput.val()) {
+                        if (fileInput.is(':visible')) {
+                            fileInput.prop('required', true);
+                        }
+                        docNameInput.prop('required', true);
+                    } else {
+                        fileInput.prop('required', false);
+                        docNameInput.prop('required', false);
+                    }
+                }
+            });
+        }
+
+        // Update contact requirements
+        function updateContactRequirements() {
+            $('.contact-form:not(#contact-template)').each(function (index) {
+                var form = $(this);
+                var nameInput = form.find('input[name$="-contact_person"]');
+                var emailInput = form.find('input[name$="-contact_email"]');
+                var phoneInput = form.find('input[name$="-contact_phone"]');
+                var isEditMode = '{{ company.pk }}' !== '';
+
+                // Check if any field has a value
+                var hasData = nameInput.val() || emailInput.val() || phoneInput.val();
+
+                if (hasData) {
+                    // If any field has data, make all fields required
+                    nameInput.prop('required', true);
+                    emailInput.prop('required', true);
+                    phoneInput.prop('required', true);
+                } else {
+                    // In edit mode, make blank forms optional
+                    if (isEditMode) {
+                        nameInput.prop('required', false);
+                        emailInput.prop('required', false);
+                        phoneInput.prop('required', false);
+                    } else {
+                        // In create mode, make all fields required
+                        nameInput.prop('required', true);
+                        emailInput.prop('required', true);
+                        phoneInput.prop('required', true);
+                    }
+                }
+
+                // Remove any existing error messages
+                form.find('.invalid-feedback').remove();
+                form.find('.is-invalid').removeClass('is-invalid');
+            });
+        }
+
+        // Update document requirements when adding a new document
+        $('#add-document').click(function (e) {
+            e.preventDefault();
+            console.log("Add document button clicked");
+
+            // Get the template row
+            var templateRow = $('#document-template').clone();
+            templateRow.removeAttr('id').removeClass('d-none');
+            var formCount = $('.document-form:not(#document-template)').length;
+
+            // Update form index and field names
+            templateRow.attr('data-form-index', formCount);
+            templateRow.find('input, textarea').each(function () {
+                var name = $(this).attr('name');
+                if (name) {
+                    $(this).attr('name', name.replace('__prefix__', formCount));
+                }
+            });
+
+            // Add to table
+            $('#document-forms tbody').append(templateRow);
+
+            // Update form counts and indices
+            updateDocumentFormIndices();
+            updateFormCounts();
+            updateDocumentRequirements();
+
+            console.log("New document form added, total forms:", $('.document-form:not(#document-template)').length);
+        });
+
+        // Remove document form handler
+        $(document).on('click', '.remove-document', function (e) {
+            e.preventDefault();
+            console.log("Remove document clicked");
+            var row = $(this).closest('tr');
+            var deleteInput = row.find('input[name$="-DELETE"]');
+
+            // If this is an existing document (has an ID), mark it for deletion instead of removing
+            if (row.find('input[name$="-id"]').length && row.find('input[name$="-id"]').val()) {
+                deleteInput.prop('checked', true).val('on');
+                row.hide();
+            } else {
+                // For new documents, just remove the row
+                row.remove();
+            }
+
+            updateDocumentFormIndices();
+            updateFormCounts();
+            console.log("Document form removed, updating indices");
+        });
+
+        // Handle document deletion
+        $(document).on('click', '.delete-document', function (e) {
+            e.preventDefault();
+            const row = $(this).closest('tr');
+            const documentId = $(this).data('document-id');
+            const companyId = '{{ company.pk }}';
+
+            if (confirm('Are you sure you want to delete this document?')) {
+                $.ajax({
+                    url: `/employees/company/${companyId}/document/${documentId}/delete/`,
+                    method: 'POST',
+                    headers: {
+                        'X-CSRFToken': $('input[name=csrfmiddlewaretoken]').val(),
+                        'X-Requested-With': 'XMLHttpRequest'
+                    },
+                    success: function (response) {
+                        if (response.status === 'success') {
+                            // Remove the row from the table
+                            row.remove();
+
+                            // Update form counts and indices
+                            updateDocumentFormIndices();
+                            updateFormCounts();
+
+                            // Show success message
+                            alert('Document deleted successfully.');
+                        } else {
+                            alert('Error deleting document: ' + response.error);
+                        }
+                    },
+                    error: function (xhr, status, error) {
+                        alert('Error deleting document: ' + error);
+                    }
+                });
+            }
+        });
+
+        // Add contact button click handler
+        $('#add-contact').click(function (e) {
+            e.preventDefault();
+            console.log("Add contact button clicked");
+
+            // Get the template row
+            var templateRow = $('#contact-template').clone();
+            templateRow.removeAttr('id').removeClass('d-none');
+            var formCount = $('.contact-form:not(#contact-template)').length;
+
+            // Update form index and field names
+            templateRow.attr('data-form-index', formCount);
+            templateRow.find('input').each(function () {
+                var name = $(this).attr('name');
+                if (name) {
+                    $(this).attr('name', name.replace('__prefix__', formCount));
+                }
+            });
+
+            // Add to table
+            $('#contact-forms tbody').append(templateRow);
+
+            // Update form counts and indices
+            updateContactFormIndices();
+            updateFormCounts();
+
+            console.log("New contact form added, total forms:", $('.contact-form:not(#contact-template)').length);
+        });
+
+        // Remove contact form handler
+        $(document).on('click', '.remove-contact', function (e) {
+            e.preventDefault();
+            console.log("Remove contact clicked");
+            var row = $(this).closest('tr');
+            var deleteInput = row.find('input[name$="-DELETE"]');
+
+            // If this is an existing contact (has an ID), mark it for deletion instead of removing
+            if (row.find('input[name$="-id"]').length && row.find('input[name$="-id"]').val()) {
+                deleteInput.prop('checked', true).val('on');
+                row.hide();
+            } else {
+                // For new contacts, just remove the row
+                row.remove();
+            }
+
+            updateContactFormIndices();
+            updateFormCounts();
+            console.log("Contact form removed, updating indices");
+        });
+
+        // Delete contact handler
+        $(document).on('click', '.delete-contact', function (e) {
+            e.preventDefault();
+            console.log("Delete contact clicked");
+            var contactId = $(this).data('contact-id');
+            var companyId = '{{ company.pk }}';
+            if (contactId) {
+                deleteContact(companyId, contactId);
+            } else {
+                // For new contacts, just mark for deletion
+                var row = $(this).closest('tr');
+                var deleteInput = row.find('input[name$="-DELETE"]');
+                deleteInput.prop('checked', true).val('on');
+                row.hide();
+                updateFormCounts();
+            }
+        });
+
+        // Add location button click handler
+        $('#add-location').click(function (e) {
+            e.preventDefault();
+            console.log("Add location button clicked");
+
+            // Get the template row
+            var templateRow = $('#location-template').clone();
+            templateRow.removeAttr('id').removeClass('d-none');
+            var formCount = $('.location-form:not(#location-template)').length;
+
+            // Update form index and field names
+            templateRow.attr('data-form-index', formCount);
+            templateRow.find('input, textarea').each(function () {
+                var name = $(this).attr('name');
+                if (name) {
+                    $(this).attr('name', name.replace('__prefix__', formCount));
+                }
+            });
+
+            // Add to container
+            $('#location-forms').append(templateRow);
+
+            // Update form counts and indices
+            updateLocationFormIndices();
+            updateFormCounts();
+
+            console.log("New location form added, total forms:", $('.location-form:not(#location-template)').length);
+        });
+
+        // Remove location form handler
+        $(document).on('click', '.remove-location', function (e) {
+            e.preventDefault();
+            console.log("Remove location clicked");
+            var row = $(this).closest('.location-form');
+            var deleteInput = row.find('input[name$="-DELETE"]');
+
+            // If this is an existing location (has an ID), mark it for deletion instead of removing
+            if (row.find('input[name$="-id"]').length && row.find('input[name$="-id"]').val()) {
+                deleteInput.prop('checked', true).val('on');
+                row.hide();
+            } else {
+            // For new locations, just remove the row
+                row.remove();
+            }
+
+            updateLocationFormIndices();
+            updateFormCounts();
+            console.log("Location form removed, updating indices");
+        });
+
+        // Function to update billing service form indices
+        function updateBillingServiceFormIndices() {
+            $('.billing-service-form:not(#billing-service-template)').each(function (index) {
+                $(this).find('input, select').each(function () {
+                    var name = $(this).attr('name');
+                    if (name) {
+                        $(this).attr('name', name.replace(/billing_services-\d+-/, 'billing_services-' + index + '-'));
+                    }
+                    var id = $(this).attr('id');
+                    if (id) {
+                        $(this).attr('id', id.replace(/id_billing_services-\d+-/, 'id_billing_services-' + index + '-'));
+                    }
+                });
+            });
+        }
+
+        // Add billing service button click handler
+        $('#add-billing-service').click(function (e) {
+            e.preventDefault();
+            console.log("Add billing service button clicked");
+
+            // Get the template row
+            var templateRow = $('#billing-service-template').clone();
+            templateRow.removeAttr('id').removeClass('d-none');
+            var formCount = $('.billing-service-form:not(#billing-service-template)').length;
+
+            // Update form index and field names
+            templateRow.attr('data-form-index', formCount);
+            templateRow.find('input, select').each(function () {
+                var name = $(this).attr('name');
+                if (name) {
+                    $(this).attr('name', name.replace('__prefix__', formCount));
+                }
+            });
+
+            // Add to table
+            $('#billing-service-forms').append(templateRow);
+
+            // Update form counts and indices
+            updateBillingServiceFormIndices();
+            updateFormCounts();
+            
+            // Trigger change on new billing type to update fee visibility
+            templateRow.find('.billing-type-select').trigger('change');
+
+            console.log("New billing service form added, total forms:", $('.billing-service-form:not(#billing-service-template)').length);
+        });
+
+        // Remove billing service form handler
+        $(document).on('click', '.remove-billing-service', function (e) {
+            e.preventDefault();
+            console.log("Remove billing service clicked");
+            var row = $(this).closest('.billing-service-form');
+            var deleteInput = row.find('input[name$="-DELETE"]');
+
+            // If this is an existing service (has an ID), mark it for deletion instead of removing
+            if (row.find('input[name$="-id"]').length && row.find('input[name$="-id"]').val()) {
+                deleteInput.prop('checked', true).val('on');
+                row.hide();
+            } else {
+                // For new services, just remove the row
+                row.remove();
+            }
+
+            updateBillingServiceFormIndices();
+            updateFormCounts();
+            console.log("Billing service form removed, updating indices");
+        });
+
+        // Show/hide payroll fee based on billing type
+        $(document).on('change', '.billing-type-select', function() {
+            var val = $(this).val();
+            var feeContainer = $(this).closest('.row').find('.fee-container');
+            if (val === 'percentage') {
+                feeContainer.show();
+            } else {
+                feeContainer.hide();
+                feeContainer.find('input').val(''); // clear out the value
+            }
+        });
+        
+        // Initial setup for existing forms
+        $('.billing-type-select').trigger('change');
+
+        // Ensure at least one form is visible for Location and Billing Services
+        if ($('.location-form:not(#location-template)').length === 0) {
+            $('#add-location').click();
+        }
+        if ($('.billing-service-form:not(#billing-service-template)').length === 0) {
+            $('#add-billing-service').click();
+        }
+        // Form submission handler
+        $('#companyForm').on('submit', function (e) {
+            e.preventDefault();
+
+            // Get the current page from the template context
+            const currentPage = '{{ current_page|default:"1" }}';
+
+        // Clear previous validation messages
+        $('.invalid-feedback').remove();
+        $('.is-invalid').removeClass('is-invalid');
+        let hasErrors = false;
+
+        // Validate contacts
+        $('.contact-form:visible').each(function () {
+            const row = $(this);
+            const contactPerson = row.find('input[name$="-contact_person"]');
+            const email = row.find('input[name$="-contact_email"]');
+            const phone = row.find('input[name$="-contact_phone"]');
+
+            // Check if any field has a value
+            const hasAnyValue = contactPerson.val().trim() || email.val().trim() || phone.val().trim();
+
+            // If any field has a value, all fields become required
+            if (hasAnyValue) {
+                // Contact Person validation
+                if (!contactPerson.val().trim()) {
+                    contactPerson.addClass('is-invalid');
+                    contactPerson.after('<div class="invalid-feedback">Contact person is required when any contact information is provided</div>');
+                    hasErrors = true;
+                }
+
+                // Email validation
+                const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                if (!email.val().trim()) {
+                    email.addClass('is-invalid');
+                    email.after('<div class="invalid-feedback">Email is required when any contact information is provided</div>');
+                    hasErrors = true;
+                } else if (!emailRegex.test(email.val().trim())) {
+                    email.addClass('is-invalid');
+                    email.after('<div class="invalid-feedback">Please enter a valid email address</div>');
+                    hasErrors = true;
+                }
+
+                // Phone validation
+                if (!phone.val().trim()) {
+                    phone.addClass('is-invalid');
+                    phone.after('<div class="invalid-feedback">Phone number is required when any contact information is provided</div>');
+                    hasErrors = true;
+                }
+            }
+        });
+
+        // Check if at least one primary contact is selected (only if there are filled contacts)
+        const hasFilledContacts = $('.contact-form:visible').toArray().some(row => {
+            const $row = $(row);
+            return $row.find('input[name$="-contact_person"]').val().trim() ||
+                $row.find('input[name$="-contact_email"]').val().trim() ||
+                $row.find('input[name$="-contact_phone"]').val().trim();
+        });
+
+        if (hasFilledContacts) {
+            const hasPrimaryContact = $('.contact-form:visible input[name$="-is_primary"]:checked').length > 0;
+            if (!hasPrimaryContact) {
+                $('#contacts-non-form-error').removeClass('d-none')
+                    .html('At least one primary contact must be selected when contact information is provided');
+                hasErrors = true;
+            }
+        }
+
+        // Validate locations
+        $('.location-form:visible').each(function () {
+            const row = $(this);
+            const address = row.find('textarea[name$="-address"]');
+            const city = row.find('input[name$="-city"]');
+            const state = row.find('input[name$="-state"]');
+            const gstin = row.find('input[name$="-gstin"]');
+
+            const hasAnyValue = address.val().trim() || city.val().trim() || state.val().trim() || gstin.val().trim();
+
+            if (hasAnyValue) {
+                if (!address.val().trim()) {
+                    address.addClass('is-invalid');
+                    address.after('<div class="invalid-feedback">Address is required</div>');
+                    hasErrors = true;
+                }
+                if (!city.val().trim()) {
+                    city.addClass('is-invalid');
+                    city.after('<div class="invalid-feedback">City is required</div>');
+                    hasErrors = true;
+                }
+                if (!state.val().trim()) {
+                    state.addClass('is-invalid');
+                    state.after('<div class="invalid-feedback">State is required</div>');
+                    hasErrors = true;
+                }
+                if (!gstin.val().trim()) {
+                    gstin.addClass('is-invalid');
+                    gstin.after('<div class="invalid-feedback">GSTIN is required</div>');
+                    hasErrors = true;
+                }
+            }
+        });
+
+
+        if (hasErrors) {
+            return false;
+        }
+
+        // Remove empty document and contact forms before submission
+        $('tr.document-form').each(function () {
+            var row = $(this);
+            var fileInput = row.find('input[type="file"]');
+            var docNameInput = row.find('input[name$="-document_name"]');
+            var deleteInput = row.find('input[name$="-DELETE"]');
+            var documentId = row.find('input[name$="-id"]').val();
+
+            // Only remove the form if it's a new document (no ID) and all fields are empty
+            if (!documentId && !fileInput.val() && !docNameInput.val() && !deleteInput.val()) {
+                row.remove();
+            }
+        });
+
+        // Remove empty contact forms before submission
+        $('tr.contact-form').each(function () {
+            var row = $(this);
+            var nameInput = row.find('input[name$="-contact_person"]');
+            var emailInput = row.find('input[name$="-contact_email"]');
+            var phoneInput = row.find('input[name$="-contact_phone"]');
+            var deleteInput = row.find('input[name$="-DELETE"]');
+            var contactId = row.find('input[name$="-id"]').val();
+
+            // Only remove the form if it's a new contact (no ID) and all fields are empty
+            if (!contactId && !nameInput.val() && !emailInput.val() && !phoneInput.val() && !deleteInput.val()) {
+                row.remove();
+            }
+        });
+
+        // Remove empty location forms before submission
+        $('tr.location-form, div.location-form').each(function () {
+            var row = $(this);
+            var address = row.find('textarea[name$="-address"]');
+            var city = row.find('input[name$="-city"]');
+            var state = row.find('input[name$="-state"]');
+            var gstin = row.find('input[name$="-gstin"]');
+            var deleteInput = row.find('input[name$="-DELETE"]');
+            var locationId = row.find('input[name$="-id"]').val();
+
+            // Only remove the form if it's a new location (no ID) and all fields are empty
+            if (!locationId && !address.val() && !city.val() && !state.val() && !gstin.val() && !deleteInput.val()) {
+                row.remove();
+            }
+        });
+
+        // Remove empty billing service forms before submission
+        $('div.billing-service-form').each(function () {
+            var row = $(this);
+            var service = row.find('select[name$="-service"]');
+            var deleteInput = row.find('input[name$="-DELETE"]');
+            var billingId = row.find('input[name$="-id"]').val();
+
+            // Only remove the form if it's a new service (no ID) and no service is selected
+            if (!billingId && !service.val() && !deleteInput.val()) {
+                row.remove();
+            }
+        });
+
+        // Update form counts before submission
+        updateFormCounts();
+
+        // Submit the form via AJAX
+        $.ajax({
+            url: $(this).attr('action') + '?page=' + currentPage,  // Add page parameter to URL
+            type: 'POST',
+            data: new FormData(this),
+            processData: false,
+            contentType: false,
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest'
+            },
+            success: function (response) {
+                console.log("Server response:", response);
+                if (response.status === 'success') {
+                    window.location.replace(response.redirect_url);
+                } else {
+                    // Handle errors
+                    if (response.errors) {
+                        console.log("Form errors:", response.errors);
+
+                        // Clear previous error messages
+                        $('.alert-danger').addClass('d-none');
+                        $('.invalid-feedback').remove();
+                        $('.is-invalid').removeClass('is-invalid');
+
+                        // Handle formset errors
+                        if (response.errors.contacts) {
+                            response.errors.contacts.forEach(function (error, index) {
+                                var row = $('.contact-form').eq(index);
+                                Object.keys(error).forEach(function (field) {
+                                    var input = row.find(`[name$="-${field}"]`);
+                                    input.addClass('is-invalid');
+                                    input.after(`<div class="invalid-feedback d-block">${error[field]}</div>`);
+                                });
+                            });
+                        }
+
+                        // Handle documents formset errors
+                        if (response.errors.documents) {
+                            response.errors.documents.forEach(function (error, index) {
+                                var row = $('.document-form').eq(index);
+                                Object.keys(error).forEach(function (field) {
+                                    var input = row.find(`[name$="-${field}"]`);
+                                    input.addClass('is-invalid');
+                                    input.after(`<div class="invalid-feedback d-block">${error[field]}</div>`);
+                                });
+                            });
+                        }
+
+                        // Handle locations formset errors
+                        if (response.errors.locations) {
+                            response.errors.locations.forEach(function (error, index) {
+                                var row = $('.location-form').eq(index);
+                                Object.keys(error).forEach(function (field) {
+                                    var input = row.find(`[name$="-${field}"]`);
+                                    input.addClass('is-invalid');
+                                    input.after(`<div class="invalid-feedback d-block">${error[field]}</div>`);
+                                });
+                            });
+                        }
+
+                        // Handle billing services formset errors
+                        if (response.errors.billing_services) {
+                            response.errors.billing_services.forEach(function (error, index) {
+                                var row = $('.billing-service-form').eq(index);
+                                Object.keys(error).forEach(function (field) {
+                                    var input = row.find(`[name$="-${field}"]`);
+                                    input.addClass('is-invalid');
+                                    input.after(`<div class="invalid-feedback d-block">${error[field]}</div>`);
+                                });
+                            });
+                        }
+
+                        // Handle main form field errors
+                        if (response.errors.form) {
+                            Object.keys(response.errors.form).forEach(function (field) {
+                                // Remove any previous error message for this field
+                                var input = $('#id_' + field);
+                                input.removeClass('is-invalid');
+                                input.nextAll('.invalid-feedback').remove();
+                                input.addClass('is-invalid');
+                                input.after('<div class="invalid-feedback d-block">' + response.errors.form[field][0] + '</div>');
+                            });
+                        }
+                    } else {
+                        alert('Error: ' + (response.error || 'Unknown error occurred'));
+                    }
+                }
+            },
+            error: function (xhr, status, error) {
+                console.error("AJAX error:", {
+                    status: status,
+                    error: error,
+                    response: xhr.responseText
+                });
+                alert('Error submitting form: ' + error);
+            }
+        });
+    });
+
+    // Function to delete a document
+    function deleteDocument(companyId, documentId) {
+        if (confirm('Are you sure you want to delete this document?')) {
+            $.ajax({
+                url: "{% url 'company_document_delete' 0 0 %}".replace('0', companyId).replace('0', documentId),
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': $('input[name=csrfmiddlewaretoken]').val(),
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                success: function (response) {
+                    if (response.status === 'success') {
+                        // Find the row with this document and mark it for deletion
+                        var row = $(`.delete-document[data-document-id="${documentId}"]`).closest('tr');
+                        var deleteInput = row.find('input[name$="-DELETE"]');
+                        deleteInput.prop('checked', true).val('on');
+                        row.hide();
+
+                        // Update form indices and counts after hiding the row
+                        updateDocumentFormIndices();
+                        updateFormCounts();
+                        console.log("Document deleted, updating indices and counts");
+
+                        // Log the current form state for debugging
+                        console.log("Current document forms:", $('.document-form:not(#document-template)').length);
+                        console.log("Total forms count:", $('#id_documents-TOTAL_FORMS').val());
+                    } else {
+                        alert('Error deleting document: ' + response.error);
+                    }
+                },
+                error: function (xhr, status, error) {
+                    alert('Error deleting document: ' + error);
+                }
+            });
+        }
+    }
+
+    // Function to delete a contact
+    function deleteContact(companyId, contactId) {
+        if (confirm('Are you sure you want to delete this contact?')) {
+            $.ajax({
+                url: `/employees/company/${companyId}/contact/${contactId}/delete/`,
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': $('input[name=csrfmiddlewaretoken]').val(),
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                success: function (response) {
+                    if (response.status === 'success') {
+                        // Find the row with this contact and mark it for deletion
+                        var row = $(`.delete-contact[data-contact-id="${contactId}"]`).closest('tr');
+                        var deleteInput = row.find('input[name$="-DELETE"]');
+                        deleteInput.prop('checked', true).val('on');
+                        row.hide();
+                        updateFormCounts();
+                    } else {
+                        alert('Error deleting contact: ' + response.error);
+                    }
+                },
+                error: function (xhr, status, error) {
+                    alert('Error deleting contact: ' + error);
+                }
+            });
+        }
+    }
+
+    // On AJAX error, inject error message under Company Name
+    if (window.companyFormAjaxError) {
+        var input = $('#id_company_name');
+        input.removeClass('is-invalid');
+        $('#company_name_error_block').empty();
+        if (window.companyFormAjaxError.length > 0) {
+            input.addClass('is-invalid');
+            window.companyFormAjaxError.forEach(function (error) {
+                $('#company_name_error_block').append('<div class="invalid-feedback d-block">' + error + '</div>');
+            });
+        }
+    }
+    });
+</script>
+{% endblock %}

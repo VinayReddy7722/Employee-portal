@@ -1,0 +1,111 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">{{ action }} Salary Advance</h5>
+                    <small class="text-muted">Employee: {{ employee.first_name }} {{ employee.last_name }}</small>
+                </div>
+                <div class="card-body">
+                    <form method="post" novalidate class="row g-3">
+                        {% csrf_token %}
+
+                        <div class="col-12">
+                            <label class="form-label">Request Date</label>
+                            {{ form.request_date }}
+                            {% if form.request_date.errors %}
+                            <div class="text-danger">
+                                {{ form.request_date.errors|join:", " }}
+                            </div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label">Advance Amount (₹)</label>
+                            {{ form.amount }}
+                            {% if form.amount.errors %}
+                            <div class="text-danger">
+                                {{ form.amount.errors|join:", " }}
+                            </div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label">Monthly Deduction (₹)</label>
+                            {{ form.deduction_per_month }}
+                            {% if form.deduction_per_month.errors %}
+                            <div class="text-danger">
+                                {{ form.deduction_per_month.errors|join:", " }}
+                            </div>
+                            {% endif %}
+                        </div>
+
+                        {% if action == 'Update' %}
+                        <div class="col-12">
+                            <label class="form-label fw-bold">Amount Recovered (₹)
+                                <small class="text-muted fw-normal">— edit to manually correct recovered amount</small>
+                            </label>
+                            {{ form.amount_recovered }}
+                            {% if form.amount_recovered.errors %}
+                            <div class="text-danger">
+                                {{ form.amount_recovered.errors|join:", " }}
+                            </div>
+                            {% endif %}
+                            {% if form.instance.pk %}
+                            <div class="form-text text-info mt-1">
+                                Remaining Balance: ₹{{ form.instance.remaining_balance|floatformat:2 }}
+                            </div>
+                            {% endif %}
+                        </div>
+                        {% endif %}
+
+                        <div class="col-12">
+                            <label class="form-label">Reason</label>
+                            {{ form.reason }}
+                            {% if form.reason.errors %}
+                            <div class="text-danger">
+                                {{ form.reason.errors|join:", " }}
+                            </div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label">Status</label>
+                            {{ form.status }}
+                            {% if form.status.errors %}
+                            <div class="text-danger">
+                                {{ form.status.errors|join:", " }}
+                            </div>
+                            {% endif %}
+                        </div>
+
+                        {% if form.non_field_errors %}
+                        <div class="col-12">
+                            <div class="alert alert-danger">
+                                {{ form.non_field_errors|join:", " }}
+                            </div>
+                        </div>
+                        {% endif %}
+
+                        <div class="col-12 mt-3">
+                            <button type="submit" class="btn btn-primary">{{ action }}</button>
+                            <a href="{% url 'employee_dashboard' employee.pk %}#more" class="btn btn-secondary">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.text-danger {
+    color: #f74360;
+    font-size: 0.875rem;
+    margin-top: 0.25rem;
+}
+</style>
+{% endblock %}

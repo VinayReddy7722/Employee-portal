@@ -1,0 +1,2219 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+{% csrf_token %}
+
+<style>
+    .card-header-custom {
+        background-color: #0a2a66 !important;
+        color: #12213f;
+        padding: 0.75rem;
+        font-weight: bold;
+    }
+
+    .card-header-custom h5 {
+        text-shadow: 1px 1px 2px rgba(255, 255, 255, 0.5);
+        margin: 0;
+        font-size: 1rem;
+    }
+
+    .table thead th {
+        background-color: #0a2a66;
+        color: white;
+        font-weight: 500;
+        border-bottom: none;
+        padding: 8px;
+        font-size: 0.9rem;
+        text-align: center;
+        vertical-align: middle;
+    }
+
+    .table td {
+        padding: 6px 8px;
+        font-size: 0.9rem;
+        text-align: center;
+        vertical-align: middle;
+    }
+
+    .card {
+        max-width: 1000px;
+        margin: 2rem auto 1rem auto;
+    }
+
+    .company-info {
+        font-size: 1.1rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .company-info p {
+        margin-bottom: 0.5rem;
+    }
+
+    .company-info strong {
+        min-width: 150px;
+        display: inline-block;
+    }
+
+    .primary-badge {
+        background-color: #f74360;
+        color: white;
+        padding: 2px 6px;
+        border-radius: 3px;
+        font-size: 0.8rem;
+        margin-left: 5px;
+    }
+
+    .document-link {
+        color: #0a2a66;
+        text-decoration: none;
+    }
+
+    .document-link:hover {
+        text-decoration: underline;
+    }
+
+    .document-description {
+        font-size: 0.85rem;
+        color: #12213f;
+        margin-top: 2px;
+    }
+
+    .section-title {
+        color: #12213f;
+        font-weight: 600;
+        margin: 1.5rem 0 1rem 0;
+        padding-bottom: 0.5rem;
+        border-bottom: 2px solid #f74360;
+        scroll-margin-top: 80px;
+    }
+
+    .employee-stats-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(160px, 1fr));
+        gap: 1.25rem;
+        margin: 1.25rem 0 1.75rem;
+    }
+
+    .employee-stat-card {
+        border-radius: 18px;
+        border: 1px solid;
+        min-height: 120px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        padding: 1rem;
+        cursor: pointer;
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .employee-stat-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 18px rgba(15, 23, 42, 0.14);
+    }
+
+    .employee-stat-card.selected {
+        box-shadow: 0 0 0 2px #123b83;
+    }
+
+    .employee-stat-value {
+        font-size: 2rem;
+        font-weight: 700;
+        line-height: 1;
+        margin-bottom: 0.5rem;
+        color: #1f2937;
+    }
+
+    .employee-stat-label {
+        font-size: 1.2rem;
+        font-weight: 500;
+        color: #334155;
+        line-height: 1.3;
+    }
+
+    .employee-stat-card.total {
+        background-color: #fff5f7 !important;
+        border-color: rgba(247, 67, 96, 0.22) !important;
+    }
+
+    .employee-stat-card.active {
+        background-color: #f3f8ff !important;
+        border-color: rgba(10, 42, 102, 0.2) !important;
+    }
+
+    .employee-stat-card.inactive {
+        background-color: #fffaf0 !important;
+        border-color: rgba(180, 83, 9, 0.2) !important;
+    }
+
+    .employee-stat-card.ft {
+        background-color: #f8f9fa !important;
+        border-color: rgba(0, 0, 0, 0.2) !important;
+    }
+
+    .employee-stat-card.ft .employee-stat-value {
+        color: #111827 !important;
+    }
+
+    .employee-stat-card.ft .employee-stat-label {
+        color: #111827 !important;
+    }
+
+    @media (max-width: 992px) {
+        .employee-stats-grid {
+            grid-template-columns: repeat(2, minmax(160px, 1fr));
+        }
+    }
+
+    @media (max-width: 576px) {
+        .employee-stats-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    .filter-hint {
+        font-size: 0.9rem;
+        color: #64748b;
+        margin-top: -0.75rem;
+        margin-bottom: 1rem;
+    }
+
+    #marginDetailsModal .modal-dialog {
+        max-width: 900px;
+    }
+
+    #marginDetailsModal {
+        z-index: 2000 !important;
+    }
+
+    #marginDetailsModal.show {
+        display: block;
+    }
+
+    .modal-backdrop.show {
+        z-index: 1990 !important;
+    }
+
+    #marginDetailsModal .modal-content {
+        max-height: 85vh;
+        overflow: hidden;
+        position: relative;
+        z-index: 2001;
+    }
+
+    #marginDetailsModal .modal-body {
+        overflow-y: auto;
+        padding: 20px;
+        background-color: rgba(10, 42, 102, 0.05);
+    }
+
+    #marginDetailsModal .modal-footer {
+        background: #fff;
+        border-top: 1px solid rgba(10, 42, 102, 0.18);
+        justify-content: flex-end;
+        gap: 10px;
+    }
+
+    #marginDownloadModal {
+        z-index: 2100 !important;
+    }
+
+    #marginDownloadModal .modal-content {
+        position: relative;
+        z-index: 2101;
+    }
+
+    .year-summary-btn .year-total-chip,
+    .month-summary-btn .month-total-chip {
+        white-space: nowrap;
+    }
+
+    .monthly-margin-table {
+        min-width: 700px;
+    }
+
+    @media (max-width: 768px) {
+
+        .year-summary-btn,
+        .month-summary-btn {
+            align-items: flex-start !important;
+            gap: 0.45rem;
+            flex-wrap: wrap;
+            padding: 0.65rem 0.75rem !important;
+        }
+
+        .year-summary-btn .year-total-chip,
+        .month-summary-btn .month-total-chip {
+            margin: 0 !important;
+            font-size: 0.82rem !important;
+            padding: 2px 8px !important;
+        }
+
+        .year-summary-btn .chevron,
+        .month-summary-btn .chevron {
+            margin-left: auto;
+        }
+
+        .monthly-margin-wrap {
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .monthly-margin-table th,
+        .monthly-margin-table td {
+            font-size: 0.82rem;
+            padding: 0.45rem 0.5rem;
+            white-space: nowrap;
+        }
+    }
+</style>
+
+<div class="container-fluid py-4">
+    <div class="row">
+        <div class="col-12">
+            <!-- Toast notification for success/error messages -->
+            <div class="toast-container position-fixed top-0 end-0 p-3">
+                <div id="notification-toast" class="toast" role="alert" aria-live="assertive" aria-atomic="true">
+                    <div class="toast-header">
+                        <strong class="me-auto" id="toast-title">Notification</strong>
+                        <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Close"></button>
+                    </div>
+                    <div class="toast-body" id="toast-message">
+                        This is a toast message.
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header-custom d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0"><b>Company Details</b></h5>
+                </div>
+                <div class="card-body">
+                    <!-- Company Information -->
+                    <div class="company-info">
+                        <p><strong>Company Name:</strong> {{ company.company_name }}</p>
+                        <p><strong>Company Location:</strong> {{ company.location|default:"-" }}</p>
+                        <p><strong>CIN Number:</strong> {{ company.cin_number|default:"-" }}</p>
+                        <p><strong>PAN Number:</strong> {{ company.pan_number|default:"-" }}</p>
+                        <p>
+                            <strong>Internal Company:</strong>
+                            {% if company.is_internal_company %}
+                            <span class="badge bg-success">Yes</span>
+                            {% else %}
+                            <span class="badge bg-secondary">No</span>
+                            {% endif %}
+                        </p>
+                        <p><strong>Description:</strong> {{ company.description|default:"-" }}</p>
+                        <p>
+                            <strong>Doc Upload for Leave:</strong>
+                            {% if company.doc_upload_for_leave %}
+                            <span class="badge bg-success">Yes</span>
+                            {% else %}
+                            <span class="badge bg-secondary">No</span>
+                            {% endif %}
+                        </p>
+                        <p>
+                            <strong>LinkedIn URL:</strong>
+                            {% if display_linkedin_url %}
+                            <!-- prettier-ignore -->
+                            <a href="{{ display_linkedin_url }}" target="_blank" rel="noopener noreferrer">{{ display_linkedin_url }}</a>
+                            {% else %}
+                            -
+                            {% endif %}
+                        </p>
+                        <p>
+                            <strong>Website URL:</strong>
+                            {% if display_website_url %}
+                            <!-- prettier-ignore -->
+                            <a href="{{ display_website_url }}" target="_blank" rel="noopener noreferrer">{{ display_website_url }}</a>
+                            {% else %}
+                            -
+                            {% endif %}
+                        </p>
+                    </div>
+
+                    <h6 class="section-title">Employee Summary</h6>
+                    <p class="filter-hint">Click a card to view that employee list.</p>
+                    <div class="employee-stats-grid">
+                        <div id="employeeStatAll" class="employee-stat-card total selected"
+                            onclick="filterEmployees('all')">
+                            <div>
+                                <div class="employee-stat-value">{{ total_employee_count }}</div>
+                                <div class="employee-stat-label">Total Employees</div>
+                            </div>
+                        </div>
+                        <div id="employeeStatActive" class="employee-stat-card active"
+                            onclick="filterEmployees('active')">
+                            <div>
+                                <div class="employee-stat-value">{{ active_employee_count }}</div>
+                                <div class="employee-stat-label">Active Employees</div>
+                            </div>
+                        </div>
+                        <div id="employeeStatInactive" class="employee-stat-card inactive"
+                            onclick="filterEmployees('inactive')">
+                            <div>
+                                <div class="employee-stat-value">{{ inactive_employee_count }}</div>
+                                <div class="employee-stat-label">Inactive Employees</div>
+                            </div>
+                        </div>
+                        <div id="employeeStatFT" class="employee-stat-card ft"
+                            onclick="scrollToFTCandidates()">
+                            <div>
+                                <div class="employee-stat-value">{{ ft_candidate_count|default:"0" }}</div>
+                                <div class="employee-stat-label">Total FT Candidates</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Contact Information Table -->
+                    <h6 class="section-title">Contact Information</h6>
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Email</th>
+                                    <th>Phone</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% if company.contacts.all %}
+                                {% for contact in company.contacts.all %}
+                                <tr>
+                                    <td>
+                                        {{ contact.contact_person }}
+                                        {% if contact.is_primary %}
+                                        <span class="primary-badge">Primary</span>
+                                        {% endif %}
+                                    </td>
+                                    <td><a href="mailto:{{ contact.contact_email }}">{{ contact.contact_email }}</a>
+                                    </td>
+                                    <td><a href="tel:{{ contact.contact_phone }}">{{ contact.contact_phone }}</a></td>
+                                </tr>
+                                {% endfor %}
+                                {% else %}
+                                <tr>
+                                    <td colspan="3" class="text-center">No contact information available</td>
+                                </tr>
+                                {% endif %}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Company Locations Table -->
+                    <h6 class="section-title">Company Locations</h6>
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>State</th>
+                                    <th>City</th>
+                                    <th>GSTIN</th>
+                                    <th>Address</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% if company.locations.all %}
+                                {% for loc in company.locations.all %}
+                                <tr>
+                                    <td>
+                                        {{ loc.state }}
+                                        {% if loc.is_primary %}
+                                        <span class="primary-badge">Primary</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ loc.city }}</td>
+                                    <td>{{ loc.gstin|default:"-" }}</td>
+                                    <td>{{ loc.address|linebreaksbr }}</td>
+                                </tr>
+                                {% endfor %}
+                                {% else %}
+                                <tr>
+                                    <td colspan="4" class="text-center">No location details available</td>
+                                </tr>
+                                {% endif %}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Company Billing Services Table -->
+                    <h6 class="section-title">Billing Services</h6>
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Service</th>
+                                    <th>Billing Type</th>
+                                    <th>Payroll Fee %</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% if company.billing_services.all %}
+                                {% for svc in company.billing_services.all %}
+                                <tr>
+                                    <td>{{ svc.service.service_name }}</td>
+                                    <td>{{ svc.get_billing_type_display }}</td>
+                                    <td>
+                                        {% if svc.billing_type == 'percentage' %}
+                                        {{ svc.payroll_fee_percentage }}%
+                                        {% else %}
+                                        -
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                                {% else %}
+                                <tr>
+                                    <td colspan="3" class="text-center">No billing services configured</td>
+                                </tr>
+                                {% endif %}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Company Documents Table -->
+                    <h6 class="section-title">Company Documents</h6>
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Document Name</th>
+                                    <th>Description</th>
+                                    <th>Uploaded By</th>
+                                    <th>Upload Date</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% if company.documents.all %}
+                                {% for document in company.documents.all %}
+                                <tr>
+                                    <td>{{ document.document_name }}</td>
+                                    <td>{{ document.description|default:"-" }}</td>
+                                    <td>{{ document.uploaded_by.get_full_name|default:"-" }}</td>
+                                    <td>{{ document.uploaded_at|date:"M d, Y" }}</td>
+                                    <td>
+                                        {% if document.document %}
+                                        <a href="{{ document.document.url }}" class="btn btn-sm btn-info"
+                                            target="_blank">
+                                            View
+                                        </a>
+                                        <a href="{{ document.document.url }}" class="btn btn-sm btn-primary" download>
+                                            Download
+                                        </a>
+                                        {% endif %}
+                                        {% if perms.employees.delete_companydocument %}
+                                        <button type="button" class="btn btn-sm btn-danger"
+                                            onclick="deleteDocument('{{ company.pk }}', '{{ document.pk }}')">
+                                            Delete
+                                        </button>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                                {% else %}
+                                <tr>
+                                    <td colspan="5" class="text-center">No documents uploaded</td>
+                                </tr>
+                                {% endif %}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Assigned Projects Table -->
+                    <h6 class="section-title">Assigned Projects</h6>
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>S.No</th>
+                                    <th>Project Name</th>
+                                    <th>Point of Contact</th>
+                                    <th>Start Date</th>
+                                    <th>End Date</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% if company.projects.all %}
+                                {% for project in company.projects.all %}
+                                <tr>
+                                    <td>{{ forloop.counter }}</td>
+                                    <td>
+                                        <a href="{% url 'project_detail' project.pk %}">
+                                            {{ project.project_name }}
+                                        </a>
+                                    </td>
+                                    <td>{{ project.point_of_contact|default:"Not Assigned" }}</td>
+                                    <td>{{ project.start_date|date:"M d, Y"|default:"-" }}</td>
+                                    <td>{{ project.end_date|date:"M d, Y"|default:"Present" }}</td>
+                                </tr>
+                                {% endfor %}
+                                {% else %}
+                                <tr>
+                                    <td colspan="5" class="text-center">No projects assigned</td>
+                                </tr>
+                                {% endif %}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Employees Table -->
+                    <h6 id="employeesSection" class="section-title" style="margin-top: 0.5rem; margin-bottom: 0.5rem;">Employees <span
+                            id="employeeFilterLabel">(All)</span></h6>
+                    <div id="activeEmployeeExportToolbar" style="display:none; margin-bottom: 0.25rem;">
+                        <div class="d-flex flex-wrap justify-content-between align-items-end gap-3">
+                            <div class="d-flex flex-wrap align-items-end gap-2">
+                                <div>
+                                    <label for="exportStartDate" class="form-label mb-1">Start Date</label>
+                                    <input id="exportStartDate" type="date" class="form-control"
+                                        style="height: 48px; min-width: 200px;" value="{{ selected_start_date }}">
+                                </div>
+                                <div>
+                                    <label for="exportEndDate" class="form-label mb-1">End Date</label>
+                                    <input id="exportEndDate" type="date" class="form-control"
+                                        style="height: 48px; min-width: 200px;" value="{{ selected_end_date }}">
+                                </div>
+                                <div>
+                                    <label class="form-label mb-1">Employees</label>
+                                    <div class="dropdown">
+                                        <button class="btn btn-outline-secondary dropdown-toggle" type="button"
+                                            id="employeeMultiSelectBtn" data-bs-toggle="dropdown"
+                                            data-bs-auto-close="outside" aria-expanded="false"
+                                            style="min-width: 260px; text-align: left; height: 48px; border: 1px solid var(--brand-border);">
+                                            All Employees
+                                        </button>
+                                        <div class="dropdown-menu p-2" aria-labelledby="employeeMultiSelectBtn"
+                                            style="min-width: 280px; max-height: 280px; overflow-y: auto;">
+                                            <div class="form-check mb-2 border-bottom pb-2">
+                                                <input class="form-check-input" type="checkbox" value=""
+                                                    id="selectAllExportEmployees" checked>
+                                                <label class="form-check-label fw-semibold"
+                                                    for="selectAllExportEmployees">
+                                                    Select All
+                                                </label>
+                                            </div>
+                                            {% for employee in employees %}
+                                            <div class="form-check export-employee-option"
+                                                data-status="{{ employee.status|lower }}">
+                                                <input class="form-check-input export-employee-checkbox" type="checkbox"
+                                                    value="{{ employee.pk }}" id="exportEmployee{{ employee.pk }}"
+                                                    checked>
+                                                <label class="form-check-label" for="exportEmployee{{ employee.pk }}">
+                                                    {{ employee.get_full_name }}
+                                                </label>
+                                            </div>
+                                            {% endfor %}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div>
+                                <button id="generateMarginBtn" type="button" class="btn btn-success"
+                                    style="height: 48px; padding: 0 25px;">
+                                    Generate Margin Report
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Error Message Display -->
+                    <div id="exportErrorAlert" class="alert alert-danger alert-dismissible fade" role="alert"
+                        style="display:none; margin: 0;">
+                        <strong>Error:</strong> <span id="exportErrorText"></span>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                    <div class="table-responsive" style="margin-top: 0;">
+                        <table class="table" id="employeesTable">
+                            <thead>
+                                <tr>
+                                    <th>S.No</th>
+                                    <th style="cursor: pointer;" onclick="sortTable(1, 'name')">
+                                        Employee Name <span id="sortIcon1">⇅</span>
+                                    </th>
+                                    <th>Assigned Projects</th>
+                                    <th>Designation</th>
+                                    <th style="cursor: pointer;" onclick="sortTable(4, 'date')">
+                                        Start Date <span id="sortIcon4">⇅</span>
+                                    </th>
+                                    <th style="cursor: pointer;" onclick="sortTable(5, 'date')">
+                                        End Date <span id="sortIcon5">⇅</span>
+                                    </th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% if employees %}
+                                {% for employee in employees %}
+                                <tr data-status="{{ employee.status|lower }}">
+                                    <td>{{ forloop.counter }}</td>
+                                    <td data-name="{{ employee.get_full_name }}">
+                                        <a href="{% url 'employee_dashboard' employee.pk %}">
+                                            {{ employee.get_full_name }}
+                                        </a>
+                                    </td>
+                                    <td>
+                                        {% if employee.is_full_time %}
+                                        <span class="badge bg-light text-dark border">FT Candidate</span>
+                                        {% else %}
+                                        {% for ep in employee.employeeproject_set.all %}
+                                        {% if ep.project.company == company %}
+                                        {{ ep.project.project_name }}
+                                        {% if not forloop.last %}, {% endif %}
+                                        {% endif %}
+                                        {% empty %}
+                                        -
+                                        {% endfor %}
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ employee.designation|default:"-" }}</td>
+                                    <td data-date="{% if employee.is_full_time %}{{ employee.date_of_joining|date:'Y-m-d' }}{% else %}{% for ep in employee.employeeproject_set.all %}{% if ep.project.company == company %}{{ ep.start_date|date:'Y-m-d' }}{% endif %}{% endfor %}{% endif %}">
+                                        {% if employee.is_full_time %}
+                                        {{ employee.date_of_joining|date:"M d, Y"|default:"-" }}
+                                        {% else %}
+                                        {% for ep in employee.employeeproject_set.all %}
+                                        {% if ep.project.company == company %}
+                                        {{ ep.start_date|date:"M d, Y"|default:"-" }}
+                                        {% if not forloop.last %}, {% endif %}
+                                        {% endif %}
+                                        {% empty %}
+                                        -
+                                        {% endfor %}
+                                        {% endif %}
+                                    </td>
+                                    <td data-end-date="{% if employee.is_full_time %}{% if employee.status == 'active' %}9999-12-31{% else %}{{ employee.date_of_joining|date:'Y-m-d' }}{% endif %}{% else %}{% for ep in employee.employeeproject_set.all %}{% if ep.project.company == company %}{% if ep.end_date %}{{ ep.end_date|date:'Y-m-d' }}{% else %}9999-12-31{% endif %}{% endif %}{% endfor %}{% endif %}">
+                                        {% if employee.is_full_time %}
+                                        {% if employee.status == 'active' %}Present{% else %}-{% endif %}
+                                        {% else %}
+                                        {% for ep in employee.employeeproject_set.all %}
+                                        {% if ep.project.company == company %}
+                                        {{ ep.end_date|date:"M d, Y"|default:"Present" }}
+                                        {% if not forloop.last %}, {% endif %}
+                                        {% endif %}
+                                        {% empty %}
+                                        -
+                                        {% endfor %}
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if employee.status == 'active' %}
+                                        <span class="badge bg-success">Active</span>
+                                        {% else %}
+                                        <span class="badge bg-danger">Inactive</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                                {% else %}
+                                <tr>
+                                    <td colspan="7" class="text-center">No employees assigned</td>
+                                </tr>
+                                {% endif %}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- FT Candidates Section -->
+                    <h6 id="ftCandidatesSection" class="section-title" style="margin-top: 2rem;">FT Candidates</h6>
+
+                    <div class="table-responsive">
+                        <table class="table" id="ftCandidatesTable">
+                            <thead>
+                                <tr>
+                                    <th>S.No</th>
+                                    <th>Employee Name</th>
+                                    <th>Designation</th>
+                                    <th>Deployed Location</th>
+                                    <th>Date of Joining</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for ft in ft_candidates %}
+                                <tr>
+                                    <td>{{ forloop.counter }}</td>
+                                    <td>
+                                        <a href="{% url 'employee_dashboard' ft.pk %}">
+                                            {{ ft.get_full_name }}
+                                        </a>
+                                    </td>
+                                    <td>{{ ft.designation|default:"-" }}</td>
+                                    <td>{{ ft.deployed_location|default:"-" }}</td>
+                                    <td>{{ ft.date_of_joining|date:"M d, Y"|default:"-" }}</td>
+                                    <td>
+                                        {% if ft.status == 'active' %}
+                                        <span class="badge bg-success">Active</span>
+                                        {% else %}
+                                        <span class="badge bg-danger">Inactive</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="6" class="text-center text-muted py-3">No FT candidates found for this company.</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+
+
+                    <!-- Monthly Employee Margin Reports (from DB) -->
+                    <h6 class="section-title" style="margin-top: 2rem;">
+                        Monthly Employee Margin Reports
+                    </h6>
+
+                    {% if yearly_margin_summaries %}
+                    {% for year_group in yearly_margin_summaries %}
+                    {% with yr_str=year_group.year|stringformat:"s" %}
+                    <div class="mb-3">
+
+                        <!-- Year collapsible header -->
+                        <button
+                            class="btn w-100 d-flex justify-content-between align-items-center px-3 py-2 rounded mb-1 year-summary-btn"
+                            type="button" data-bs-toggle="collapse" data-bs-target="#yr_{{ yr_str }}"
+                            aria-expanded="false" aria-controls="yr_{{ yr_str }}"
+                            style="background:#071c45; color:#fff; font-weight:700; font-size:1rem; border:none; text-align:left;">
+                            <span>{{ year_group.year }}</span>
+                            <span
+                                class="fw-bold year-total-chip {% if year_group.total_margin >= 0 %}text-success{% else %}text-danger{% endif %}"
+                                style="font-size:0.9rem; background:#fff; padding:2px 10px; border-radius:4px; margin-right:10px;">
+                                Year Total: ₹{{ year_group.total_margin|floatformat:2 }}
+                            </span>
+                            <span class="chevron" style="font-size:0.8rem;">▼</span>
+                        </button>
+
+                        <!-- Months collapse container -->
+                        <div id="yr_{{ yr_str }}" class="collapse">
+                            {% for summary in year_group.months %}
+                            {% with mo_str=summary.month|stringformat:"s" %}
+                            {% with mid="mm_"|add:yr_str|add:"_"|add:mo_str %}
+                            <div class="border rounded mb-1" style="overflow:hidden;">
+                                <button
+                                    class="btn w-100 d-flex justify-content-between align-items-center px-3 py-2 collapsed month-summary-btn"
+                                    type="button" data-bs-toggle="collapse" data-bs-target="#{{ mid }}"
+                                    aria-expanded="false" aria-controls="{{ mid }}"
+                                    style="background:rgba(10, 42, 102, 0.08); font-weight:600; border:none; text-align:left;">
+                                    <span>{{ summary.month_name }}</span>
+                                    <span
+                                        class="fw-bold ms-auto me-3 month-total-chip {% if summary.total_margin >= 0 %}text-success{% else %}text-danger{% endif %}">
+                                        Total Margin: ₹{{ summary.total_margin|floatformat:2 }}
+                                    </span>
+                                    <span class="chevron" style="font-size:0.8rem;">▼</span>
+                                </button>
+                                <div id="{{ mid }}" class="collapse">
+                                    <div class="monthly-margin-wrap">
+                                        <table class="table table-sm table-hover mb-0 monthly-margin-table">
+                                            <thead class="table-light">
+                                                <tr>
+                                                    <th>#</th>
+                                                    <th>Employee</th>
+                                                    <th>Billable Amount (A)</th>
+                                                    <th>Pro-Rated Gross (B)</th>
+                                                    <th>PF Adjustment (C)</th>
+                                                    <th>Health Insurance (D)</th>
+                                                    <th>Margin (E=A-B-C-D)</th>
+                                                    <th>Generated</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {% for report in summary.reports %}
+                                                <!-- prettier-ignore -->
+                                                <tr>
+                                                    <td>{{ forloop.counter }}</td>
+                                                    <td>
+                                                        <a href="{% url 'employee_dashboard' report.employee.pk %}">
+                                                            {{ report.employee.get_full_name }}
+                                                        </a>
+                                                    </td>
+                                                    <td>₹{{ report.report_data.client_billable_amount|default:"0"|floatformat:2 }}</td>
+                                                    <td>₹{{ report.report_data.pro_rated_gross|default:"0"|floatformat:2 }}</td>
+                                                    <td>₹{{ report.report_data.pf_adjustment|default:"0"|floatformat:2 }}</td>
+                                                    <td>₹{{ report.report_data.health_insurance|default:"0"|floatformat:2 }}</td>
+                                                    <td
+                                                        class="fw-bold {% if report.total_margin >= 0 %}text-success{% else %}text-danger{% endif %}">
+                                                        ₹{{ report.total_margin|floatformat:2 }}
+                                                    </td>
+                                                    <td class="text-muted" style="font-size:0.82rem;">
+                                                        {{ report.generated_at|date:"d M Y, H:i" }}
+                                                    </td>
+                                                </tr>
+                                                {% endfor %}
+                                            </tbody>
+                                            <tfoot class="table-light fw-bold">
+                                                <tr>
+                                                    <td colspan="5" class="text-end">Month Total:</td>
+                                                    <td
+                                                        class="{% if summary.total_margin >= 0 %}text-success{% else %}text-danger{% endif %}">
+                                                        ₹{{ summary.total_margin|floatformat:2 }}
+                                                    </td>
+                                                    <td></td>
+                                                </tr>
+                                            </tfoot>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endwith %}
+                            {% endwith %}
+                            {% endfor %}
+                        </div><!-- /months collapse -->
+
+                    </div><!-- /year block -->
+                    {% endwith %}
+                    {% endfor %}
+                    {% else %}
+                    <div class="alert alert-light border text-muted" style="font-size:0.92rem;">
+                        No monthly margin reports have been generated yet for employees in this company.
+                        Go to an employee's dashboard to generate one.
+                    </div>
+                    {% endif %}
+
+                    <!-- Date-Range Margin Section (custom range, stored in localStorage) -->
+                    <h6 class="section-title" id="marginReportHeading" style="margin-top: 1.5rem; display: none;">
+                        Custom Range Margin Report <span id="marginReportMonth" class="text-muted"
+                            style="font-size: 0.9rem; font-weight: normal;">-</span>
+                    </h6>
+
+                    <!-- Loading indicator -->
+                    <div id="marginLoadingSpinner" class="text-center d-none">
+                        <div class="spinner-border" role="status">
+                            <span class="visually-hidden">Loading...</span>
+                        </div>
+                        <p class="mt-2">Generating margin data...</p>
+                    </div>
+
+                    <!-- Margin Data Table -->
+                    <div id="marginTableContainer" class="d-none">
+                        <div class="table-responsive">
+                            <table class="table table-striped" id="marginTable">
+                                <thead>
+                                    <tr>
+                                        <th>S.No</th>
+                                        <th>Period</th>
+                                        <th>Total Margin</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="marginTableBody">
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Back Button -->
+            <div class="text-center mt-3">
+                <a href="{% url 'company_list' %}?page={{ current_page }}" class="btn btn-secondary">
+                    Back to Companies
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="marginDetailsModal" tabindex="-1" aria-labelledby="marginDetailsLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title" id="marginDetailsLabel">Margin Analysis Report</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"
+                    aria-label="Close"></button>
+            </div>
+            <div class="modal-body" id="marginDetailsContent">
+                <!-- Report content will be inserted here -->
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-primary" id="printReportBtn"
+                    onclick="printMarginReport(); return false;">
+                    Print Report
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="marginDownloadModal" tabindex="-1" aria-labelledby="marginDownloadLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="marginDownloadLabel">Download Report</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p class="mb-0" id="marginDownloadMessage">Choose a format to download the report.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-danger" id="downloadPdfBtn">PDF</button>
+                <button type="button" class="btn btn-success" id="downloadXlsxBtn">XLSX</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let sortDirections = {
+        1: 'asc',  // Employee Name
+        4: 'asc',  // Start Date
+        5: 'asc'   // End Date
+    };
+
+    function renumberEmployeeRows() {
+        const table = document.getElementById('employeesTable');
+        if (!table) {
+            console.log('employeesTable not found');
+            return;
+        }
+        const tbody = table.querySelector('tbody');
+        if (!tbody) {
+            console.log('tbody not found in employeesTable');
+            return;
+        }
+        const employeeRows = Array.from(tbody.querySelectorAll('tr[data-status]'));
+        let serialNumber = 1;
+
+        employeeRows.forEach(row => {
+            const serialCell = row.querySelector('td');
+            if (!serialCell) {
+                return;
+            }
+
+            if (row.style.display === 'none') {
+                serialCell.textContent = '';
+                return;
+            }
+
+            serialCell.textContent = serialNumber;
+            serialNumber += 1;
+        });
+    }
+
+    function sortTable(columnIndex, type) {
+        const table = document.getElementById('employeesTable');
+        if (!table) {
+            console.log('employeesTable not found');
+            return;
+        }
+        const tbody = table.querySelector('tbody');
+        if (!tbody) {
+            console.log('tbody not found in employeesTable');
+            return;
+        }
+        const rows = Array.from(tbody.querySelectorAll('tr[data-status]'));
+
+        // Check if there are no employees
+        if (rows.length === 0) {
+            return;
+        }
+
+        const currentDirection = sortDirections[columnIndex];
+        const newDirection = currentDirection === 'asc' ? 'desc' : 'asc';
+        sortDirections[columnIndex] = newDirection;
+
+        // Update sort icons
+        document.getElementById('sortIcon1').textContent = columnIndex === 1 ? (newDirection === 'asc' ? '↑' : '↓') : '⇅';
+        document.getElementById('sortIcon4').textContent = columnIndex === 4 ? (newDirection === 'asc' ? '↑' : '↓') : '⇅';
+        document.getElementById('sortIcon5').textContent = columnIndex === 5 ? (newDirection === 'asc' ? '↑' : '↓') : '⇅';
+
+        rows.sort((a, b) => {
+            let aValue, bValue;
+
+            if (type === 'name') {
+                aValue = a.querySelector('td[data-name]').getAttribute('data-name').toLowerCase();
+                bValue = b.querySelector('td[data-name]').getAttribute('data-name').toLowerCase();
+            } else if (type === 'date') {
+                const dateAttr = columnIndex === 5 ? 'data-end-date' : 'data-date';
+                aValue = a.querySelectorAll('td')[columnIndex].getAttribute(dateAttr) || '';
+                bValue = b.querySelectorAll('td')[columnIndex].getAttribute(dateAttr) || '';
+            }
+
+            if (newDirection === 'asc') {
+                return aValue > bValue ? 1 : aValue < bValue ? -1 : 0;
+            } else {
+                return aValue < bValue ? 1 : aValue > bValue ? -1 : 0;
+            }
+        });
+
+        // Re-append sorted rows
+        rows.forEach(row => tbody.appendChild(row));
+        renumberEmployeeRows();
+    }
+
+    function confirmDocumentDelete(documentId) {
+        if (confirm('Are you sure you want to delete this document?')) {
+            window.location.href = "{% url 'company_document_delete' company.pk 0 %}".replace('0', documentId);
+        }
+    }
+
+    function showNotification(title, message, type = 'success') {
+        const toast = document.getElementById('notification-toast');
+        const toastTitle = document.getElementById('toast-title');
+        const toastMessage = document.getElementById('toast-message');
+
+        // Set toast content
+        toastTitle.textContent = title;
+        toastMessage.textContent = message;
+
+        // Set toast color based on type
+        if (type === 'success') {
+            toast.classList.remove('bg-danger', 'text-white');
+            toast.classList.add('bg-success', 'text-white');
+        } else {
+            toast.classList.remove('bg-success', 'text-white');
+            toast.classList.add('bg-danger', 'text-white');
+        }
+
+        // Show the toast
+        const bsToast = new bootstrap.Toast(toast);
+        bsToast.show();
+    }
+
+    function deleteDocument(companyId, documentId) {
+        if (confirm('Are you sure you want to delete this document?')) {
+            const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+            $.ajax({
+                url: '/employees/company/' + companyId + '/document/' + documentId + '/delete/',
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': csrfToken,
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                success: function (response) {
+                    if (response.status === 'success') {
+                        // Remove the document row from the table
+                        const tableBody = document.querySelector('.table tbody');
+                        const rows = Array.from(tableBody.querySelectorAll('tr'));
+                        let found = false;
+                        for (let row of rows) {
+                            const btn = row.querySelector('button[onclick*="deleteDocument"]');
+                            if (btn && btn.onclick && btn.onclick.toString().includes(documentId)) {
+                                $(row).fadeOut(400, function () {
+                                    $(this).remove();
+                                    // Check if there are any documents left
+                                    if ($('.table tbody tr').length === 0) {
+                                        $('.table tbody').append('<tr><td colspan="5" class="text-center">No documents uploaded</td></tr>');
+                                    }
+                                });
+                                found = true;
+                                break;
+                            }
+                        }
+
+                        // Show success message
+                        showNotification('Success', 'Document deleted successfully');
+                    } else {
+                        showNotification('Error', 'Error deleting document: ' + response.error, 'error');
+                    }
+                },
+                error: function (xhr, status, error) {
+                    console.error('Error details:', xhr.responseText);
+                    showNotification('Error', 'Error deleting document: ' + error, 'error');
+                }
+            });
+        }
+    }
+
+    function scrollToFTCandidates() {
+        const ftSection = document.getElementById('ftCandidatesSection');
+        if (ftSection) {
+            ftSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+    }
+
+    function filterEmployees(filterType) {
+        console.log('=== filterEmployees called with:', filterType, '===');
+        window.employeeFilterType = filterType;
+
+        const table = document.getElementById('employeesTable');
+        const tbody = table.querySelector('tbody');
+        const rows = Array.from(tbody.querySelectorAll('tr[data-status]'));
+
+        console.log('Total rows with data-status:', rows.length);
+        console.log('Employee statuses:', rows.map(row => row.getAttribute('data-status')));
+
+        if (rows.length === 0) {
+            console.log('No rows found with data-status attribute');
+            return;
+        }
+
+        let visibleCount = 0;
+
+        rows.forEach((row, index) => {
+            const status = (row.getAttribute('data-status') || '').toLowerCase();
+            const shouldShow = filterType === 'all' || status === filterType;
+            row.style.display = shouldShow ? '' : 'none';
+            console.log(`Row ${index}: status="${status}", filterType="${filterType}", shouldShow=${shouldShow}`);
+            if (shouldShow) {
+                visibleCount += 1;
+            }
+        });
+
+        console.log('Visible rows after filter:', visibleCount);
+
+        const dynamicNoDataRow = tbody.querySelector('.dynamic-no-data-row');
+        if (dynamicNoDataRow) {
+            dynamicNoDataRow.remove();
+        }
+
+        if (visibleCount === 0) {
+            const noDataRow = document.createElement('tr');
+            noDataRow.className = 'dynamic-no-data-row';
+            noDataRow.innerHTML = '<td colspan="7" class="text-center">No employees found for selected filter</td>';
+            tbody.appendChild(noDataRow);
+            console.log('Added no-data row');
+        }
+
+        renumberEmployeeRows();
+
+        const labelMap = {
+            all: '(All)',
+            active: '(Active)',
+            inactive: '(Inactive)'
+        };
+        document.getElementById('employeeFilterLabel').textContent = labelMap[filterType] || '(All)';
+
+        console.log('Calling toggleActiveEmployeeExportToolbar with:', filterType);
+        toggleActiveEmployeeExportToolbar(filterType);
+
+        console.log('Updating export links for current selection');
+        updateActiveEmployeeExportLinks();
+        applyEmployeeStatusToDropdown(filterType);
+        renderMarginReportTable();
+
+        document.querySelectorAll('.employee-stat-card').forEach(card => {
+            card.classList.remove('selected');
+        });
+
+        if (filterType === 'active') {
+            document.getElementById('employeeStatActive').classList.add('selected');
+        } else if (filterType === 'inactive') {
+            document.getElementById('employeeStatInactive').classList.add('selected');
+        } else {
+            document.getElementById('employeeStatAll').classList.add('selected');
+        }
+
+        const employeesSection = document.getElementById('employeesSection');
+        if (employeesSection) {
+            employeesSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        console.log('=== filterEmployees completed ===');
+    }
+
+    function showExportError(message) {
+        const alertDiv = document.getElementById('exportErrorAlert');
+        const errorText = document.getElementById('exportErrorText');
+        if (alertDiv && errorText) {
+            errorText.textContent = message;
+            alertDiv.style.display = 'block';
+            console.error('Export Error:', message);
+        }
+    }
+
+    function hideExportError() {
+        const alertDiv = document.getElementById('exportErrorAlert');
+        if (alertDiv) {
+            alertDiv.style.display = 'none';
+        }
+    }
+
+    function getCurrentEmployeeFilter() {
+        const current = (window.employeeFilterType || 'all').toLowerCase();
+        if (current === 'active' || current === 'inactive' || current === 'all') {
+            return current;
+        }
+        return 'all';
+    }
+
+    function getVisibleExportEmployeeCheckboxes() {
+        return Array.from(document.querySelectorAll('.export-employee-checkbox')).filter(checkbox => {
+            const option = checkbox.closest('.export-employee-option');
+            if (!option) {
+                return true;
+            }
+            return option.style.display !== 'none';
+        });
+    }
+
+    function getSelectedEmployeeIds() {
+        return getVisibleExportEmployeeCheckboxes()
+            .filter(checkbox => checkbox.checked)
+            .map(checkbox => checkbox.value)
+            .filter(value => value);
+    }
+
+    function updateEmployeeSelectionButton() {
+        const btn = document.getElementById('employeeMultiSelectBtn');
+        const visibleCheckboxes = getVisibleExportEmployeeCheckboxes();
+        if (!btn || visibleCheckboxes.length === 0) {
+            return;
+        }
+        const checkedCount = visibleCheckboxes.filter(checkbox => checkbox.checked).length;
+        if (checkedCount === 0 || checkedCount === visibleCheckboxes.length) {
+            btn.textContent = 'All Employees';
+        } else {
+            btn.textContent = `${checkedCount} Employees Selected`;
+        }
+    }
+
+    function syncSelectAllExportEmployeesState() {
+        const selectAll = document.getElementById('selectAllExportEmployees');
+        const visibleCheckboxes = getVisibleExportEmployeeCheckboxes();
+        if (!selectAll || visibleCheckboxes.length === 0) {
+            return;
+        }
+        const checkedCount = visibleCheckboxes.filter(checkbox => checkbox.checked).length;
+        selectAll.checked = checkedCount === visibleCheckboxes.length;
+        selectAll.indeterminate = checkedCount > 0 && checkedCount < visibleCheckboxes.length;
+    }
+
+    function applyEmployeeStatusToDropdown(filterType) {
+        const options = document.querySelectorAll('.export-employee-option');
+        options.forEach(option => {
+            const status = (option.getAttribute('data-status') || '').toLowerCase();
+            const shouldShow = filterType === 'all' || status === filterType;
+            option.style.display = shouldShow ? '' : 'none';
+        });
+        syncSelectAllExportEmployeesState();
+        updateEmployeeSelectionButton();
+    }
+
+    function initializeExportEmployeeSelector() {
+        const selectAll = document.getElementById('selectAllExportEmployees');
+        const checkboxes = document.querySelectorAll('.export-employee-checkbox');
+
+        if (selectAll) {
+            selectAll.addEventListener('change', function () {
+                const visibleCheckboxes = getVisibleExportEmployeeCheckboxes();
+                visibleCheckboxes.forEach(checkbox => {
+                    checkbox.checked = selectAll.checked;
+                });
+                selectAll.indeterminate = false;
+                updateEmployeeSelectionButton();
+                updateActiveEmployeeExportLinks();
+            });
+        }
+
+        checkboxes.forEach(checkbox => {
+            checkbox.addEventListener('change', function () {
+                syncSelectAllExportEmployeesState();
+                updateEmployeeSelectionButton();
+                updateActiveEmployeeExportLinks();
+            });
+        });
+
+        applyEmployeeStatusToDropdown(getCurrentEmployeeFilter());
+    }
+
+    function updateActiveEmployeeExportLinks() {
+        const startDateInput = document.getElementById('exportStartDate');
+        const endDateInput = document.getElementById('exportEndDate');
+        const companyPk = "{{ company.pk }}";
+        const baseUrl = `/employees/company/${companyPk}/employees/export/`;
+
+        console.log('updateActiveEmployeeExportLinks called');
+        console.log('  startDateInput:', startDateInput ? 'found' : 'NOT found');
+        console.log('  endDateInput:', endDateInput ? 'found' : 'NOT found');
+        console.log('  baseUrl:', baseUrl);
+
+        if (!startDateInput || !endDateInput) {
+            const msg = 'Missing required export elements';
+            console.log(msg);
+            showExportError(msg);
+            return;
+        }
+
+        hideExportError();
+        const startDate = startDateInput.value;
+        const endDate = endDateInput.value;
+
+        if (!startDate || !endDate) {
+            const msg = 'Start Date and End Date are required';
+            console.log(msg);
+            showExportError(msg);
+            return;
+        }
+
+        if (new Date(startDate) > new Date(endDate)) {
+            const msg = 'Start Date cannot be after End Date';
+            console.log(msg);
+            showExportError(msg);
+            return;
+        }
+
+        const employeeStatus = getCurrentEmployeeFilter();
+        const selectedEmployeeIds = getSelectedEmployeeIds();
+        const employeeIdsParam = selectedEmployeeIds.length > 0 ? `&employee_ids=${selectedEmployeeIds.join(',')}` : '';
+        const query = `start_date=${startDate}&end_date=${endDate}&employee_status=${employeeStatus}${employeeIdsParam}`;
+        window.activeEmployeeExportQuery = query;
+
+        console.log('  Start Date:', startDate);
+        console.log('  End Date:', endDate);
+        console.log('  Employee Status:', employeeStatus);
+        console.log('  Selected Employee IDs:', selectedEmployeeIds.join(',') || 'all');
+        console.log('  Export query set:', query);
+    }
+
+    function toggleActiveEmployeeExportToolbar(filterType) {
+        const toolbar = document.getElementById('activeEmployeeExportToolbar');
+        if (!toolbar) {
+            console.log('Export toolbar not found');
+            return;
+        }
+        console.log('toggleActiveEmployeeExportToolbar called with filterType:', filterType);
+        toolbar.style.display = 'block';
+        console.log('Export toolbar shown');
+    }
+
+    // Initialize on page load
+    console.log('=== Page Load Initialization ===');
+    console.log('Company ID: "{{ company.pk }}"');
+    console.log('Current Start Date:', document.getElementById('exportStartDate')?.value);
+    console.log('Current End Date:', document.getElementById('exportEndDate')?.value);
+    window.employeeFilterType = 'all';
+    initializeExportEmployeeSelector();
+
+    renumberEmployeeRows();
+    updateActiveEmployeeExportLinks();
+    toggleActiveEmployeeExportToolbar('all');
+
+    const exportStartDate = document.getElementById('exportStartDate');
+    const exportEndDate = document.getElementById('exportEndDate');
+    console.log('Export start date found:', exportStartDate ? 'yes' : 'no');
+    console.log('Export end date found:', exportEndDate ? 'yes' : 'no');
+
+    if (exportStartDate) {
+        exportStartDate.addEventListener('change', updateActiveEmployeeExportLinks);
+        console.log('Start date change listener added');
+    }
+    if (exportEndDate) {
+        exportEndDate.addEventListener('change', updateActiveEmployeeExportLinks);
+        console.log('End date change listener added');
+    }
+
+    console.log('=== Initialization Complete ===');
+
+    // ============================================
+    // Margin Generation Functions
+    // ============================================
+
+    function getPeriodLabel(startDate, endDate) {
+        if (!startDate || !endDate) return '-';
+        return `${formatDate(startDate)} to ${formatDate(endDate)}`;
+    }
+
+    function displayMarginData(rows, startDate, endDate, skipSave = false, employeeStatus = null, reportMeta = null) {
+        const marginTableBody = document.getElementById('marginTableBody');
+        const resolvedEmployeeStatus = employeeStatus || getCurrentEmployeeFilter();
+
+        console.log('Displaying margin data:', rows.length, 'rows for', startDate, 'to', endDate);
+
+        // Save to localStorage for persistence (unless restoring from localStorage)
+        if (!skipSave) {
+            saveMarginData(rows, startDate, endDate, resolvedEmployeeStatus, reportMeta || {});
+        }
+
+        // Re-render the full table with all saved reports
+        renderMarginReportTable();
+        console.log('Margin data displayed successfully');
+    }
+
+    function getAllSavedReports(companyId, employeeStatus = 'all') {
+        const prefix = `margin_data_${companyId}_`;
+        const latestKey = getLatestMarginStorageKey(companyId, employeeStatus);
+        const reports = [];
+        for (let i = 0; i < localStorage.length; i++) {
+            const key = localStorage.key(i);
+            if (key && key.startsWith(prefix) && key !== latestKey) {
+                try {
+                    const data = JSON.parse(localStorage.getItem(key));
+                    if (data && data.rows && Array.isArray(data.rows)) {
+                        const reportStatus = (data.employee_status || 'all').toLowerCase();
+                        if (reportStatus !== employeeStatus) {
+                            continue;
+                        }
+                        // Business rule: filter out rows with missing/zero data
+                        const filteredRows = data.rows.filter(r => {
+                            const hr = parseFloat(r.hourly_rate_card || 0);
+                            const h = parseFloat(r.total_hours || 0);
+                            const g = parseFloat(r.pro_rated_gross || 0);
+                            return hr > 0 && h > 0 && g > 0;
+                        });
+
+                        if (filteredRows.length === 0) return;
+
+                        const total = filteredRows.reduce((s, r) => s + parseFloat(r.margin || 0), 0);
+                        reports.push({
+                            key,
+                            rows: filteredRows,
+                            start_date: data.start_date,
+                            end_date: data.end_date,
+                            totalMargin: total,
+                            employee_status: reportStatus,
+                            employee_ids: Array.isArray(data.employee_ids) ? data.employee_ids : [],
+                            saved_pdf_file: data.saved_pdf_file || '',
+                        });
+                    }
+                } catch (e) { /* skip corrupt entries */ }
+            }
+        }
+        // Sort newest first (by start_date desc)
+        reports.sort((a, b) => String(b.start_date).localeCompare(String(a.start_date)));
+        return reports;
+    }
+
+    function renderMarginReportTable() {
+        const companyId = "{{ company.pk }}";
+        const currentFilter = getCurrentEmployeeFilter();
+        const marginTableContainer = document.getElementById('marginTableContainer');
+        const marginTableBody = document.getElementById('marginTableBody');
+        const marginReportMonth = document.getElementById('marginReportMonth');
+        const marginHeading = document.getElementById('marginReportHeading');
+
+        const reports = getAllSavedReports(companyId, currentFilter);
+        window.allSavedReports = reports;
+        if (window._marginShowAll === undefined) window._marginShowAll = false;
+
+        marginTableBody.innerHTML = '';
+
+        if (reports.length === 0) {
+            marginTableContainer.classList.add('d-none');
+            if (marginHeading) marginHeading.style.display = 'none';
+            return;
+        }
+
+        if (marginHeading) marginHeading.style.display = '';
+
+        const limit = 3;
+        const showAll = window._marginShowAll;
+        const visibleReports = showAll ? reports : reports.slice(0, limit);
+
+        visibleReports.forEach((report, idx) => {
+            const marginColor = report.totalMargin < 0 ? 'red' : 'green';
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td>${idx + 1}</td>
+                <td>${getPeriodLabel(report.start_date, report.end_date)}</td>
+                <td style="font-weight: bold; color: ${marginColor};">&#8377; ${formatCurrency(report.totalMargin)}</td>
+                <td>
+                    <div class="btn-group btn-group-sm" role="group">
+                        <button type="button" class="btn btn-info" onclick="viewMarginDetails(${idx})" title="View Details">View</button>
+                        <button type="button" class="btn btn-primary" onclick="downloadMarginRow(${idx})" title="Download Record">Download</button>
+                        <button type="button" class="btn btn-danger" onclick="deleteMarginRow(${idx})" title="Delete Record">Delete</button>
+                    </div>
+                </td>
+            `;
+            marginTableBody.appendChild(tr);
+        });
+
+        // Show "View All" / "Show Less" toggle row if more than limit
+        if (reports.length > limit) {
+            const toggleTr = document.createElement('tr');
+            toggleTr.innerHTML = `
+                <td colspan="4" class="text-center">
+                    <button type="button" class="btn btn-link btn-sm" onclick="toggleMarginReportView()">
+                        ${showAll ? '&#9650; Show Less' : '&#9660; View All (' + reports.length + ' reports)'}
+                    </button>
+                </td>
+            `;
+            marginTableBody.appendChild(toggleTr);
+        }
+
+        // Update header period to show latest period
+        if (reports.length > 0) {
+            marginReportMonth.textContent = `(${getPeriodLabel(reports[0].start_date, reports[0].end_date)})`;
+        }
+
+        marginTableContainer.classList.remove('d-none');
+    }
+
+    function toggleMarginReportView() {
+        window._marginShowAll = !window._marginShowAll;
+        renderMarginReportTable();
+    }
+
+    function viewMarginDetails(reportIndex) {
+        const reports = window.allSavedReports;
+        if (!reports || !reports[reportIndex]) {
+            showExportError('Report data not found');
+            return;
+        }
+        const report = reports[reportIndex];
+        window.marginRows = report.rows;
+        window.marginStartDate = report.start_date;
+        window.marginEndDate = report.end_date;
+        window.marginData = {
+            rows: report.rows,
+            start_date: report.start_date,
+            end_date: report.end_date,
+            company: "{{ company.company_name|escapejs }}",
+            employee_status: report.employee_status || getCurrentEmployeeFilter(),
+            employee_ids: report.employee_ids || [],
+            saved_pdf_file: report.saved_pdf_file || '',
+        };
+
+        const reportHTML = buildMarginReportHtml(report.rows);
+        const modalElement = document.getElementById('marginDetailsModal');
+        if (!modalElement) {
+            showExportError('View modal not found');
+            return;
+        }
+
+        const modalContent = document.getElementById('marginDetailsContent');
+        modalContent.innerHTML = reportHTML;
+
+        // Remove stale backdrops before showing the modal again.
+        document.querySelectorAll('.modal-backdrop').forEach(backdrop => backdrop.remove());
+        document.body.classList.remove('modal-open');
+        document.body.style.removeProperty('padding-right');
+
+        // Show the modal
+        const modal = bootstrap.Modal.getOrCreateInstance(modalElement);
+        modal.show();
+
+        console.log('Viewing report for row:', rowIndex, row);
+    }
+
+    function printMarginReport() {
+        const content = document.getElementById('marginDetailsContent').innerHTML;
+        const printWindow = window.open('', '', 'height=600,width=800');
+        printWindow.document.write(`
+            <!DOCTYPE html>
+            <html>
+            <head>
+                <title>Employee Financial Report</title>
+                <style>
+                    body { font-family: Arial, sans-serif; margin: 20px; color: #12213f; }
+                    table { width: 100%; border-collapse: collapse; }
+                    @media print { body { margin: 0; } }
+                </style>
+            </head>
+            <body>
+                ${content}
+            </body>
+            </html>
+        `);
+        printWindow.document.close();
+
+        // Use setTimeout to ensure document is ready before printing
+        setTimeout(function () {
+            printWindow.focus();
+            printWindow.print();
+        }, 250);
+    }
+
+    function downloadMarginRow(reportIndex) {
+        const reports = window.allSavedReports;
+        if (!reports || !reports[reportIndex]) {
+            showExportError('Report data not found');
+            return;
+        }
+        const report = reports[reportIndex];
+        window.marginRows = report.rows;
+        window.marginStartDate = report.start_date;
+        window.marginEndDate = report.end_date;
+        window.marginData = {
+            rows: report.rows,
+            start_date: report.start_date,
+            end_date: report.end_date,
+            company: "{{ company.company_name|escapejs }}",
+            employee_status: report.employee_status || getCurrentEmployeeFilter(),
+            employee_ids: report.employee_ids || [],
+            saved_pdf_file: report.saved_pdf_file || '',
+        };
+        window.pendingMarginRowIndex = 0;
+
+        const downloadMessage = document.getElementById('marginDownloadMessage');
+        if (downloadMessage) {
+            downloadMessage.textContent = `Choose a format to download the report for ${getPeriodLabel(report.start_date, report.end_date)}.`;
+        }
+
+        const downloadModalElement = document.getElementById('marginDownloadModal');
+        if (!downloadModalElement) {
+            showExportError('Download modal not found');
+            return;
+        }
+
+        document.querySelectorAll('.modal-backdrop').forEach(backdrop => backdrop.remove());
+        document.body.classList.remove('modal-open');
+        document.body.style.removeProperty('padding-right');
+
+        const downloadModal = bootstrap.Modal.getOrCreateInstance(downloadModalElement, {
+            backdrop: false,
+            focus: true,
+            keyboard: true
+        });
+        downloadModal.show();
+    }
+
+    function downloadMarginReport(format) {
+        const rowIndex = window.pendingMarginRowIndex;
+        const rows = window.marginRows;
+        if (rowIndex === undefined || !rows || !rows[rowIndex]) {
+            showExportError('Row data not found');
+            return;
+        }
+
+        const startDate = window.marginStartDate;
+        const endDate = window.marginEndDate;
+        const companyId = "{{ company.pk }}";
+        const employeeStatus = (window.marginData && window.marginData.employee_status) || getCurrentEmployeeFilter();
+        const selectedEmployeeIds = (window.marginData && Array.isArray(window.marginData.employee_ids))
+            ? window.marginData.employee_ids
+            : getSelectedEmployeeIds();
+        const employeeIdsParam = selectedEmployeeIds.length > 0 ? `&employee_ids=${selectedEmployeeIds.join(',')}` : '';
+        const url = `/employees/company/${companyId}/employees/export/?start_date=${startDate}&end_date=${endDate}&employee_status=${employeeStatus}${employeeIdsParam}&format=${format}`;
+        const downloadModalElement = document.getElementById('marginDownloadModal');
+        const downloadModal = downloadModalElement ? bootstrap.Modal.getInstance(downloadModalElement) : null;
+
+        if (downloadModal) {
+            downloadModal.hide();
+        }
+
+        console.log('Downloading record in', format, 'format from:', url);
+        window.location.href = url;
+    }
+
+    async function deleteMarginRow(reportIndex) {
+        const reports = window.allSavedReports;
+        if (!reports || !reports[reportIndex]) {
+            showExportError('Report data not found');
+            return;
+        }
+        const report = reports[reportIndex];
+        const periodLabel = getPeriodLabel(report.start_date, report.end_date);
+
+        if (confirm(`Are you sure you want to delete the margin report for ${periodLabel}?`)) {
+            const companyId = "{{ company.pk }}";
+
+            // Delete saved PDF copy from server folder when available.
+            if (report.saved_pdf_file) {
+                try {
+                    const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]')?.value || '';
+                    const deleteResponse = await fetch(`/employees/company/${companyId}/employees/export/delete-file/`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-CSRFToken': csrfToken,
+                        },
+                        body: JSON.stringify({ file_name: report.saved_pdf_file }),
+                    });
+                    const deleteData = await deleteResponse.json().catch(() => ({}));
+                    if (!deleteResponse.ok) {
+                        throw new Error(deleteData.error || 'Failed to delete server file');
+                    }
+                } catch (error) {
+                    console.error('Failed to delete margin report file:', error);
+                    showExportError(`Unable to delete report file from server: ${error.message}`);
+                    return;
+                }
+            }
+
+            localStorage.removeItem(report.key);
+            console.log('Removed period key from localStorage:', report.key);
+
+            // Clean up latest pointer if it references this period
+            const latestKey = getLatestMarginStorageKey(companyId, report.employee_status || getCurrentEmployeeFilter());
+            const latestRaw = localStorage.getItem(latestKey);
+            if (latestRaw) {
+                try {
+                    const latest = JSON.parse(latestRaw);
+                    if (latest.report_key) {
+                        if (latest.report_key === report.key) {
+                            localStorage.removeItem(latestKey);
+                        }
+                    } else if (String(latest.start_date) === String(report.start_date) && String(latest.end_date) === String(report.end_date)) {
+                        localStorage.removeItem(latestKey);
+                    }
+                } catch (e) {
+                    localStorage.removeItem(latestKey);
+                }
+            }
+
+            renderMarginReportTable();
+            if ((window.allSavedReports || []).length <= 3) window._marginShowAll = false;
+            window.pendingMarginRowIndex = undefined;
+            hideExportError();
+            showNotification('Success', 'Report deleted successfully', 'success');
+        }
+    }
+
+    function formatDate(dateStr) {
+        if (!dateStr) return '-';
+        const date = new Date(dateStr + 'T00:00:00');
+        const day = String(date.getDate()).padStart(2, '0');
+        const monthStr = date.toLocaleString('default', { month: 'short' });
+        const year = date.getFullYear();
+        return `${day}-${monthStr}-${year}`;
+    }
+
+    function formatCurrency(value) {
+        const num = parseFloat(value);
+        if (isNaN(num)) return '0.00';
+        return num.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    }
+
+    function formatReportAmount(value) {
+        const num = parseFloat(value);
+        if (isNaN(num)) return '0.00';
+        return num.toFixed(2);
+    }
+
+    function getMarginStorageKey(companyId, startDate, endDate, employeeStatus = 'all', reportId = null) {
+        const suffix = reportId ? `_${reportId}` : '';
+        return `margin_data_${companyId}_${employeeStatus}_${startDate}_${endDate}${suffix}`;
+    }
+
+    function getLatestMarginStorageKey(companyId, employeeStatus = 'all') {
+        return `margin_data_latest_${companyId}_${employeeStatus}`;
+    }
+
+    function saveMarginData(rows, startDate, endDate, employeeStatus = 'all', reportMeta = {}) {
+        const companyId = "{{ company.pk }}";
+        const normalizedStatus = (employeeStatus || 'all').toLowerCase();
+        const reportId = String(Date.now());
+        const selectedEmployeeIds = getSelectedEmployeeIds();
+        const payload = {
+            rows: rows,
+            start_date: String(startDate),
+            end_date: String(endDate),
+            company: "{{ company.company_name|escapejs }}",
+            employee_status: normalizedStatus,
+            employee_ids: selectedEmployeeIds,
+            saved_pdf_file: reportMeta.saved_pdf_file || '',
+            report_id: reportId,
+            generated_at: new Date().toISOString(),
+        };
+        const storageKey = getMarginStorageKey(companyId, payload.start_date, payload.end_date, normalizedStatus, reportId);
+        localStorage.setItem(storageKey, JSON.stringify(payload));
+        localStorage.setItem(getLatestMarginStorageKey(companyId, normalizedStatus), JSON.stringify({
+            report_key: storageKey,
+            start_date: payload.start_date,
+            end_date: payload.end_date,
+            employee_status: normalizedStatus,
+        }));
+        console.log('Margin data saved to localStorage:', storageKey);
+    }
+
+    function restoreMarginDataForSelection(startDate, endDate, employeeStatus = 'all') {
+        const companyId = "{{ company.pk }}";
+        const normalizedStatus = (employeeStatus || 'all').toLowerCase();
+        const legacyKey = getMarginStorageKey(companyId, String(startDate), String(endDate), normalizedStatus);
+        const matchingPrefix = `${legacyKey}_`;
+        let storageKey = null;
+        let savedData = null;
+
+        // Backward compatible lookup: pick most recent matching report key.
+        const matchingKeys = [];
+        for (let i = 0; i < localStorage.length; i++) {
+            const key = localStorage.key(i);
+            if (key === legacyKey || (key && key.startsWith(matchingPrefix))) {
+                matchingKeys.push(key);
+            }
+        }
+        matchingKeys.sort().reverse();
+        for (const key of matchingKeys) {
+            const value = localStorage.getItem(key);
+            if (value) {
+                storageKey = key;
+                savedData = value;
+                break;
+            }
+        }
+
+        if (!savedData) {
+            return false;
+        }
+
+        try {
+            const data = JSON.parse(savedData);
+            if (!data.rows || !Array.isArray(data.rows) || data.rows.length === 0) {
+                localStorage.removeItem(storageKey);
+                return false;
+            }
+
+            const startDateInput = document.getElementById('exportStartDate');
+            const endDateInput = document.getElementById('exportEndDate');
+            if (startDateInput) {
+                startDateInput.value = String(data.start_date);
+            }
+            if (endDateInput) {
+                endDateInput.value = String(data.end_date);
+            }
+
+            window.marginRows = data.rows;
+            window.marginStartDate = data.start_date;
+            window.marginEndDate = data.end_date;
+            window.marginData = {
+                rows: data.rows,
+                start_date: data.start_date,
+                end_date: data.end_date,
+                company: data.company,
+                employee_status: data.employee_status || normalizedStatus,
+                employee_ids: Array.isArray(data.employee_ids) ? data.employee_ids : [],
+                saved_pdf_file: data.saved_pdf_file || '',
+                report_key: storageKey,
+            };
+
+            displayMarginData(data.rows, data.start_date, data.end_date, true, data.employee_status || normalizedStatus);
+            localStorage.setItem(getLatestMarginStorageKey(companyId, data.employee_status || normalizedStatus), JSON.stringify({
+                report_key: storageKey,
+                start_date: String(data.start_date),
+                end_date: String(data.end_date),
+                employee_status: data.employee_status || normalizedStatus,
+            }));
+            console.log('Restored margin data from localStorage:', storageKey);
+            return true;
+        } catch (error) {
+            console.error('Error restoring margin data:', error);
+            localStorage.removeItem(storageKey);
+            return false;
+        }
+    }
+
+    function restoreSavedMarginData() {
+        const companyId = "{{ company.pk }}";
+        const currentFilter = getCurrentEmployeeFilter();
+        const startDateInput = document.getElementById('exportStartDate');
+        const endDateInput = document.getElementById('exportEndDate');
+        const triedKeys = new Set();
+
+        if (startDateInput && endDateInput) {
+            const selectedStartDate = String(startDateInput.value);
+            const selectedEndDate = String(endDateInput.value);
+            triedKeys.add(`${selectedStartDate}-${selectedEndDate}`);
+            if (restoreMarginDataForSelection(selectedStartDate, selectedEndDate, currentFilter)) {
+                return true;
+            }
+        }
+
+        const latestData = localStorage.getItem(getLatestMarginStorageKey(companyId, currentFilter));
+        if (!latestData) {
+            return false;
+        }
+
+        try {
+            const latest = JSON.parse(latestData);
+            if (latest.report_key) {
+                const raw = localStorage.getItem(latest.report_key);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    return restoreMarginDataForSelection(parsed.start_date, parsed.end_date, parsed.employee_status || currentFilter);
+                }
+            }
+            const latestKey = `${latest.start_date}-${latest.end_date}`;
+            if (!triedKeys.has(latestKey)) {
+                return restoreMarginDataForSelection(latest.start_date, latest.end_date, latest.employee_status || currentFilter);
+            }
+        } catch (error) {
+            console.error('Error parsing latest saved margin pointer:', error);
+            localStorage.removeItem(getLatestMarginStorageKey(companyId, currentFilter));
+        }
+
+        return false;
+    }
+
+    function clearDisplayedMarginData() {
+        const marginTableContainer = document.getElementById('marginTableContainer');
+        const marginTableBody = document.getElementById('marginTableBody');
+        const marginHeading = document.getElementById('marginReportHeading');
+
+        marginTableBody.innerHTML = '';
+        marginTableContainer.classList.add('d-none');
+        if (marginHeading) marginHeading.style.display = 'none';
+        window.marginData = null;
+        window.marginRows = [];
+    }
+
+    function buildMarginReportHtml(rows) {
+        const companyName = "{{ company.company_name|escapejs }}";
+        const monthLabel = getPeriodLabel(window.marginStartDate, window.marginEndDate);
+        // Business rule: filter out rows with missing/zero data for display
+        const filteredRows = (rows || []).filter(r => {
+            const hr = parseFloat(r.hourly_rate_card || 0);
+            const h = parseFloat(r.total_hours || 0);
+            const g = parseFloat(r.pro_rated_gross || 0);
+            return hr > 0 && h > 0 && g > 0;
+        });
+
+        const totalMarginValue = filteredRows.reduce((sum, currentRow) => {
+            const value = parseFloat(currentRow.margin);
+            return sum + (Number.isNaN(value) ? 0 : value);
+        }, 0);
+        // Use green for profit (>=0), red for loss (<0)
+        const totalMarginColor = totalMarginValue >= 0 ? '#198754' : '#f74360';
+        const rowBackground = '#eef4ff';
+
+        const tableRowsHtml = filteredRows.map((row, index) => {
+            const clientBillableAmount = row.client_billable_amount ?? row.client_rate_card;
+            const hourlyRate = row.hourly_rate_card ?? 0;
+            const totalHours = row.total_hours ?? 0;
+            const pfAdjustment = row.pf_adjustment ?? 0;
+            const marginValue = parseFloat(row.margin);
+            // Use green for profit (>=0), red for loss (<0)
+            const marginColor = marginValue >= 0 ? '#198754' : '#f74360';
+            const background = index % 2 === 0 ? rowBackground : '#f8fbff';
+
+            return `
+                <tr style="background: ${background}; border-top: 8px solid #fff;">
+                    <td style="padding: 10px 8px;">${row.serial_number || index + 1}</td>
+                    <td style="padding: 10px 8px;">${row.name || '-'}</td>
+                    <td style="padding: 10px 8px;">${formatDate(row.date_of_joining)}</td>
+                    <td style="padding: 10px 8px;">${row.project_name || '-'}</td>
+                    <td style="padding: 10px 8px;">${formatReportAmount(hourlyRate)}</td>
+                    <td style="padding: 10px 8px;">${formatReportAmount(totalHours)}</td>
+                    <td style="padding: 10px 8px;">${formatReportAmount(clientBillableAmount)}</td>
+                    <td style="padding: 10px 8px;">${formatReportAmount(row.pro_rated_gross)}</td>
+                    <td style="padding: 10px 8px;">${formatReportAmount(pfAdjustment)}</td>
+                    <td style="padding: 10px 8px; color: ${marginColor};">${formatReportAmount(row.margin)}</td>
+                </tr>
+            `;
+        }).join('');
+
+        return `
+            <div style="background: #fff; color: #12213f; font-family: Arial, sans-serif; padding: 24px; min-height: 100%;">
+                <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 16px; margin-bottom: 8px;">
+                    <h2 style="margin: 0; font-size: 22px; font-weight: 700; color: #12213f;">Employee Financial Report - ${companyName}</h2>
+                    <div style="font-size: 14px; font-weight: 500; color: #12213f; white-space: nowrap;">${monthLabel}</div>
+                </div>
+                <div style="overflow-x: auto; margin-top: 8px;">
+                    <table style="width: 100%; border-collapse: collapse; font-size: 14px;">
+                        <thead>
+                            <tr style="background: #0a2a66; color: #fff;">
+                                <th style="padding: 10px 8px; text-align: left; font-weight: 700;">S.No</th>
+                                <th style="padding: 10px 8px; text-align: left; font-weight: 700;">Name</th>
+                                <th style="padding: 10px 8px; text-align: left; font-weight: 700;">Date of Joining</th>
+                                <th style="padding: 10px 8px; text-align: left; font-weight: 700;">Project Name</th>
+                                <th style="padding: 10px 8px; text-align: left; font-weight: 700;">Hourly Rate</th>
+                                <th style="padding: 10px 8px; text-align: left; font-weight: 700;">Hours</th>
+                                <th style="padding: 10px 8px; text-align: left; font-weight: 700;">Client Rate Card</th>
+                                <th style="padding: 10px 8px; text-align: left; font-weight: 700;">Pro Rated Gross</th>
+                                <th style="padding: 10px 8px; text-align: left; font-weight: 700;">PF Adjust</th>
+                                <th style="padding: 10px 8px; text-align: left; font-weight: 700;">Margin</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${tableRowsHtml || '<tr><td colspan="10" style="padding: 12px 8px; text-align: center;">No employees found</td></tr>'}
+                        </tbody>
+                    </table>
+                </div>
+                <div style="margin-top: 12px; display: flex; justify-content: flex-end;">
+                    <div style="min-width: 240px; border-top: 1px solid rgba(10, 42, 102, 0.2); padding-top: 8px; text-align: right;">
+                        <div style="font-size: 14px; color: #12213f; font-weight: 700;">Total Margin</div>
+                        <div style="font-size: 22px; color: ${totalMarginColor}; font-weight: 700; margin-top: 2px;">${formatReportAmount(totalMarginValue)}</div>
+                    </div>
+                </div>
+            </div>
+        `;
+    }
+
+    function generateMonthlyMargin() {
+        const startDateInput = document.getElementById('exportStartDate');
+        const endDateInput = document.getElementById('exportEndDate');
+        const loadingSpinner = document.getElementById('marginLoadingSpinner');
+        const marginTableContainer = document.getElementById('marginTableContainer');
+        const companyId = "{{ company.pk }}";
+
+        if (!startDateInput || !endDateInput) {
+            showExportError('Start Date and End Date selectors not found');
+            return;
+        }
+
+        const startDate = startDateInput.value;
+        const endDate = endDateInput.value;
+
+        if (!startDate || !endDate) {
+            showExportError('Please select Start Date and End Date');
+            return;
+        }
+
+        if (new Date(startDate) > new Date(endDate)) {
+            showExportError('Start Date cannot be after End Date');
+            return;
+        }
+
+        const selectedEmployeeIds = getSelectedEmployeeIds();
+        if (selectedEmployeeIds.length === 0) {
+            showExportError('Please select at least one employee');
+            return;
+        }
+
+        hideExportError();
+
+        // Show loading spinner
+        loadingSpinner.classList.remove('d-none');
+        marginTableContainer.classList.add('d-none');
+
+        console.log('Generating margin for company', companyId, 'start', startDate, 'end', endDate);
+
+        // Fetch the margin data as JSON
+        const employeeStatus = getCurrentEmployeeFilter();
+        const employeeIdsParam = selectedEmployeeIds.length > 0 ? `&employee_ids=${selectedEmployeeIds.join(',')}` : '';
+        const url = `/employees/company/${companyId}/employees/export/?start_date=${startDate}&end_date=${endDate}&employee_status=${employeeStatus}${employeeIdsParam}&format=json`;
+        console.log('Fetching from:', url);
+
+        fetch(url)
+            .then(response => {
+                console.log('Response status:', response.status);
+                if (!response.ok) {
+                    return response.json().then(data => {
+                        throw new Error(data.error || `HTTP ${response.status}`);
+                    }).catch(() => {
+                        throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                    });
+                }
+                return response.json();
+            })
+            .then(data => {
+                console.log('Received data:', data);
+                loadingSpinner.classList.add('d-none');
+
+                if (data.rows && data.rows.length > 0) {
+                    const effectiveStartDate = data.start_date || startDate;
+                    const effectiveEndDate = data.end_date || endDate;
+                    displayMarginData(data.rows, effectiveStartDate, effectiveEndDate, false, data.employee_status || employeeStatus, {
+                        saved_pdf_file: data.saved_pdf_file || '',
+                    });
+                    // Store for download
+                    window.marginData = {
+                        rows: data.rows,
+                        start_date: effectiveStartDate,
+                        end_date: effectiveEndDate,
+                        company: data.company,
+                        employee_status: data.employee_status || employeeStatus,
+                        employee_ids: data.employee_ids || selectedEmployeeIds,
+                        saved_pdf_file: data.saved_pdf_file || '',
+                    };
+                    // Scroll to the report area
+                    setTimeout(() => {
+                        const container = document.getElementById('marginTableContainer');
+                        if (container) {
+                            container.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                        }
+                    }, 100);
+                } else {
+                    loadingSpinner.classList.add('d-none');
+                    marginTableContainer.classList.add('d-none');
+                    showExportError('No employees found for the selected date range');
+                }
+            })
+            .catch(error => {
+                console.error('Error generating margin:', error);
+                loadingSpinner.classList.add('d-none');
+                marginTableContainer.classList.add('d-none');
+                showExportError(`Failed to generate margin: ${error.message}`);
+            });
+    }
+
+    function downloadMarginAsExcel() {
+        if (!window.marginData) {
+            showExportError('Please generate margin data first');
+            return;
+        }
+
+        const startDate = window.marginData.start_date;
+        const endDate = window.marginData.end_date;
+        const companyId = "{{ company.pk }}";
+        const employeeStatus = (window.marginData && window.marginData.employee_status) || getCurrentEmployeeFilter();
+        const selectedEmployeeIds = (window.marginData && Array.isArray(window.marginData.employee_ids))
+            ? window.marginData.employee_ids
+            : getSelectedEmployeeIds();
+        const employeeIdsParam = selectedEmployeeIds.length > 0 ? `&employee_ids=${selectedEmployeeIds.join(',')}` : '';
+        const url = `/employees/company/${companyId}/employees/export/?start_date=${startDate}&end_date=${endDate}&employee_status=${employeeStatus}${employeeIdsParam}&format=xlsx`;
+
+        console.log('Downloading Excel from:', url);
+        window.location.href = url;
+    }
+
+    function downloadMarginAsPdf() {
+        if (!window.marginData) {
+            showExportError('Please generate margin data first');
+            return;
+        }
+
+        const startDate = window.marginData.start_date;
+        const endDate = window.marginData.end_date;
+        const companyId = "{{ company.pk }}";
+        const employeeStatus = (window.marginData && window.marginData.employee_status) || getCurrentEmployeeFilter();
+        const selectedEmployeeIds = (window.marginData && Array.isArray(window.marginData.employee_ids))
+            ? window.marginData.employee_ids
+            : getSelectedEmployeeIds();
+        const employeeIdsParam = selectedEmployeeIds.length > 0 ? `&employee_ids=${selectedEmployeeIds.join(',')}` : '';
+        const url = `/employees/company/${companyId}/employees/export/?start_date=${startDate}&end_date=${endDate}&employee_status=${employeeStatus}${employeeIdsParam}&format=pdf`;
+
+        console.log('Downloading PDF from:', url);
+        window.location.href = url;
+    }
+
+    function clearMarginData() {
+        clearDisplayedMarginData();
+
+        // Clear from localStorage
+        const companyId = "{{ company.pk }}";
+        const startDate = window.marginStartDate;
+        const endDate = window.marginEndDate;
+        const employeeStatus = (window.marginData && window.marginData.employee_status) || getCurrentEmployeeFilter();
+        if (companyId && startDate && endDate) {
+            const storageKey = (window.marginData && window.marginData.report_key)
+                || getMarginStorageKey(companyId, startDate, endDate, employeeStatus);
+            localStorage.removeItem(storageKey);
+            localStorage.removeItem(getLatestMarginStorageKey(companyId, employeeStatus));
+            console.log('Removed from localStorage:', storageKey);
+        }
+
+        hideExportError();
+        console.log('Margin data cleared');
+    }
+
+    // Setup button listeners
+    const generateBtn = document.getElementById('generateMarginBtn');
+    const marginModal = document.getElementById('marginDetailsModal');
+    const marginDownloadModal = document.getElementById('marginDownloadModal');
+    const downloadPdfBtn = document.getElementById('downloadPdfBtn');
+    const downloadXlsxBtn = document.getElementById('downloadXlsxBtn');
+
+    if (marginModal && marginModal.parentElement !== document.body) {
+        document.body.appendChild(marginModal);
+    }
+
+    if (marginDownloadModal && marginDownloadModal.parentElement !== document.body) {
+        document.body.appendChild(marginDownloadModal);
+    }
+
+    if (generateBtn) {
+        generateBtn.addEventListener('click', generateMonthlyMargin);
+        console.log('Generate Margin button listener added');
+    }
+
+    if (downloadPdfBtn) {
+        downloadPdfBtn.addEventListener('click', function () {
+            downloadMarginReport('pdf');
+        });
+    }
+
+    if (downloadXlsxBtn) {
+        downloadXlsxBtn.addEventListener('click', function () {
+            downloadMarginReport('xlsx');
+        });
+    }
+
+    if (exportStartDate) {
+        exportStartDate.addEventListener('change', function () {
+            renderMarginReportTable();
+        });
+    }
+
+    if (exportEndDate) {
+        exportEndDate.addEventListener('change', function () {
+            renderMarginReportTable();
+        });
+    }
+
+    // Restore all saved margin reports from localStorage on page load
+    console.log('=== Restoring saved margin reports ===');
+    renderMarginReportTable();
+</script>
+{% endblock %}

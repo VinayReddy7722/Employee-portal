@@ -1,0 +1,344 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load widget_tweaks %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8 col-md-10">
+            <div class="card shadow-sm border-0" style="border-radius: 18px; overflow: hidden;">
+                <div class="card-header py-3" style="background: linear-gradient(135deg, #071c45 0%, #0a2a66 60%, #f74360 100%); color: #fff;">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <h5 class="mb-0 fw-bold">
+                            <i class="fas fa-user-tie me-2"></i>{{ title }}
+                        </h5>
+                        <a href="{% url 'full_time_employee_list' %}" class="btn btn-sm btn-light rounded-pill px-3 fw-semibold">
+                            <i class="fas fa-arrow-left me-1"></i> Back to List
+                        </a>
+                    </div>
+                </div>
+
+                <div class="card-body p-4 bg-white">
+                    {% if form.errors %}
+                    <div class="alert alert-danger alert-dismissible fade show rounded-3" role="alert">
+                        <strong><i class="fas fa-exclamation-triangle me-2"></i>Please correct the following errors:</strong>
+                        <ul class="mb-0 mt-2">
+                            {% for field in form %}
+                                {% for error in field.errors %}
+                                <li><strong>{{ field.label }}:</strong> {{ error }}</li>
+                                {% endfor %}
+                            {% endfor %}
+                            {% for error in form.non_field_errors %}
+                            <li>{{ error }}</li>
+                            {% endfor %}
+                        </ul>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                    {% endif %}
+
+                    <form method="post" id="fullTimeEmployeeForm" novalidate>
+                        {% csrf_token %}
+
+                        <!-- Prefix and Employee ID Section -->
+                        <div class="row g-3 mb-3">
+                            {% if not employee %}
+                            <div class="col-md-5">
+                                <label class="form-label fw-bold text-dark" for="employee_id_prefix_select">
+                                    <i class="fas fa-id-badge text-primary me-1"></i> ID Prefix
+                                </label>
+                                <select class="form-select" id="employee_id_prefix_select" name="employee_id_prefix">
+                                    {% for item in prefixes %}
+                                    <option value="{{ item.prefix }}" data-next="{{ item.next_number }}" data-preview="{{ item.preview }}" {% if item.prefix == default_prefix %}selected{% endif %}>
+                                        {{ item.prefix }} (Next: {{ item.preview }})
+                                    </option>
+                                    {% endfor %}
+                                    <option value="__NEW__">+ Add New Prefix...</option>
+                                </select>
+
+                                <!-- Add New Prefix Input (hidden by default) -->
+                                <div id="new_prefix_container" class="mt-2 p-2 border rounded bg-light" style="display: none;">
+                                    <label class="form-label small text-muted mb-1">Enter New Prefix</label>
+                                    <div class="input-group input-group-sm">
+                                        <input type="text" class="form-control" id="new_prefix_input" name="new_prefix" placeholder="e.g. FTE, HR" style="text-transform: uppercase;">
+                                        <button type="button" class="btn btn-primary" id="apply_new_prefix_btn">
+                                            <i class="fas fa-check"></i> Apply
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-7">
+                            {% else %}
+                            <div class="col-12">
+                            {% endif %}
+                                <label class="form-label fw-bold text-dark">
+                                    <i class="fas fa-hashtag text-primary me-1"></i> Emp ID <span class="text-danger">*</span>
+                                </label>
+                                {{ form.employee_id }}
+                                {% if not employee %}
+                                <div class="form-text text-muted small mt-1" id="emp_id_preview_text">
+                                    <i class="fas fa-info-circle me-1"></i> Auto-generated preview: <strong id="emp_id_preview_val" class="text-primary font-monospace"></strong>
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <!-- Name Section -->
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold text-dark">
+                                    <i class="fas fa-user text-primary me-1"></i> First Name <span class="text-danger">*</span>
+                                </label>
+                                {{ form.first_name }}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold text-dark">
+                                    <i class="fas fa-user text-primary me-1"></i> Last Name <span class="text-danger">*</span>
+                                </label>
+                                {{ form.last_name }}
+                            </div>
+                        </div>
+
+                        <!-- Designation Section -->
+                        <div class="row g-3 mb-3">
+                            <div class="col-12">
+                                <label class="form-label fw-bold text-dark">
+                                    <i class="fas fa-id-card-alt text-primary me-1"></i> Designation
+                                </label>
+                                {{ form.designation }}
+                                <div class="form-text text-muted small">e.g. Senior Software Engineer, Team Lead, Product Specialist</div>
+                            </div>
+                        </div>
+
+                        <!-- Contact Section -->
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold text-dark">
+                                    <i class="fas fa-envelope text-primary me-1"></i> Email <span class="text-danger">*</span>
+                                </label>
+                                {{ form.email }}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold text-dark">
+                                    <i class="fas fa-phone text-primary me-1"></i> Phone Number <span class="text-danger">*</span>
+                                </label>
+                                {{ form.phone_number }}
+                            </div>
+                        </div>
+
+                        <!-- Date of Joining -->
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold text-dark">
+                                    <i class="fas fa-calendar-alt text-primary me-1"></i> Date of Joining <span class="text-danger">*</span>
+                                </label>
+                                {{ form.date_of_joining }}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold text-dark">
+                                    <i class="fas fa-money-bill-wave text-success me-1"></i> CTC (Annual) <span class="text-danger">*</span>
+                                </label>
+                                <div class="input-group">
+                                    <span class="input-group-text fw-bold">₹</span>
+                                    {{ form.ctc }}
+                                </div>
+                                <div class="form-text text-muted small">Enter total annual Cost to Company (CTC)</div>
+                            </div>
+                        </div>
+
+                        <hr class="my-4" style="border-top: 1px dashed rgba(10, 42, 102, 0.2);">
+
+                        <!-- Deployment Section -->
+                        <h6 class="fw-bold text-primary mb-3">
+                            <i class="fas fa-briefcase me-2"></i>Deployment Details
+                        </h6>
+
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-6" id="deployed_to_container">
+                                <label class="form-label fw-bold text-dark" for="id_deployed_to">
+                                    <i class="fas fa-building text-primary me-1"></i> Deployed To <span class="text-danger">*</span>
+                                </label>
+                                {{ form.deployed_to }}
+                                <div class="form-text text-muted small">Select the client or organization where the candidate is deployed</div>
+                            </div>
+                            <div class="col-md-6" id="deployed_location_container" style="{% if not form.deployed_to.value and not form.instance.deployed_to_id %}display: none;{% endif %}">
+                                <label class="form-label fw-bold text-dark" for="id_deployed_location">
+                                    <i class="fas fa-map-marker-alt text-danger me-1"></i> Location <span class="text-danger">*</span>
+                                </label>
+                                {{ form.deployed_location }}
+                                <div class="form-text text-muted small" id="locationHelperText">Select location of the chosen company</div>
+                            </div>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="d-flex justify-content-end gap-2 pt-3 border-top">
+                            <a href="{% url 'full_time_employee_list' %}" class="btn btn-secondary px-4">
+                                Cancel
+                            </a>
+                            <button type="submit" class="btn btn-primary px-4 fw-bold">
+                                <i class="fas fa-check-circle me-1"></i> {{ action }} FT Candidate
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Flatpickr JS for datepicker -->
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        // Initialize flatpickr on date fields
+        flatpickr('.flatpickr-date, #id_date_of_joining', {
+            dateFormat: 'Y-m-d',
+            altInput: true,
+            altFormat: 'd-M-Y',
+            allowInput: true
+        });
+
+        // Prefix and Employee ID Auto-generation
+        const prefixSelect = document.getElementById('employee_id_prefix_select');
+        const empIdInput = document.getElementById('id_employee_id');
+        const previewVal = document.getElementById('emp_id_preview_val');
+        const newPrefixContainer = document.getElementById('new_prefix_container');
+        const newPrefixInput = document.getElementById('new_prefix_input');
+        const applyNewPrefixBtn = document.getElementById('apply_new_prefix_btn');
+
+        function updatePreview() {
+            if (!prefixSelect || !empIdInput) return;
+            const selectedOpt = prefixSelect.options[prefixSelect.selectedIndex];
+            if (prefixSelect.value === '__NEW__') {
+                if (newPrefixContainer) newPrefixContainer.style.display = 'block';
+                return;
+            } else {
+                if (newPrefixContainer) newPrefixContainer.style.display = 'none';
+            }
+
+            const preview = selectedOpt ? selectedOpt.dataset.preview : '';
+            if (preview) {
+                if (previewVal) previewVal.innerText = preview;
+                // Only overwrite input if user hasn't typed a completely custom one or on initial load
+                if (!empIdInput.dataset.userEdited) {
+                    empIdInput.value = preview;
+                }
+            }
+        }
+
+        if (prefixSelect) {
+            prefixSelect.addEventListener('change', updatePreview);
+            updatePreview();
+        }
+
+        if (empIdInput) {
+            empIdInput.addEventListener('input', function() {
+                this.dataset.userEdited = 'true';
+            });
+        }
+
+        if (applyNewPrefixBtn && newPrefixInput) {
+            applyNewPrefixBtn.addEventListener('click', function() {
+                const val = newPrefixInput.value.trim().toUpperCase();
+                if (!val) return;
+                const opt = document.createElement('option');
+                opt.value = val;
+                opt.dataset.next = '1';
+                opt.dataset.preview = val + '-0001';
+                opt.textContent = val + ' (Next: ' + val + '-0001)';
+                prefixSelect.insertBefore(opt, prefixSelect.lastElementChild);
+                prefixSelect.value = val;
+                updatePreview();
+            });
+        }
+
+        // Dynamic Locations Dropdown
+        const companySelect = document.getElementById('id_deployed_to');
+        const locationContainer = document.getElementById('deployed_location_container');
+        const locationSelect = document.getElementById('id_deployed_location');
+        const locationHelperText = document.getElementById('locationHelperText');
+        const preselectedLocationId = "{{ form.instance.deployed_location_id|default:'' }}";
+
+        function setLocationVisibility(visible) {
+            if (!locationContainer) return;
+            if (visible) {
+                locationContainer.style.display = 'block';
+            } else {
+                locationContainer.style.display = 'none';
+                if (locationSelect) {
+                    locationSelect.value = '';
+                }
+            }
+        }
+
+        function loadLocationsForCompany(companyId, selectedIdToSet) {
+            if (!companyId) {
+                setLocationVisibility(false);
+                if (locationSelect) {
+                    locationSelect.innerHTML = '<option value="">-- Select Company First --</option>';
+                }
+                if (locationHelperText) locationHelperText.innerText = 'Select a company first to view its locations';
+                return;
+            }
+
+            setLocationVisibility(true);
+            locationSelect.innerHTML = '<option value="">Loading locations...</option>';
+
+            fetch(`/employees/api/company/${companyId}/locations/`, {
+                headers: { 'X-Requested-With': 'XMLHttpRequest' }
+            })
+            .then(res => res.json())
+            .then(data => {
+                const locations = data.locations || [];
+                locationSelect.innerHTML = '<option value="">-- Select Location --</option>';
+
+                if (locations.length === 0) {
+                    const opt = document.createElement('option');
+                    opt.value = "";
+                    opt.textContent = "-- No specific locations found --";
+                    locationSelect.appendChild(opt);
+                    if (locationHelperText) locationHelperText.innerText = 'No specific office locations listed for this company';
+                } else {
+                    locations.forEach(loc => {
+                        const opt = document.createElement('option');
+                        opt.value = loc.id;
+                        const label = loc.display_name || (loc.location_name ? loc.location_name + ' - ' : '') + (loc.city || '') + (loc.state ? ', ' + loc.state : '') || loc.address || `Location #${loc.id}`;
+                        opt.textContent = label;
+                        if (selectedIdToSet && String(loc.id) === String(selectedIdToSet)) {
+                            opt.selected = true;
+                        }
+                        locationSelect.appendChild(opt);
+                    });
+
+                    // Auto-select if only 1 location exists and no prior selection
+                    if (locations.length === 1 && !selectedIdToSet) {
+                        locationSelect.selectedIndex = 1;
+                    }
+
+                    if (locationHelperText) {
+                        locationHelperText.innerText = `${locations.length} location${locations.length > 1 ? 's' : ''} available for this company`;
+                    }
+                }
+            })
+            .catch(err => {
+                console.error('Error fetching locations:', err);
+                locationSelect.innerHTML = '<option value="">-- Error loading locations --</option>';
+            });
+        }
+
+        if (companySelect && locationSelect) {
+            companySelect.addEventListener('change', function () {
+                loadLocationsForCompany(this.value, null);
+            });
+
+            // On initial page load (e.g. edit mode or validation error re-render)
+            if (companySelect.value) {
+                setLocationVisibility(true);
+                const curVal = locationSelect.value || preselectedLocationId;
+                loadLocationsForCompany(companySelect.value, curVal);
+            } else {
+                setLocationVisibility(false);
+            }
+        }
+    });
+</script>
+{% endblock %}

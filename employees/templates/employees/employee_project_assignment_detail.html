@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="card detail-card">
+        <div class="card-header detail-card-header d-flex justify-content-between align-items-center">
+            <h2 class="mb-0">Project Assignment Details</h2>
+            <div>
+                <a href="{% url 'employee_dashboard' assignment.employee.pk %}#job" class="btn btn-outline-light btn-sm">Back</a>
+                {% if request.user.is_superuser or request.user.is_staff %}
+                <a href="{% url 'employee_project_assignment_update' assignment.pk %}" class="btn btn-warning btn-sm">Edit</a>
+                <a href="{% url 'employee_project_assignment_delete' assignment.pk %}" class="btn btn-danger btn-sm">Delete</a>
+                {% endif %}
+            </div>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table detail-table">
+                    <tbody>
+                        <tr>
+                            <th>Employee</th>
+                            <td>{{ assignment.employee.first_name }} {{ assignment.employee.last_name }}</td>
+                        </tr>
+                        <tr>
+                            <th>Project</th>
+                            <td>{{ assignment.project.project_name }}</td>
+                        </tr>
+                        <tr>
+                            <th>Company</th>
+                            <td>{{ assignment.worked_for }}</td>
+                        </tr>
+                        <tr>
+                            <th>Location</th>
+                            <td>
+                                {% if assignment.location %}
+                                    {{ assignment.location.city }}{% if assignment.location.state %}, {{ assignment.location.state }}{% endif %}
+                                {% else %}
+                                    -
+                                {% endif %}
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>Role</th>
+                            <td>{{ assignment.role }}</td>
+                        </tr>
+                        <tr>
+                            <th>Start Date</th>
+                            <td>{{ assignment.start_date|date:"M d, Y" }}</td>
+                        </tr>
+                        <tr>
+                            <th>End Date</th>
+                            <td>{{ assignment.end_date|date:"M d, Y"|default:"-" }}</td>
+                        </tr>
+                        <tr>
+                            <th>Created</th>
+                            <td>{{ assignment.insert_date_time|date:"M d, Y H:i" }}</td>
+                        </tr>
+                        <tr>
+                            <th>Last Updated</th>
+                            <td>{{ assignment.update_date_time|date:"M d, Y H:i" }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,575 @@
+{% load custom_filters %}<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Tax Invoice {{ invoice.invoice_number }}</title>
+<style>
+    @page {
+        size: A4 portrait;
+        margin: 8mm 8mm 12mm 8mm;
+        {% if not auto_print %}
+        @frame footer_frame {
+            -pdf-frame-content: page_footer;
+            bottom: 4mm;
+            left: 8mm;
+            right: 8mm;
+            height: 6mm;
+        }
+        {% endif %}
+    }
+
+    html, body {
+        font-family: Arial, Helvetica, sans-serif;
+        font-size: 9.5px;
+        color: #212529;
+        margin: 0;
+        padding: 0;
+        {% if auto_print %}
+        background-color: #f1f5f9;
+        {% else %}
+        background-color: #ffffff;
+        {% endif %}
+    }
+
+    {% if auto_print %}
+    .print-toolbar {
+        max-width: 194mm;
+        margin: 12px auto 8px auto;
+        display: flex;
+        justify-content: flex-end;
+        gap: 8px;
+        padding: 0 4px;
+        box-sizing: border-box;
+    }
+    .invoice-container {
+        width: 194mm;
+        max-width: 194mm;
+        margin: 0 auto 24px auto;
+        padding: 8mm 10mm;
+        background: #ffffff;
+        box-shadow: 0 4px 18px rgba(0, 0, 0, 0.12);
+        box-sizing: border-box;
+        border-radius: 4px;
+    }
+    .screen-page-footer {
+        text-align: right;
+        font-size: 8.5px;
+        color: #64748b;
+        margin-top: 14px;
+    }
+    @media print {
+        @page {
+            size: A4 portrait;
+            margin: 8mm 8mm 12mm 8mm;
+            @bottom-right {
+                content: "Page " counter(page) " of " counter(pages);
+                font-family: Arial, Helvetica, sans-serif;
+                font-size: 8.5px;
+                color: #64748b;
+            }
+        }
+        html, body {
+            background-color: #ffffff !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            width: 100% !important;
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
+        }
+        .print-toolbar {
+            display: none !important;
+        }
+        .screen-page-footer {
+            display: none !important;
+        }
+        .invoice-container {
+            max-width: 100% !important;
+            width: 100% !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            box-shadow: none !important;
+            border-radius: 0 !important;
+            background: #ffffff !important;
+        }
+    }
+    {% else %}
+    .invoice-container {
+        width: 100%;
+        margin: 0;
+        padding: 0;
+        background: #ffffff;
+    }
+    .screen-page-footer {
+        display: none;
+    }
+    {% endif %}
+
+    #page_footer {
+        text-align: right;
+        font-size: 8.5px;
+        color: #64748b;
+    }
+
+    /* Layout tables */
+    .layout-table {
+        width: 100%;
+        border-collapse: collapse;
+        border: none;
+    }
+    .layout-table td {
+        vertical-align: top;
+        padding: 0;
+        border: none;
+    }
+
+    .company-title {
+        font-size: 17px;
+        font-weight: bold;
+        color: #0b3c5d;
+        margin: 0 0 2px 0;
+        letter-spacing: -0.3px;
+    }
+    .company-sub {
+        font-size: 9px;
+        color: #6c757d;
+        line-height: 1.35;
+    }
+
+    .invoice-title {
+        font-size: 22px;
+        font-weight: bold;
+        color: #0b3c5d;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin: 0 0 6px 0;
+        text-align: right;
+    }
+
+    /* Meta card (Invoice No & Date) */
+    .meta-card {
+        width: 230px;
+        margin-left: auto;
+        border: 1px solid #dee2e6;
+        background-color: #f8f9fa;
+        border-radius: 6px;
+        border-collapse: separate;
+    }
+    .meta-card td.card-pad {
+        padding: 6px 12px;
+        border: none !important;
+    }
+    .meta-inner-table {
+        width: 100%;
+        border-collapse: collapse;
+        border: none;
+    }
+    .meta-inner-table td {
+        padding: 2px 0;
+        font-size: 9px;
+        border: none !important;
+    }
+    .meta-label {
+        font-weight: bold;
+        color: #6c757d;
+        text-transform: uppercase;
+        font-size: 8px;
+        letter-spacing: 0.5px;
+        width: 80px;
+    }
+    .meta-val {
+        font-weight: bold;
+        color: #212529;
+        font-size: 9.5px;
+    }
+
+    .section-header {
+        font-size: 9px;
+        font-weight: bold;
+        color: #6c757d;
+        text-transform: uppercase;
+        letter-spacing: 0.8px;
+        border-bottom: 2px solid #e9ecef;
+        padding-bottom: 2px;
+        margin-bottom: 5px;
+    }
+    .party-name {
+        font-size: 11.5px;
+        font-weight: bold;
+        color: #212529;
+        margin-bottom: 2px;
+    }
+    .party-sub {
+        font-size: 9px;
+        color: #6c757d;
+        line-height: 1.35;
+        margin-bottom: 5px;
+    }
+    .party-meta-table {
+        width: 100%;
+        border-collapse: collapse;
+        border: none;
+    }
+    .party-meta-table td {
+        padding: 1px 0;
+        font-size: 9px;
+        border: none !important;
+    }
+    .meta-key {
+        font-weight: bold;
+        color: #6c757d;
+    }
+
+    /* Items Table */
+    .items-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 8px;
+        margin-bottom: 8px;
+        border: none;
+    }
+    .items-table th {
+        background-color: #0b3c5d;
+        color: #ffffff;
+        font-weight: bold;
+        font-size: 8px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        padding: 6px 6px;
+        border: none !important;
+        text-align: left;
+    }
+    .items-table th.first-th {
+        border-top-left-radius: 5px;
+        border-bottom-left-radius: 5px;
+    }
+    .items-table th.last-th {
+        border-top-right-radius: 5px;
+        border-bottom-right-radius: 5px;
+    }
+    .items-table td {
+        padding: 5px 6px;
+        font-size: 9px;
+        border: none !important;
+        border-bottom: 1px solid #f1f5f9 !important;
+        vertical-align: middle;
+    }
+
+    /* Totals Card - right aligned and flush with table right edge */
+    .totals-card {
+        width: 100%;
+        border: 1px solid #dee2e6;
+        background-color: #f8f9fa;
+        border-radius: 6px;
+        border-collapse: separate;
+    }
+    .totals-card td.card-cell {
+        padding: 8px 12px;
+        border: none !important;
+    }
+    .inner-totals-table {
+        width: 100%;
+        border-collapse: collapse;
+        border: none;
+    }
+    .inner-totals-table td {
+        padding: 2px 0;
+        font-size: 9px;
+        border: none !important;
+    }
+    .total-divider {
+        border-top: 1px solid #dee2e6;
+        margin: 5px 0;
+    }
+    .total-amount-line {
+        font-size: 12.5px;
+        font-weight: bold;
+        color: #0b3c5d;
+    }
+    .amount-words {
+        font-size: 7.5px;
+        color: #6c757d;
+        text-transform: capitalize;
+        margin-top: 2px;
+        line-height: 1.25;
+    }
+
+    /* Section divider line */
+    .section-divider-line {
+        border-top: 1px solid #e9ecef;
+        margin-top: 10px;
+        margin-bottom: 8px;
+    }
+</style>
+</head>
+<body>
+    {% if not auto_print %}
+    <div id="page_footer">
+        Page <pdf:pagenumber>&nbsp;of&nbsp;<pdf:pagecount>
+    </div>
+    {% endif %}
+
+    {% if auto_print %}
+    <div class="print-toolbar">
+        <button type="button" onclick="window.close()" style="padding: 6px 14px; border: 1px solid #6c757d; color: #495057; background: #fff; cursor: pointer; border-radius: 20px; font-weight: 500; font-size: 11px;">Close</button>
+        <button type="button" onclick="window.print()" style="padding: 6px 16px; border: none; background: #0b3c5d; color: #fff; cursor: pointer; border-radius: 20px; font-weight: 500; font-size: 11px;">Print Invoice</button>
+    </div>
+    {% endif %}
+
+    <div class="invoice-container">
+    <!-- HEADER -->
+    <table class="layout-table" style="margin-bottom: 10px;">
+        <tr>
+            <td style="width: 55%;">
+                <div class="company-title">{{ invoice.supplier_company.company_name }}</div>
+                <div class="company-sub">
+                    {{ invoice.supplier_location.address }}
+                </div>
+            </td>
+            <td style="width: 45%; text-align: right;" align="right">
+                <div class="invoice-title">Tax Invoice</div>
+                <table class="meta-card" align="right">
+                    <tr>
+                        <td class="card-pad">
+                            <table class="meta-inner-table">
+                                <tr>
+                                    <td class="meta-label">INVOICE NO:</td>
+                                    <td class="meta-val">{{ invoice.invoice_number }}</td>
+                                </tr>
+                                <tr>
+                                    <td class="meta-label">DATE:</td>
+                                    <td style="color: #212529;">{{ invoice.invoice_date|date:"d F Y" }}</td>
+                                </tr>
+                                {% if invoice.period_of_invoice %}
+                                <tr>
+                                    <td class="meta-label">PERIOD:</td>
+                                    <td style="color: #212529;">{{ invoice.period_of_invoice }}</td>
+                                </tr>
+                                {% endif %}
+                            </table>
+                        </td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+    </table>
+
+    <!-- BILLED FROM & TO -->
+    <table class="layout-table" style="margin-bottom: 12px;">
+        <tr>
+            <td style="width: 50%; padding-right: 15px;">
+                <div class="section-header">Billed By</div>
+                <div class="party-name">{{ invoice.supplier_company.company_name }}</div>
+                <div class="party-sub">
+                    {{ invoice.supplier_location.address }}
+                </div>
+                <table class="party-meta-table">
+                    <tr><td class="meta-key" style="width: 55px;">GSTIN:</td><td>{{ invoice.supplier_location.gstin|default:"N/A" }}</td></tr>
+                    <tr><td class="meta-key">PAN:</td><td>{{ invoice.supplier_company.pan_number|default:"N/A" }}</td></tr>
+                    <tr><td class="meta-key">CIN:</td><td>{{ invoice.supplier_company.cin_number|default:"N/A" }}</td></tr>
+                </table>
+            </td>
+            <td style="width: 50%; padding-left: 15px;">
+                <div class="section-header">Billed To</div>
+                <div class="party-name">{{ invoice.recipient_company.company_name }}</div>
+                <div class="party-sub">
+                    {{ invoice.recipient_location.address }}
+                </div>
+                <table class="party-meta-table">
+                    <tr><td class="meta-key" style="width: 95px;">GSTIN:</td><td>{{ invoice.recipient_location.gstin|default:"N/A" }}</td></tr>
+                    <tr><td class="meta-key">State Code:</td><td>{{ invoice.recipient_location.state_code }}</td></tr>
+                    <tr><td class="meta-key">PAN:</td><td>{{ invoice.recipient_company.pan_number|default:"N/A" }}</td></tr>
+                    <tr><td class="meta-key">Place of Supply:</td><td>{{ invoice.place_of_supply }}</td></tr>
+                </table>
+            </td>
+        </tr>
+    </table>
+
+    <!-- LINE ITEMS -->
+    <table class="items-table">
+        <thead>
+            {% if has_rate_card and not has_non_rate_card %}
+            <tr>
+                <th class="first-th" style="width: 4%; text-align: center;">S.NO</th>
+                <th style="width: 16%;">DESCRIPTION</th>
+                <th style="width: 6%;">SAC</th>
+                <th style="width: 14%;">CANDIDATE NAME</th>
+                <th style="width: 13%;">DESIGNATION</th>
+                <th style="width: 8%; text-align: right;">RATE/HR</th>
+                <th style="width: 6%; text-align: center;">HOURS</th>
+                <th style="width: 9%; text-align: right;">MONTHLY CTC</th>
+                {% if invoice.total_igst > 0 %}
+                <th style="width: 12%; text-align: right;">IGST (18%)</th>
+                {% else %}
+                <th style="width: 6%; text-align: right;">CGST (9%)</th>
+                <th style="width: 6%; text-align: right;">SGST (9%)</th>
+                {% endif %}
+                <th class="last-th" style="width: 12%; text-align: right;">AMOUNT</th>
+            </tr>
+            {% elif line_items.0.is_sourcing and not has_non_sourcing %}
+            <tr>
+                <th class="first-th" style="width: 4%; text-align: center;">S.NO</th>
+                <th style="width: 15%;">DESCRIPTION</th>
+                <th style="width: 6%;">SAC</th>
+                <th style="width: 15%;">CANDIDATE NAME</th>
+                <th style="width: 14%;">DESIGNATION</th>
+                <th style="width: 12%; text-align: right;">CTC</th>
+                <th style="width: 11%; text-align: right;">FEE AMOUNT</th>
+                {% if invoice.total_igst > 0 %}
+                <th style="width: 11%; text-align: right;">IGST (18%)</th>
+                {% else %}
+                <th style="width: 5.5%; text-align: right;">CGST (9%)</th>
+                <th style="width: 5.5%; text-align: right;">SGST (9%)</th>
+                {% endif %}
+                <th class="last-th" style="width: 12%; text-align: right;">AMOUNT</th>
+            </tr>
+            {% else %}
+            <tr>
+                <th class="first-th" style="width: 4%; text-align: center;">S.NO</th>
+                <th style="width: 15%;">DESCRIPTION</th>
+                <th style="width: 6%;">SAC</th>
+                <th style="width: 15%;">CANDIDATE NAME</th>
+                <th style="width: 13%;">DESIGNATION</th>
+                <th style="width: 5%; text-align: center;">DAYS</th>
+                <th style="width: 11%; text-align: right;">CTC</th>
+                <th style="width: 10%; text-align: right;">FEE AMOUNT</th>
+                {% if invoice.total_igst > 0 %}
+                <th style="width: 10%; text-align: right;">IGST (18%)</th>
+                {% else %}
+                <th style="width: 5%; text-align: right;">CGST (9%)</th>
+                <th style="width: 5%; text-align: right;">SGST (9%)</th>
+                {% endif %}
+                <th class="last-th" style="width: 11%; text-align: right;">AMOUNT</th>
+            </tr>
+            {% endif %}
+        </thead>
+        <tbody>
+            {% for item in line_items %}
+            <tr>
+                <td style="text-align: center; color: #6c757d;">{{ forloop.counter }}</td>
+                <td style="font-weight: 500; color: #212529;">{{ item.description }}</td>
+                <td style="color: #6c757d; font-size: 8.5px;">{{ item.sac_code }}</td>
+                <td style="color: #212529;">{{ item.candidate_name|default:"-" }}</td>
+                <td style="color: #6c757d; font-size: 8.5px;">{{ item.designation|default:"-" }}</td>
+                {% if item.billing_type == 'rate_card' %}
+                <td style="text-align: right;">{{ item.rate_per_hour|floatformat:2|indian_comma }}</td>
+                <td style="text-align: center;">{{ item.hours_worked|floatformat:1 }}</td>
+                <td style="text-align: right;">{{ item.monthly_ctc|floatformat:2|indian_comma }}</td>
+                {% elif item.is_sourcing and not has_non_sourcing %}
+                <td style="text-align: right;">{{ item.monthly_ctc|floatformat:2|indian_comma }}</td>
+                <td style="text-align: right;">
+                    {{ item.fee_amount|floatformat:2|indian_comma }}<br>
+                    <span style="font-size: 7.5px; color: #6c757d;">({{ item.payroll_fee_rate|floatformat:2 }}%)</span>
+                </td>
+                {% elif item.is_sourcing %}
+                <td style="text-align: center; color: #6c757d;">-</td>
+                <td style="text-align: right;">{{ item.monthly_ctc|floatformat:2|indian_comma }}</td>
+                <td style="text-align: right;">
+                    {{ item.fee_amount|floatformat:2|indian_comma }}<br>
+                    <span style="font-size: 7.5px; color: #6c757d;">({{ item.payroll_fee_rate|floatformat:2 }}%)</span>
+                </td>
+                {% else %}
+                <td style="text-align: center;">{{ item.days_worked }}</td>
+                <td style="text-align: right;">{{ item.monthly_ctc|floatformat:2|indian_comma }}</td>
+                <td style="text-align: right;">
+                    {{ item.fee_amount|floatformat:2|indian_comma }}<br>
+                    <span style="font-size: 7.5px; color: #6c757d;">({{ item.payroll_fee_rate|floatformat:2 }}%)</span>
+                </td>
+                {% endif %}
+                {% if invoice.total_igst > 0 %}
+                <td style="text-align: right;">{{ item.igst_amount|floatformat:2|indian_comma }}</td>
+                {% else %}
+                <td style="text-align: right;">{{ item.cgst_amount|floatformat:2|indian_comma }}</td>
+                <td style="text-align: right;">{{ item.sgst_amount|floatformat:2|indian_comma }}</td>
+                {% endif %}
+                <td style="text-align: right; font-weight: bold; color: #212529;">{{ item.total_amount|floatformat:2|indian_comma }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <!-- TOTALS (flush with right edge) -->
+    <table class="layout-table" style="margin-top: 4px; margin-bottom: 8px;">
+        <tr>
+            <td style="width: 48%;"></td>
+            <td style="width: 52%; text-align: right;" align="right">
+                <table class="totals-card" align="right">
+                    <tr>
+                        <td class="card-cell">
+                            <table class="inner-totals-table">
+                                <tr>
+                                    <td style="font-weight: bold; color: #6c757d; font-size: 9px; text-align: left;">Taxable Value:</td>
+                                    <td style="font-weight: bold; color: #212529; font-size: 9px; text-align: right;">Rs. {{ invoice.subtotal|floatformat:2|indian_comma }}</td>
+                                </tr>
+                                {% if invoice.total_igst > 0 %}
+                                <tr>
+                                    <td style="font-weight: bold; color: #6c757d; font-size: 9px; text-align: left;">IGST (18%):</td>
+                                    <td style="color: #212529; font-size: 9px; text-align: right;">Rs. {{ invoice.total_igst|floatformat:2|indian_comma }}</td>
+                                </tr>
+                                {% else %}
+                                <tr>
+                                    <td style="font-weight: bold; color: #6c757d; font-size: 9px; text-align: left;">CGST (9%):</td>
+                                    <td style="color: #212529; font-size: 9px; text-align: right;">Rs. {{ invoice.total_cgst|floatformat:2|indian_comma }}</td>
+                                </tr>
+                                <tr>
+                                    <td style="font-weight: bold; color: #6c757d; font-size: 9px; text-align: left;">SGST (9%):</td>
+                                    <td style="color: #212529; font-size: 9px; text-align: right;">Rs. {{ invoice.total_sgst|floatformat:2|indian_comma }}</td>
+                                </tr>
+                                {% endif %}
+                            </table>
+
+                            <div class="total-divider"></div>
+
+                            <div style="text-align: left;" class="total-amount-line">
+                                Total Amount: Rs. {{ invoice.total_amount|floatformat:2|indian_comma }}
+                            </div>
+                            <div style="text-align: left;" class="amount-words">
+                                {{ invoice.amount_in_words }}
+                            </div>
+                        </td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+    </table>
+
+    <!-- DIVIDER LINE BEFORE PAYMENT INFORMATION -->
+    <table class="layout-table" style="margin-top: 10px; margin-bottom: 8px;">
+        <tr><td style="border-top: 1px solid #e2e8f0; font-size: 1px; height: 1px; line-height: 1px;">&nbsp;</td></tr>
+    </table>
+
+    <!-- FOOTER -->
+    <table class="layout-table">
+        <tr>
+            <td style="width: 55%;">
+                <div class="section-header">Payment Information</div>
+                <table class="party-meta-table">
+                    <tr><td class="meta-key" style="width: 80px;">Bank Name:</td><td>{{ invoice.bank_account.bank_name|default:"ICICI BANK LTD" }}</td></tr>
+                    <tr><td class="meta-key">Account No:</td><td style="font-weight: bold;">{{ invoice.bank_account.account_number|default:"059805005550" }}</td></tr>
+                    <tr><td class="meta-key">IFSC Code:</td><td>{{ invoice.bank_account.ifsc_code|default:"ICIC0000598" }}</td></tr>
+                    <tr><td class="meta-key">Branch:</td><td>{{ invoice.bank_account.branch_name|default:"MIND SPACE, Hyderabad-81" }}</td></tr>
+                    <tr><td class="meta-key">Reverse Charge:</td><td>{% if invoice.reverse_charge %}Yes{% else %}No{% endif %}</td></tr>
+                </table>
+            </td>
+            <td style="width: 45%; text-align: right; vertical-align: bottom;" align="right">
+                <div class="meta-key" style="font-size: 8px; margin-bottom: 22px; text-transform: uppercase;">Authorized Signatory</div>
+                <div style="border-bottom: 1px solid #212529; width: 170px; margin-left: auto; margin-bottom: 3px;"></div>
+                <div style="font-weight: bold; font-size: 11px; color: #0b3c5d;">{{ invoice.signatory.name|default:"R N HARI BABU" }}</div>
+                <div style="color: #6c757d; font-size: 8.5px;">{{ invoice.signatory.designation|default:"Manager - Operations" }}</div>
+            </td>
+        </tr>
+    </table>
+    {% if auto_print %}
+    <div class="screen-page-footer">Page 1 of 1</div>
+    {% endif %}
+    </div>
+    {% if auto_print %}
+    <script>
+        window.addEventListener('load', function() {
+            setTimeout(function() {
+                window.print();
+            }, 300);
+        });
+    </script>
+    {% endif %}
+</body>
+</html>

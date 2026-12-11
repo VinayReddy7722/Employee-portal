@@ -1,0 +1,1006 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+{% csrf_token %}
+{% include 'employees/includes/main_tabs.html' %}
+
+<!-- Animate.css for advanced animations -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" />
+
+<style>
+    /* Final page-level force theme for company list */
+    .navbar {
+        background: linear-gradient(135deg, #071c45 0%, #0a2a66 62%, #123b83 100%) !important;
+    }
+
+    .custom-nav-tabs-wrapper {
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(239, 243, 251, 0.96)) !important;
+        border: 1px solid rgba(10, 42, 102, 0.14) !important;
+    }
+
+    .custom-tab-item {
+        color: #0a2a66 !important;
+    }
+
+    .custom-tab-item:hover:not(.active) {
+        background: transparent !important;
+        color: #0a2a66 !important;
+        box-shadow: none !important;
+    }
+
+    .custom-tab-item.active {
+        background: linear-gradient(135deg, #071c45 0%, #0a2a66 58%, #f74360 100%) !important;
+        color: #fff !important;
+    }
+
+    .card-header-custom {
+        background: linear-gradient(135deg, #071c45 0%, #0a2a66 62%, #f74360 100%) !important;
+        color: #fff !important;
+    }
+
+    .table thead th,
+    .table th {
+        background: linear-gradient(135deg, #071c45 0%, #0a2a66 62%, #f74360 100%) !important;
+        color: #fff !important;
+        border-color: rgba(10, 42, 102, 0.12) !important;
+    }
+
+    .btn-primary,
+    .btn-success {
+        background: linear-gradient(135deg, #0a2a66 0%, #f74360 100%) !important;
+        border: none !important;
+        color: #fff !important;
+    }
+
+    .btn-warning,
+    .btn-info {
+        background: rgba(10, 42, 102, 0.08) !important;
+        color: #0a2a66 !important;
+        border-color: rgba(10, 42, 102, 0.18) !important;
+    }
+
+    .btn-danger {
+        background: linear-gradient(135deg, #b92948 0%, #f74360 100%) !important;
+        border: none !important;
+        color: #fff !important;
+    }
+
+    .card-header-custom {
+        padding: 0.9rem 1rem;
+        font-weight: 700;
+    }
+
+    .card-header-custom h5 {
+        margin: 0;
+        font-size: 1rem;
+    }
+
+    .container-fluid {
+        max-width: 100%;
+        padding: 1.5rem;
+        margin: 0 auto;
+    }
+
+    .table thead th:last-child,
+    .table td:last-child {
+        text-align: center;
+    }
+
+    .table td {
+        padding: 0.5rem 0.65rem;
+        font-size: 0.9rem;
+        vertical-align: middle;
+    }
+
+    .btn-sm {
+        padding: 0.2rem 0.5rem;
+        font-size: 0.75rem;
+        line-height: 1.2;
+    }
+
+    /* Action buttons — match project list (pill shape, same colors) */
+    .company-list-page .btn-group {
+        display: inline-flex;
+        gap: 6px;
+        align-items: center;
+    }
+
+    .company-list-page .btn-group .btn {
+        border-radius: 8px !important;
+        margin-right: 0 !important;
+        padding: 0.375rem 0.75rem !important;
+        font-size: 0.875rem !important;
+        line-height: 1.2 !important;
+        font-weight: 700 !important;
+        letter-spacing: 0.5px !important;
+        transform: none !important;
+    }
+
+    .company-list-page .btn-group .btn:hover,
+    .company-list-page .btn-group .btn:focus {
+        transform: none !important;
+        filter: none !important;
+    }
+
+    .company-list-page .table td:last-child {
+        padding: 4px 8px;
+        white-space: nowrap;
+    }
+
+    .company-list-page .btn-group .btn-primary {
+        background: #123b83 !important;
+        border: none !important;
+        color: #fff !important;
+        box-shadow: 0 2px 8px rgba(44, 62, 80, 0.12) !important;
+    }
+
+    .company-list-page .btn-group .btn-primary:hover,
+    .company-list-page .btn-group .btn-primary:focus {
+        background: #1976d2 !important;
+        color: #fff !important;
+        box-shadow: 0 2px 8px rgba(44, 62, 80, 0.12) !important;
+    }
+
+    .company-list-page .btn-group .btn-warning {
+        background: rgba(10, 42, 102, 0.08) !important;
+        border: 1px solid rgba(10, 42, 102, 0.14) !important;
+        color: #0a2a66 !important;
+        box-shadow: none !important;
+    }
+
+    .company-list-page .btn-group .btn-warning:hover,
+    .company-list-page .btn-group .btn-warning:focus {
+        background: rgba(247, 67, 96, 0.12) !important;
+        border-color: rgba(247, 67, 96, 0.2) !important;
+        color: #d83550 !important;
+        box-shadow: none !important;
+    }
+
+    .company-list-page .btn-group .btn-danger {
+        background: #f74360 !important;
+        border: none !important;
+        color: #fff !important;
+        box-shadow: none !important;
+    }
+
+    .company-list-page .btn-group .btn-danger:hover,
+    .company-list-page .btn-group .btn-danger:focus {
+        background: #d83550 !important;
+        border: none !important;
+        color: #fff !important;
+        box-shadow: none !important;
+    }
+
+    .btn:hover {
+        transform: none !important;
+        box-shadow: none !important;
+        filter: none !important;
+    }
+
+    .search-container {
+        margin: 0 auto 20px auto;
+        max-width: 500px;
+        text-align: center;
+    }
+
+    .search-form {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+    }
+
+    .search-input-group {
+        flex: 1;
+        position: relative;
+        max-width: 400px;
+        margin: 0 auto;
+    }
+
+    .search-input-group label {
+        display: block;
+        margin-bottom: 5px;
+        font-weight: 600;
+        font-size: 0.95rem;
+        text-align: left;
+        color: #0a2a66;
+    }
+
+    .search-input-group input {
+        width: 100%;
+        padding: 8px 12px;
+        border: 1px solid rgba(10, 42, 102, 0.2);
+        border-radius: 8px;
+        font-size: 0.95rem;
+        height: 42px;
+        text-align: left;
+        transition: all 0.3s ease;
+    }
+
+    .search-input-group input:focus {
+        outline: none;
+        border-color: #f74360;
+        box-shadow: 0 0 0 3px rgba(247, 67, 96, 0.1);
+    }
+
+    .search-message {
+        color: var(--brand-ink);
+        font-size: 0.8rem;
+        margin-top: 2px;
+        text-align: center;
+    }
+
+    .clear-search {
+        color: var(--brand-navy);
+        text-decoration: none;
+        font-size: 0.9rem;
+        white-space: nowrap;
+        margin-left: 8px;
+    }
+
+    .clear-search:hover {
+        color: var(--brand-coral);
+        text-decoration: underline;
+    }
+
+    .search-loading {
+        display: none;
+        position: absolute;
+        right: 8px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--brand-navy);
+    }
+
+    .add-company-btn {
+        font-weight: 700;
+        border-radius: 10px;
+        padding: 0.4rem 1.2rem;
+    }
+
+    .pagination-scroll {
+        overflow-x: auto;
+        overflow-y: hidden;
+        -webkit-overflow-scrolling: touch;
+        padding-bottom: 4px;
+    }
+
+    .pagination-scroll .pagination {
+        flex-wrap: nowrap;
+        white-space: nowrap;
+        width: max-content;
+        min-width: 100%;
+        margin-bottom: 0;
+    }
+
+    .pagination-scroll .page-link {
+        min-width: 38px;
+        text-align: center;
+        color: #fff !important;
+        background: #0a2a66 !important;
+        border-color: rgba(255, 255, 255, 0.28) !important;
+    }
+
+    .mobile-pagination {
+        gap: 8px;
+    }
+
+    .mobile-pagination .page-link {
+        border-radius: 10px !important;
+        min-width: 36px;
+        text-align: center;
+        border: 1px solid rgba(10, 42, 102, 0.18);
+        background: rgba(10, 42, 102, 0.05);
+        color: #fff !important;
+        background: #0a2a66 !important;
+        padding: 0.35rem 0.6rem;
+    }
+
+    .mobile-pagination .page-item.disabled .page-link {
+        opacity: 1;
+        color: #fff !important;
+        background: rgba(10, 42, 102, 0.72) !important;
+        border-color: rgba(255, 255, 255, 0.18) !important;
+    }
+
+    .mobile-pagination .mobile-page-current {
+        background: rgba(10, 42, 102, 0.08) !important;
+        border-color: rgba(10, 42, 102, 0.18) !important;
+        min-width: 52px;
+        font-weight: 700;
+        color: #fff !important;
+    }
+
+    .pagination .page-item.active .page-link {
+        color: #f74360 !important;
+        font-weight: 900 !important;
+    }
+
+    .pagination .page-link:hover,
+    .pagination .page-link:focus,
+    .mobile-pagination .mobile-page-total {
+        color: #fff !important;
+    }
+
+    .mobile-pagination .mobile-page-total {
+        padding-left: 0;
+        min-width: auto;
+    }
+
+    @media (max-width: 576px) {
+        .mobile-pagination {
+            flex-wrap: nowrap;
+            justify-content: flex-start !important;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            gap: 6px;
+            padding-bottom: 4px;
+        }
+
+        .mobile-pagination .page-link {
+            min-width: 32px;
+            padding: 0.28rem 0.45rem;
+            font-size: 0.78rem;
+            line-height: 1.15;
+        }
+
+        .mobile-pagination .mobile-page-current,
+        .mobile-pagination .mobile-page-total {
+            min-width: auto;
+            padding-left: 0.45rem;
+            padding-right: 0.45rem;
+        }
+    }
+
+    .card,
+    .table,
+    .table tr,
+    .table tbody tr:hover,
+    .table-hover tbody tr:hover {
+        transform: none !important;
+        box-shadow: none !important;
+        transition: none !important;
+    }
+
+    .table tbody tr:hover,
+    .table-hover tbody tr:hover,
+    .table tr:hover {
+        background: rgba(10, 42, 102, 0.06) !important;
+    }
+
+    /* Bootstrap applies hover state on cells; force visible row hover in company list */
+    .table-hover>tbody>tr:hover>*,
+    .table>tbody>tr:hover>*,
+    .table tbody tr.company-row:hover>td {
+        background-color: rgba(10, 42, 102, 0.06) !important;
+        box-shadow: none !important;
+    }
+
+    @media (max-width: 767px) {
+        .container-fluid {
+            padding: 0.75rem;
+        }
+
+        .search-container {
+            max-width: 100%;
+        }
+
+        .search-form {
+            flex-direction: column;
+            align-items: stretch;
+            gap: 6px;
+        }
+
+        .search-input-group {
+            max-width: 100%;
+        }
+
+        .clear-search {
+            margin-left: 0;
+            text-align: right;
+        }
+
+        .company-list-page .btn-group {
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 6px;
+        }
+    }
+
+    /* Custom UI Pagination */
+    .pagination-custom {
+        font-family: inherit;
+    }
+    .page-btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        background-color: #f8f9fa;
+        color: #1e293b;
+        text-decoration: none;
+        transition: all 0.2s ease;
+        border: 1px solid transparent;
+        font-size: 0.9rem;
+    }
+    .page-btn:hover:not(.disabled) {
+        background-color: #e2e8f0;
+        color: #0f172a;
+    }
+    .page-btn.disabled {
+        background-color: #fcfcfc;
+        color: #cbd5e1;
+        pointer-events: none;
+    }
+    .current-page-box {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 48px;
+        height: 48px;
+        background-color: #ffffff;
+        border-radius: 12px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+        border: 1px solid rgba(0, 0, 0, 0.06);
+    }
+    .current-page-number {
+        width: 34px;
+        height: 34px;
+        border-radius: 8px;
+        border: 1.5px solid #dbeafe;
+        color: #1e3a8a;
+        font-weight: 700;
+        font-size: 0.95rem;
+        text-align: center;
+        background: transparent;
+        outline: none;
+        padding: 0;
+        -moz-appearance: textfield;
+    }
+    .current-page-number::-webkit-outer-spin-button,
+    .current-page-number::-webkit-inner-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
+    }
+    .total-pages-text {
+        color: #475569;
+        font-weight: 500;
+        font-size: 0.9rem;
+    }
+
+    /* Fix: ensure export modal is always on top of the backdrop */
+    #exportCompanyFieldsModal {
+        z-index: 1055 !important;
+    }
+    .modal-backdrop {
+        z-index: 1050 !important;
+    }
+    #exportCompanyFieldsModal .modal-dialog {
+        z-index: 1056 !important;
+        max-height: 90vh !important;
+    }
+    #exportCompanyFieldsModal .modal-content {
+        pointer-events: auto !important;
+        opacity: 1 !important;
+        display: flex !important;
+        flex-direction: column !important;
+        max-height: 90vh !important;
+        overflow: hidden !important;
+    }
+    /* form wraps header+body+footer — make it a flex column so modal-body can scroll */
+    #exportCompanyFieldsForm {
+        display: flex !important;
+        flex-direction: column !important;
+        flex: 1 1 auto !important;
+        overflow: hidden !important;
+        min-height: 0 !important;
+    }
+    #exportCompanyFieldsModal .modal-header,
+    #exportCompanyFieldsModal .modal-footer {
+        flex-shrink: 0 !important;
+    }
+    #exportCompanyFieldsModal .modal-body {
+        overflow-y: auto !important;
+        flex: 1 1 auto !important;
+        min-height: 0 !important;
+    }
+    #exportCompanyFieldsModal .form-check-input,
+    #exportCompanyFieldsModal .form-check-label,
+    #exportCompanyFieldsModal button,
+    #exportCompanyFieldsModal input {
+        pointer-events: auto !important;
+        cursor: pointer !important;
+    }
+</style>
+
+<div class="container-fluid py-4 company-list-page">
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header-custom d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0"><b>Companies List</b></h5>
+                    <div class="d-flex gap-2">
+                        <button type="button" class="btn btn-success btn-sm" data-bs-toggle="modal" data-bs-target="#exportCompanyFieldsModal">
+                            <i class="fas fa-file-excel me-1"></i> Download Excel
+                        </button>
+                        {% if perms.employees.add_company %}
+                        <a href="{% url 'company_create' %}" class="btn btn-primary btn-sm add-company-btn">
+                            Add Company
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="card-body">
+                    {% if messages %}
+                    {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                    {% endfor %}
+                    {% endif %}
+
+                    <!-- Search Container -->
+                    <div class="search-container">
+                        <form method="get" class="search-form" id="searchForm">
+                            <div class="search-input-group">
+                                <label for="search">Search Companies:</label>
+                                <input type="text" id="search" name="search" value="{{ search_query }}"
+                                    autocomplete="off" placeholder="Search by name, location, contact, email, phone...">
+                                <div class="search-loading" id="searchLoading">
+                                    <i class="fas fa-spinner fa-spin"></i>
+                                </div>
+                                {% if search_query and search_query|length < 2 %} <div class="search-message">Please
+                                    enter at least 2 characters to search.
+                            </div>
+                            {% endif %}
+                    </div>
+                    {% if search_query %}
+                    <a href="{% url 'company_list' %}" class="clear-search">Clear Search</a>
+                    {% endif %}
+                    </form>
+                </div>
+
+                <div id="resultsContainer">
+                    {% include 'employees/includes/company_table_partial.html' %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</div>
+
+<!-- Modal for Exporting Companies to Excel with Field Selection -->
+<div class="modal fade" id="exportCompanyFieldsModal" tabindex="-1" aria-labelledby="exportCompanyFieldsModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content border-0 shadow">
+            <form method="post" action="{% url 'company_export_excel' %}" id="exportCompanyFieldsForm">
+                {% csrf_token %}
+                <input type="hidden" name="search" id="modalSearchQuery" value="{{ search_query }}">
+                
+                <div class="modal-header text-white" style="background: linear-gradient(135deg, #071c45 0%, #0a2a66 62%, #123b83 100%);">
+                    <h5 class="modal-title fw-bold" id="exportCompanyFieldsModalLabel">
+                        <i class="fas fa-file-excel text-success me-2"></i> Export Companies to Excel
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                
+                <div class="modal-body p-4" style="background-color: #f8fafc;">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 p-3 bg-white rounded border shadow-sm">
+                        <div>
+                            <div class="form-check mb-0">
+                                <input class="form-check-input" type="checkbox" id="selectAllCompanyFields" checked>
+                                <label class="form-check-label fw-bold text-dark" for="selectAllCompanyFields">
+                                    Select All Fields (<span id="selectedFieldsCount">25</span> selected)
+                                </label>
+                            </div>
+                            <small class="text-muted d-block mt-1">Select the fields from the company view you wish to export to Excel.</small>
+                        </div>
+                        <div class="btn-group btn-group-sm mt-2 mt-sm-0">
+                            <button type="button" class="btn btn-outline-primary" id="btnSelectAllFields">Select All</button>
+                            <button type="button" class="btn btn-outline-secondary" id="btnDeselectAllFields">Deselect All</button>
+                        </div>
+                    </div>
+
+                    <!-- Category 1: Company Information -->
+                    <div class="card mb-3 border-0 shadow-sm">
+                        <div class="card-header bg-white fw-bold py-2 text-primary" style="font-size: 0.95rem;">
+                            <i class="fas fa-building me-1"></i> Company Information
+                        </div>
+                        <div class="card-body p-3">
+                            <div class="row g-2">
+                                <div class="col-md-6 col-lg-4">
+                                    <div class="form-check">
+                                        <input class="form-check-input company-field-checkbox" type="checkbox" name="fields" value="company_name" id="f_company_name" checked>
+                                        <label class="form-check-label" for="f_company_name">Company Name</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-6 col-lg-4">
+                                    <div class="form-check">
+                                        <input class="form-check-input company-field-checkbox" type="checkbox" name="fields" value="location" id="f_location" checked>
+                                        <label class="form-check-label" for="f_location">Company Location (Head Office)</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-6 col-lg-4">
+                                    <div class="form-check">
+                                        <input class="form-check-input company-field-checkbox" type="checkbox" name="fields" value="cin_number" id="f_cin_number" checked>
+                                        <label class="form-check-label" for="f_cin_number">CIN Number</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-6 col-lg-4">
+                                    <div class="form-check">
+                                        <input class="form-check-input company-field-checkbox" type="checkbox" name="fields" value="pan_number" id="f_pan_number" checked>
+                                        <label class="form-check-label" for="f_pan_number">PAN Number</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-6 col-lg-4">
+                                    <div class="form-check">
+                                        <input class="form-check-input company-field-checkbox" type="checkbox" name="fields" value="is_internal_company" id="f_is_internal_company" checked>
+                                        <label class="form-check-label" for="f_is_internal_company">Internal Company (Yes/No)</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-6 col-lg-4">
+                                    <div class="form-check">
+                                        <input class="form-check-input company-field-checkbox" type="checkbox" name="fields" value="description" id="f_description" checked>
+                                        <label class="form-check-label" for="f_description">Description</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-6 col-lg-4">
+                                    <div class="form-check">
+                                        <input class="form-check-input company-field-checkbox" type="checkbox" name="fields" value="doc_upload_for_leave" id="f_doc_upload_for_leave" checked>
+                                        <label class="form-check-label" for="f_doc_upload_for_leave">Doc Upload for Leave</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-6 col-lg-4">
+                                    <div class="form-check">
+                                        <input class="form-check-input company-field-checkbox" type="checkbox" name="fields" value="linkedin_url" id="f_linkedin_url" checked>
+                                        <label class="form-check-label" for="f_linkedin_url">LinkedIn URL</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-6 col-lg-4">
+                                    <div class="form-check">
+                                        <input class="form-check-input company-field-checkbox" type="checkbox" name="fields" value="website_url" id="f_website_url" checked>
+                                        <label class="form-check-label" for="f_website_url">Website URL</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-6 col-lg-4">
+                                    <div class="form-check">
+                                        <input class="form-check-input company-field-checkbox" type="checkbox" name="fields" value="billing_type" id="f_billing_type" checked>
+                                        <label class="form-check-label" for="f_billing_type">Default Billing Type</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-6 col-lg-4">
+                                    <div class="form-check">
+                                        <input class="form-check-input company-field-checkbox" type="checkbox" name="fields" value="payroll_fee_percentage" id="f_payroll_fee_percentage" checked>
+                                        <label class="form-check-label" for="f_payroll_fee_percentage">Payroll Fee %</label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Category 2: Contact Information -->
+                    <div class="card mb-3 border-0 shadow-sm">
+                        <div class="card-header bg-white fw-bold py-2 text-primary" style="font-size: 0.95rem;">
+                            <i class="fas fa-address-book me-1"></i> Contact Information
+                        </div>
+                        <div class="card-body p-3">
+                            <div class="row g-2">
+                                <div class="col-md-6 col-lg-4">
+                                    <div class="form-check">
+                                        <input class="form-check-input company-field-checkbox" type="checkbox" name="fields" value="contact_person" id="f_contact_person" checked>
+                                        <label class="form-check-label" for="f_contact_person">Contact Person Name</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-6 col-lg-4">
+                                    <div class="form-check">
+                                        <input class="form-check-input company-field-checkbox" type="checkbox" name="fields" value="contact_email" id="f_contact_email" checked>
+                                        <label class="form-check-label" for="f_contact_email">Contact Email</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-6 col-lg-4">
+                                    <div class="form-check">
+                                        <input class="form-check-input company-field-checkbox" type="checkbox" name="fields" value="contact_phone" id="f_contact_phone" checked>
+                                        <label class="form-check-label" for="f_contact_phone">Contact Phone</label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Category 3: Company Locations & GST -->
+                    <div class="card mb-3 border-0 shadow-sm">
+                        <div class="card-header bg-white fw-bold py-2 text-primary" style="font-size: 0.95rem;">
+                            <i class="fas fa-map-marker-alt me-1"></i> Company Locations & GST
+                        </div>
+                        <div class="card-body p-3">
+                            <div class="row g-2">
+                                <div class="col-md-6 col-lg-4">
+                                    <div class="form-check">
+                                        <input class="form-check-input company-field-checkbox" type="checkbox" name="fields" value="state" id="f_state" checked>
+                                        <label class="form-check-label" for="f_state">State</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-6 col-lg-4">
+                                    <div class="form-check">
+                                        <input class="form-check-input company-field-checkbox" type="checkbox" name="fields" value="city" id="f_city" checked>
+                                        <label class="form-check-label" for="f_city">City</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-6 col-lg-4">
+                                    <div class="form-check">
+                                        <input class="form-check-input company-field-checkbox" type="checkbox" name="fields" value="gstin" id="f_gstin" checked>
+                                        <label class="form-check-label" for="f_gstin">GSTIN</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-12">
+                                    <div class="form-check">
+                                        <input class="form-check-input company-field-checkbox" type="checkbox" name="fields" value="address" id="f_address" checked>
+                                        <label class="form-check-label" for="f_address">Full Address</label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Category 4: Employees, Projects & Services -->
+                    <div class="card mb-3 border-0 shadow-sm">
+                        <div class="card-header bg-white fw-bold py-2 text-primary" style="font-size: 0.95rem;">
+                            <i class="fas fa-users-cog me-1"></i> Employees, Projects & Services
+                        </div>
+                        <div class="card-body p-3">
+                            <div class="row g-2">
+                                <div class="col-md-6 col-lg-4">
+                                    <div class="form-check">
+                                        <input class="form-check-input company-field-checkbox" type="checkbox" name="fields" value="total_employees" id="f_total_employees" checked>
+                                        <label class="form-check-label" for="f_total_employees">Total Employees</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-6 col-lg-4">
+                                    <div class="form-check">
+                                        <input class="form-check-input company-field-checkbox" type="checkbox" name="fields" value="active_employees" id="f_active_employees" checked>
+                                        <label class="form-check-label" for="f_active_employees">Active Employees</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-6 col-lg-4">
+                                    <div class="form-check">
+                                        <input class="form-check-input company-field-checkbox" type="checkbox" name="fields" value="inactive_employees" id="f_inactive_employees" checked>
+                                        <label class="form-check-label" for="f_inactive_employees">Inactive Employees</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-6 col-lg-4">
+                                    <div class="form-check">
+                                        <input class="form-check-input company-field-checkbox" type="checkbox" name="fields" value="ft_candidates" id="f_ft_candidates" checked>
+                                        <label class="form-check-label" for="f_ft_candidates">Total FT Candidates</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-6 col-lg-4">
+                                    <div class="form-check">
+                                        <input class="form-check-input company-field-checkbox" type="checkbox" name="fields" value="projects" id="f_projects" checked>
+                                        <label class="form-check-label" for="f_projects">Assigned Projects</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-6 col-lg-4">
+                                    <div class="form-check">
+                                        <input class="form-check-input company-field-checkbox" type="checkbox" name="fields" value="billing_services" id="f_billing_services" checked>
+                                        <label class="form-check-label" for="f_billing_services">Billing Services</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-6 col-lg-4">
+                                    <div class="form-check">
+                                        <input class="form-check-input company-field-checkbox" type="checkbox" name="fields" value="created_at" id="f_created_at" checked>
+                                        <label class="form-check-label" for="f_created_at">Created Date</label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="modal-footer bg-light">
+                    <button type="button" class="btn btn-secondary rounded-pill px-4" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-success rounded-pill px-4 fw-bold" id="btnDownloadExcelSubmit">
+                        <i class="fas fa-file-excel me-1"></i> Download Excel
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        // Move the export modal to <body> level to avoid z-index stacking context issues
+        var exportModal = document.getElementById('exportCompanyFieldsModal');
+        if (exportModal && exportModal.parentElement !== document.body) {
+            document.body.appendChild(exportModal);
+        }
+
+        const searchInput = document.getElementById('search');
+        const searchForm = document.getElementById('searchForm');
+        const searchLoading = document.getElementById('searchLoading');
+        const resultsContainer = document.getElementById('resultsContainer');
+        const searchMessage = document.querySelector('.search-message');
+        let searchTimeout;
+
+        if (searchInput) {
+            searchInput.focus();
+            const length = searchInput.value.length;
+            searchInput.setSelectionRange(length, length);
+
+            searchInput.addEventListener('input', function () {
+                clearTimeout(searchTimeout);
+                const query = this.value;
+
+                if (query.length < 2 && query.length > 0) {
+                    if (searchLoading) searchLoading.style.display = 'none';
+                    if (searchMessage) searchMessage.style.display = 'block';
+                    return;
+                } else {
+                    if (searchLoading) searchLoading.style.display = 'block';
+                    if (searchMessage) searchMessage.style.display = 'none';
+                }
+
+                searchTimeout = setTimeout(() => {
+                    const url = new URL(window.location.href);
+                    url.searchParams.set('search', query);
+                    url.searchParams.set('page', 1);
+
+                    fetch(url, {
+                        headers: {
+                            'X-Requested-With': 'XMLHttpRequest'
+                        }
+                    })
+                        .then(response => response.text())
+                        .then(html => {
+                            resultsContainer.innerHTML = html;
+                            if (searchLoading) searchLoading.style.display = 'none';
+                            window.history.pushState({}, '', url);
+                        })
+                        .catch(error => {
+                            console.error('Error fetching company results:', error);
+                            if (searchLoading) searchLoading.style.display = 'none';
+                        });
+                }, 400);
+            });
+
+            // AJAX Pagination
+            resultsContainer.addEventListener('click', function (e) {
+                const paginationLink = e.target.closest('.pagination a, .page-btn');
+                if (paginationLink && !paginationLink.classList.contains('disabled')) {
+                    e.preventDefault();
+                    const url = paginationLink.href;
+                    if (searchLoading) searchLoading.style.display = 'block';
+
+                    fetch(url, {
+                        headers: {
+                            'X-Requested-With': 'XMLHttpRequest'
+                        }
+                    })
+                        .then(response => response.text())
+                        .then(html => {
+                            resultsContainer.innerHTML = html;
+                            if (searchLoading) searchLoading.style.display = 'none';
+                            window.history.pushState({}, '', url);
+                            window.scrollTo({ top: 0, behavior: 'smooth' });
+                        });
+                }
+            });
+
+            // Handle editable page number input
+            resultsContainer.addEventListener('keydown', function (e) {
+                if (e.key === 'Enter') {
+                    const input = e.target.closest('.current-page-number');
+                    if (input) {
+                        e.preventDefault();
+                        const page = parseInt(input.value);
+                        const max = parseInt(input.max);
+                        const min = parseInt(input.min);
+                        if (isNaN(page) || page < min || page > max) {
+                            input.value = input.defaultValue;
+                            input.style.borderColor = '#f74360';
+                            setTimeout(() => input.style.borderColor = '', 1000);
+                            return;
+                        }
+                        const baseUrl = input.dataset.url;
+                        const url = baseUrl + page;
+                        if (searchLoading) searchLoading.style.display = 'block';
+                        fetch(url, {
+                            headers: { 'X-Requested-With': 'XMLHttpRequest' }
+                        })
+                            .then(response => response.text())
+                            .then(html => {
+                                resultsContainer.innerHTML = html;
+                                if (searchLoading) searchLoading.style.display = 'none';
+                                window.history.pushState({}, '', url);
+                                window.scrollTo({ top: 0, behavior: 'smooth' });
+                            });
+                    }
+                }
+            });
+
+            searchForm.addEventListener('submit', (e) => e.preventDefault());
+        }
+
+        // =========================================================================
+        // Company Export Modal Checkbox Logic
+        // =========================================================================
+        const selectAllFieldsCheckbox = document.getElementById('selectAllCompanyFields');
+        const fieldCheckboxes = document.querySelectorAll('.company-field-checkbox');
+        const selectedFieldsCount = document.getElementById('selectedFieldsCount');
+        const btnSelectAll = document.getElementById('btnSelectAllFields');
+        const btnDeselectAll = document.getElementById('btnDeselectAllFields');
+        const exportForm = document.getElementById('exportCompanyFieldsForm');
+        const modalSearchQuery = document.getElementById('modalSearchQuery');
+
+        function updateFieldsCount() {
+            const checkedCount = document.querySelectorAll('.company-field-checkbox:checked').length;
+            if (selectedFieldsCount) {
+                selectedFieldsCount.textContent = checkedCount;
+            }
+            if (selectAllFieldsCheckbox) {
+                selectAllFieldsCheckbox.checked = (checkedCount === fieldCheckboxes.length);
+                selectAllFieldsCheckbox.indeterminate = (checkedCount > 0 && checkedCount < fieldCheckboxes.length);
+            }
+        }
+
+        if (selectAllFieldsCheckbox) {
+            selectAllFieldsCheckbox.addEventListener('change', function () {
+                fieldCheckboxes.forEach(cb => cb.checked = this.checked);
+                updateFieldsCount();
+            });
+        }
+
+        if (btnSelectAll) {
+            btnSelectAll.addEventListener('click', function () {
+                fieldCheckboxes.forEach(cb => cb.checked = true);
+                updateFieldsCount();
+            });
+        }
+
+        if (btnDeselectAll) {
+            btnDeselectAll.addEventListener('click', function () {
+                fieldCheckboxes.forEach(cb => cb.checked = false);
+                updateFieldsCount();
+            });
+        }
+
+        fieldCheckboxes.forEach(cb => {
+            cb.addEventListener('change', updateFieldsCount);
+        });
+
+        if (exportForm) {
+            exportForm.addEventListener('submit', function (e) {
+                const checkedCount = document.querySelectorAll('.company-field-checkbox:checked').length;
+                if (checkedCount === 0) {
+                    e.preventDefault();
+                    alert('Please select at least one field to include in the Excel export.');
+                    return false;
+                }
+                // Sync latest search input value if user typed in search box
+                const searchInputEl = document.getElementById('search');
+                if (searchInputEl && modalSearchQuery) {
+                    modalSearchQuery.value = searchInputEl.value;
+                }
+                // Hide modal after short delay so file download initiates smoothly
+                const modalEl = document.getElementById('exportCompanyFieldsModal');
+                if (modalEl && typeof bootstrap !== 'undefined') {
+                    const modalInst = bootstrap.Modal.getInstance(modalEl);
+                    if (modalInst) {
+                        setTimeout(() => modalInst.hide(), 400);
+                    }
+                }
+            });
+        }
+
+        // Initialize count on page load
+        updateFieldsCount();
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">{{ action }} Experience</h5>
+                    <small class="text-muted">Employee: {{ employee.first_name }} {{ employee.last_name }}</small>
+                </div>
+                <div class="card-body">
+                    <form method="post" novalidate class="row g-3">
+                        {% csrf_token %}
+                        
+                        <div class="col-md-6">
+                            <label class="form-label">Company Name</label>
+                            {{ form.company_name }}
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">Job Title</label>
+                            {{ form.job_title }}
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">Start Date</label>
+                            {{ form.start_date }}
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">End Date</label>
+                            {{ form.end_date }}
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label">Description</label>
+                            {{ form.description }}
+                        </div>
+
+                        <div class="col-12 mt-3">
+                            <button type="submit" class="btn btn-primary">{{ action }}</button>
+                            <a href="{% url 'employee_dashboard' employee.pk %}#job" class="btn btn-secondary">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 

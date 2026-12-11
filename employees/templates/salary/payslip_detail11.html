@@ -1,0 +1,914 @@
+{% load static humanize %}
+{% load custom_filters %}
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="utf-8">
+    <title>Payslip - {{ payslip.employee.first_name }} {{ payslip.employee.last_name }}</title>
+    <style>
+        body {
+            font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+            margin: 0;
+            font-size: 12px;
+            background: #f1f5fa;
+            position: relative;
+            color: #1f2937;
+            line-height: 1.4;
+        }
+
+        .watermark {
+            position: absolute;
+            top: 55%;
+            left: 50%;
+            transform: translate(-50%, -50%) rotate(0deg);
+            opacity: 0.12;
+            z-index: 1;
+            pointer-events: none;
+            width: 560px;
+            height: auto;
+        }
+
+        .a4-container {
+            width: 210mm;
+            min-height: 297mm;
+            margin: 12px auto;
+            background: #fff;
+            box-sizing: border-box;
+            padding: 6mm 14mm 18mm 14mm;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            box-shadow: 0 10px 24px rgba(15, 62, 104, 0.12);
+        }
+
+        .page-shell {
+            border: 1px solid #d8e1ec;
+            border-radius: 10px;
+            padding: 14px 16px 12px 16px;
+            background: linear-gradient(180deg, #f7fbff 0%, #ffffff 20%, #ffffff 100%);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .top-accent {
+            height: 6px;
+            margin: -14px -16px 14px -16px;
+            background: linear-gradient(90deg, #0f4c81 0%, #1d7fbf 45%, #2a9d8f 100%);
+        }
+
+        .a4-footer {
+            flex-shrink: 0;
+        }
+
+        @media print {
+
+            body,
+            html {
+                width: 210mm;
+                height: 297mm;
+                margin: 0 !important;
+                padding: 0 !important;
+                background: #fff !important;
+            }
+
+            .a4-container {
+                width: 210mm !important;
+                min-height: 297mm !important;
+                margin: 0 !important;
+                box-shadow: none !important;
+                padding: 14mm 14mm 18mm 14mm !important;
+            }
+
+            .page-shell {
+                border-radius: 0 !important;
+            }
+
+            .btn,
+            .btn-primary,
+            .btn-secondary,
+            .btn-info,
+            [style*="margin-top: 30px"],
+            #message-container,
+            #loading-overlay,
+            .action-bar,
+            .meta-ribbon {
+                display: none !important;
+            }
+
+            .header,
+            .section-title,
+            .employee-summary,
+            .earnings-deductions,
+            .financial-strip,
+            .net-payable-box,
+            .footer-note,
+            .panel {
+                page-break-inside: avoid !important;
+                break-inside: avoid !important;
+            }
+
+            table,
+            tr,
+            td,
+            th {
+                page-break-inside: avoid !important;
+                break-inside: avoid !important;
+            }
+        }
+
+        .header {
+            display: table;
+            width: 100%;
+            margin-bottom: 16px;
+            padding: 4px 0 14px 0;
+            border-bottom: 1px solid #cfd9e5;
+        }
+
+        .header-left {
+            display: table-cell;
+            width: 24%;
+            vertical-align: top;
+        }
+
+        .header-center {
+            display: table-cell;
+            width: 52%;
+            text-align: center;
+            vertical-align: top;
+            padding: 0 8px;
+        }
+
+        .header-right {
+            display: table-cell;
+            width: 24%;
+            text-align: right;
+            vertical-align: top;
+        }
+
+        .logo {
+            max-width: 142px;
+            height: auto;
+        }
+
+        .company-name {
+            font-size: 20px;
+            font-weight: 700;
+            margin: 0 0 4px 0;
+            color: #0f3e68;
+            letter-spacing: 0.2px;
+            white-space: nowrap;
+        }
+
+        .company-address {
+            font-size: 11px;
+            line-height: 1.3;
+            margin: 0;
+            color: #4b5e74;
+        }
+
+        .payslip-month {
+            font-size: 11px;
+            display: inline-block;
+            text-align: right;
+            background: #eef6fc;
+            border: 1px solid #cfe1f4;
+            border-radius: 8px;
+            padding: 8px 10px;
+            min-width: 170px;
+            color: #214566;
+        }
+
+        .payslip-month-value {
+            font-size: 21px;
+            font-weight: 700;
+            letter-spacing: 0.6px;
+            color: #0b3a64;
+        }
+
+        .section-title {
+            font-size: 13px;
+            font-weight: 800;
+            text-transform: uppercase;
+            margin: 0 0 10px 0;
+            color: #0f3e68;
+            letter-spacing: 0.5px;
+            padding-left: 10px;
+            position: relative;
+        }
+
+        .section-title::before {
+            content: "";
+            position: absolute;
+            left: 0;
+            top: 2px;
+            bottom: 2px;
+            width: 4px;
+            border-radius: 4px;
+            background: linear-gradient(180deg, #1d7fbf 0%, #2a9d8f 100%);
+        }
+
+        .meta-ribbon {
+            display: table;
+            width: 100%;
+            margin-bottom: 12px;
+            border: 1px solid #d8e1ec;
+            border-radius: 8px;
+            background: #f8fbff;
+            overflow: hidden;
+        }
+
+        .meta-card {
+            display: table-cell;
+            width: 25%;
+            padding: 9px 10px;
+            border-right: 1px solid #e3ebf3;
+            vertical-align: middle;
+        }
+
+        .meta-card:last-child {
+            border-right: none;
+        }
+
+        .meta-label {
+            display: block;
+            font-size: 10px;
+            color: #5e7188;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            margin-bottom: 2px;
+        }
+
+        .meta-value {
+            display: block;
+            font-size: 14px;
+            font-weight: 700;
+            color: #0f3e68;
+            line-height: 1.2;
+        }
+
+        .meta-value.accent {
+            color: #0a7a4a;
+        }
+
+        .employee-summary {
+            width: 100%;
+            margin-bottom: 10px;
+            border-collapse: separate;
+            border-spacing: 0;
+            background: #ffffff;
+            border: 1px solid #d8e1ec;
+            border-radius: 8px;
+        }
+
+        .employee-summary td {
+            padding: 7px 10px;
+            font-size: 12px;
+            border-bottom: 1px solid #edf2f7;
+        }
+
+        .employee-summary tr:last-child td {
+            border-bottom: none;
+        }
+
+        .employee-summary .label {
+            font-weight: 700;
+            width: 22%;
+            color: #234768;
+        }
+
+        .earnings-deductions {
+            display: table;
+            width: 100%;
+            margin-top: 12px;
+        }
+
+        .earnings-section {
+            display: table-cell;
+            width: 48%;
+            vertical-align: top;
+            padding-right: 2%;
+        }
+
+        .deductions-section {
+            display: table-cell;
+            width: 48%;
+            vertical-align: top;
+            padding-left: 2%;
+        }
+
+        .panel {
+            border: 1px solid #d8e1ec;
+            border-radius: 8px;
+            padding: 10px;
+            background: #ffffff;
+        }
+
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 0;
+        }
+
+        .table th {
+            background-color: #ecf4fb;
+            color: #194466;
+            padding: 7px 8px;
+            text-align: left;
+            font-size: 11px;
+            font-weight: 700;
+            border: 1px solid #d8e4f0;
+        }
+
+        .table td {
+            padding: 6px 8px;
+            border: 1px solid #e3ebf3;
+            font-size: 11px;
+        }
+
+        .table tbody tr:nth-child(even) td {
+            background: #fafcff;
+        }
+
+        .table .text-end {
+            text-align: right;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .table .total-row {
+            background-color: #e7f2ff;
+            color: #0f3e68;
+            font-weight: 700;
+        }
+
+        .table .deduction-total-row {
+            background-color: #ffeef0;
+            color: #8d2130;
+            font-weight: 700;
+        }
+
+        .net-payable-box {
+            background: linear-gradient(90deg, #ecf9f1 0%, #f4fbff 100%);
+            border: 1px solid #9bd2b4;
+            border-radius: 8px;
+            padding: 12px 14px;
+            margin-top: 14px;
+            margin-bottom: 0;
+        }
+
+        .net-payable-box .title {
+            font-size: 18px;
+            font-weight: 700;
+            margin: 0;
+            color: #0f5c46;
+        }
+
+        .net-payable-box .subtitle {
+            font-size: 11px;
+            color: #4d6a62;
+            margin: 2px 0 0 0;
+        }
+
+        .net-payable-box .amount {
+            font-size: 38px;
+            font-weight: 800;
+            color: #0a7a4a;
+            text-align: right;
+            margin: 0;
+            line-height: 1;
+            letter-spacing: 0.2px;
+        }
+
+        .footer-note {
+            text-align: center;
+            margin-top: 14px;
+            font-size: 10px;
+            color: #5d6e81;
+            border-top: 1px solid #dbe5ef;
+            padding-top: 8px;
+        }
+
+        .amount-words {
+            width: 100%;
+            text-align: right;
+            margin-top: 8px;
+            font-size: 10px;
+            color: #3f5f56;
+            font-weight: 700;
+        }
+
+        .partial-month-box {
+            margin-top: 8px;
+            border: 1px solid #c7e3c8;
+            background: #f4fbf4;
+            border-radius: 6px;
+            padding: 8px 10px;
+            font-size: 11px;
+            color: #28563c;
+        }
+
+        .financial-strip {
+            display: table;
+            width: 100%;
+            margin-top: 12px;
+            margin-bottom: 2px;
+            border-spacing: 8px 0;
+            border-collapse: separate;
+        }
+
+        .financial-pill {
+            display: table-cell;
+            width: 33.33%;
+            border: 1px solid #d8e1ec;
+            border-radius: 8px;
+            padding: 8px 10px;
+            background: #fbfdff;
+        }
+
+        .pill-label {
+            display: block;
+            font-size: 10px;
+            text-transform: uppercase;
+            color: #60768d;
+            margin-bottom: 2px;
+            letter-spacing: 0.4px;
+        }
+
+        .pill-value {
+            display: block;
+            font-size: 16px;
+            font-weight: 700;
+            color: #0f3e68;
+            line-height: 1.15;
+        }
+
+        .pill-value.positive {
+            color: #0a7a4a;
+        }
+
+        .pill-value.negative {
+            color: #8d2130;
+        }
+
+        .clearfix::after {
+            content: "";
+            display: table;
+            clear: both;
+        }
+
+        .alert {
+            padding: 12px 14px;
+            margin-bottom: 12px;
+            border: 1px solid transparent;
+            border-radius: 8px;
+            position: relative;
+            box-shadow: 0 8px 18px rgba(15, 62, 104, 0.15);
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .alert-success {
+            color: #0d5f3d;
+            background-color: #e5f7ec;
+            border-color: #b7e1c8;
+        }
+
+        .alert-error,
+        .alert-danger {
+            color: #8a2030;
+            background-color: #feecef;
+            border-color: #f6c5cd;
+        }
+
+        .alert-info {
+            color: #204e66;
+            background-color: #eaf7fd;
+            border-color: #b7dceb;
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 5px;
+            right: 10px;
+            background: none;
+            border: none;
+            font-size: 20px;
+            cursor: pointer;
+            line-height: 1;
+            color: inherit;
+        }
+
+        #loading-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(243, 247, 252, 0.86);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+            font-size: 16px;
+            font-weight: bold;
+            color: #194466;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #1d7fbf;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            display: inline-block;
+            margin-right: 15px;
+            vertical-align: middle;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        .action-bar {
+            text-align: center;
+            margin-top: 2px;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 10px 24px;
+            font-size: 14px;
+            font-weight: 600;
+            border-radius: 6px;
+            text-decoration: none;
+            border: none;
+            cursor: pointer;
+            margin-right: 10px;
+            color: #fff;
+            box-shadow: 0 4px 10px rgba(16, 55, 90, 0.18);
+            transition: filter 0.2s ease;
+        }
+
+        .btn:last-child {
+            margin-right: 0;
+        }
+
+        .btn-primary {
+            background-color: #0f63a9;
+        }
+
+        .btn-info {
+            background-color: #11808a;
+        }
+
+        .btn-secondary {
+            background-color: #5d6e81;
+        }
+
+        .btn-primary:hover,
+        .btn-info:hover,
+        .btn-secondary:hover {
+            filter: brightness(0.95);
+        }
+    </style>
+    <script>
+        function showMessage(text, type) {
+            const container = document.getElementById('message-container');
+            const msgDiv = document.createElement('div');
+            const alertClass = type === 'error' ? 'alert-error' : `alert-${type}`;
+            msgDiv.className = `alert ${alertClass}`;
+            msgDiv.innerHTML = `${text} <button type="button" class="close-btn" onclick="this.parentElement.remove()">&times;</button>`;
+            container.appendChild(msgDiv);
+
+            setTimeout(() => {
+                if (msgDiv.parentElement) {
+                    msgDiv.style.opacity = '0';
+                    msgDiv.style.transition = 'opacity 0.5s ease-out';
+                    setTimeout(() => msgDiv.remove(), 500);
+                }
+            }, 8000);
+        }
+
+        async function sendEmailAjax(url) {
+            const overlay = document.getElementById('loading-overlay');
+            overlay.style.display = 'flex';
+
+            try {
+                const response = await fetch(url, {
+                    headers: { 'X-Requested-With': 'XMLHttpRequest' }
+                });
+
+                const contentType = response.headers.get('content-type');
+                if (contentType && contentType.indexOf('application/json') !== -1) {
+                    const data = await response.json();
+                    showMessage(data.message, data.success ? 'success' : 'error');
+                } else if (response.ok) {
+                    showMessage('Email request processed. Please check your inbox.', 'success');
+                } else {
+                    showMessage('Failed to send email. Please try again.', 'error');
+                }
+            } catch (error) {
+                console.error('Email error:', error);
+                showMessage('An error occurred while sending the email.', 'error');
+            } finally {
+                overlay.style.display = 'none';
+            }
+        }
+    </script>
+</head>
+
+<body>
+    <img src="{% static 'img/mlopslogo.png' %}" alt="" class="watermark">
+
+    <div id="loading-overlay">
+        <div class="spinner"></div> Sending Email...
+    </div>
+
+    <div id="message-container" style="position: fixed; top: 20px; right: 20px; z-index: 1000; min-width: 320px;">
+        {% if messages %}
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags }}">
+            {{ message }}
+            <button type="button" class="close-btn" onclick="this.parentElement.remove()">&times;</button>
+        </div>
+        {% endfor %}
+        {% endif %}
+    </div>
+
+    <div class="a4-container">
+        <div class="page-shell">
+            <div class="top-accent"></div>
+
+            <div class="header">
+                <div class="header-left">
+                    <img src="{% static 'img/mlopslogo.png' %}" class="logo" alt="MLOPS Logo">
+                </div>
+                <div class="header-center">
+                    <h2 class="company-name">MLOPS Solutions Pvt. Ltd</h2>
+                    <p class="company-address">
+                        4th Floor, 16, Hitech City Rd, Laxmi Cyber City,
+                        Whitefields, Hyderabad - 500081
+                    </p>
+                </div>
+                <div class="header-right">
+                    <div class="payslip-month">
+                        <strong>Payslip For the Month</strong><br>
+                        <span class="payslip-month-value">
+                            {{ month_name }} {{ payslip.year }}
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="meta-ribbon">
+                <div class="meta-card">
+                    <span class="meta-label">Employee ID</span>
+                    <span class="meta-value">{{ employee.employee_id }}</span>
+                </div>
+                <div class="meta-card">
+                    <span class="meta-label">Payroll Days</span>
+                    <span class="meta-value">{{ payslip.payroll_days|floatformat }}</span>
+                </div>
+                <div class="meta-card">
+                    <span class="meta-label">Total Deductions</span>
+                    <span class="meta-value">₹{{ total_deductions|floatformat:2|indian_comma }}</span>
+                </div>
+                <div class="meta-card">
+                    <span class="meta-label">Net Pay</span>
+                    <span class="meta-value accent">₹{{ net_pay_value|floatformat:0|indian_comma }}</span>
+                </div>
+            </div>
+
+            <div class="section-title">Employee Summary</div>
+            <table class="employee-summary">
+                <tr>
+                    <td class="label">Employee Name</td>
+                    <td>: {{ employee.first_name }} {{ employee.last_name }}</td>
+                    <td class="label">PAN</td>
+                    <td>: {{ employee.pan_number|default:"-" }}</td>
+                </tr>
+                <tr>
+                    <td class="label">Employee ID</td>
+                    <td>: {{ employee.employee_id }}</td>
+                    <td class="label">UAN</td>
+                    <td>:
+                        {% if employee.employeepay_set.first and employee.employeepay_set.first.uan %}
+                        {{ employee.employeepay_set.first.uan }}
+                        {% else %}
+                        -
+                        {% endif %}
+                    </td>
+                </tr>
+                <tr>
+                    <td class="label">Designation</td>
+                    <td>: {{ employee.designation }}</td>
+                    <td class="label">ESIC </td>
+                    <td>:
+                        {% if employee.employeepay_set.first and employee.employeepay_set.first.esic %}
+                        {{ employee.employeepay_set.first.esic }}
+                        {% else %}
+                        -
+                        {% endif %}
+                    </td>
+                </tr>
+                <tr>
+                    <td class="label">Date of Joining</td>
+                    <td>: {{ employee.date_of_joining|date:"d-M-Y" }}</td>
+                    <td class="label">Days Worked</td>
+                    <td>: {{ payslip.payroll_days|floatformat }}</td>
+                </tr>
+                {% if payslip.relieving_date %}
+                <tr>
+                    <td class="label">Relieving Date</td>
+                    <td>: {{ payslip.relieving_date|date:"d-M-Y" }}</td>
+                    <td class="label">Status</td>
+                    <td>: Relieved</td>
+                </tr>
+                {% endif %}
+                <tr>
+                    <td class="label">Account Number</td>
+                    <td>: {{ employee.employeebankdetails_set.first.account_number|mask_account|default_if_none:"-" }}
+                    </td>
+                    <td class="label">LWP</td>
+                    <td>: {{ payslip.leaves|default:0|floatformat }}</td>
+                </tr>
+                <tr>
+                    <td class="label">Bank Name</td>
+                    <td>: {{ employee.employeebankdetails_set.first.bank_name|default_if_none:"-" }}</td>
+                    <td class="label">Payslip No</td>
+                    <td>: {{ payslip.slip_number }}</td>
+                </tr>
+            </table>
+
+            {% if is_partial_month %}
+            <div class="alert alert-info" style="margin: 8px 0 10px 0;">
+                <strong>{{ partial_month_reason }}:</strong> Components below show full-month CTC split; payout is
+                calculated for worked days only.
+            </div>
+            {% endif %}
+
+            <div class="earnings-deductions">
+                <div class="earnings-section">
+                    <div class="section-title">Earnings</div>
+                    <div class="panel">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Component</th>
+                                    <th class="text-end">Amount</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Basic Salary</td>
+                                    <td class="text-end">₹{{ basic_salary|floatformat:2 }}</td>
+                                </tr>
+                                <tr>
+                                    <td>HRA</td>
+                                    <td class="text-end">₹{{ hra|floatformat:2 }}</td>
+                                </tr>
+                                <tr>
+                                    <td>Travel Allowance</td>
+                                    <td class="text-end">₹{{ travel_allowance|floatformat:2 }}</td>
+                                </tr>
+                                <tr>
+                                    <td>Medical Allowance</td>
+                                    <td class="text-end">₹{{ medical|floatformat:2 }}</td>
+                                </tr>
+                                <tr>
+                                    <td>Other Allowances</td>
+                                    <td class="text-end">₹{{ other_allowances|floatformat:2 }}</td>
+                                </tr>
+                                <tr>
+                                    <td>Arrears</td>
+                                    <td class="text-end">₹{{ payslip.arrears|default:0|floatformat:2 }}</td>
+                                </tr>
+                                <tr class="total-row">
+                                    <td>Gross Salary</td>
+                                    <td class="text-end">₹{{ gross_salary|floatformat:2 }}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="deductions-section">
+                    <div class="section-title">Deductions</div>
+                    <div class="panel">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Component</th>
+                                    <th class="text-end">Amount</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>PF</td>
+                                    <td class="text-end">₹{{ pf|floatformat:2 }}</td>
+                                </tr>
+                                <tr>
+                                    <td>PT</td>
+                                    <td class="text-end">₹{{ payslip.pt|floatformat:2 }}</td>
+                                </tr>
+                                <tr>
+                                    <td>ESIC</td>
+                                    <td class="text-end">₹{{ payslip.esi|default:0|floatformat:2 }}</td>
+                                </tr>
+                                <tr>
+                                    <td>Health Insurance</td>
+                                    <td class="text-end">₹{{ payslip.health_insurance|default:0|floatformat:2 }}</td>
+                                </tr>
+                                <tr>
+                                    <td>TDS</td>
+                                    <td class="text-end">₹{{ tds_monthly|floatformat:2 }}</td>
+                                </tr>
+                                <tr>
+                                    <td>Leave Deduction</td>
+                                    <td class="text-end">₹{{ payslip.deductions|default:0|floatformat:2 }}</td>
+                                </tr>
+                                <tr class="deduction-total-row">
+                                    <td>Total Deductions</td>
+                                    <td class="text-end">₹{{ total_deductions|floatformat:2 }}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="financial-strip">
+                <div class="financial-pill">
+                    <span class="pill-label">Gross Earnings</span>
+                    <span class="pill-value">₹{{ gross_salary|floatformat:2|indian_comma }}</span>
+                </div>
+                <div class="financial-pill">
+                    <span class="pill-label">Total Deductions</span>
+                    <span class="pill-value negative">₹{{ total_deductions|floatformat:2|indian_comma }}</span>
+                </div>
+                <div class="financial-pill">
+                    <span class="pill-label">Net Payable</span>
+                    <span class="pill-value positive">₹{{ net_pay_value|floatformat:0|indian_comma }}</span>
+                </div>
+            </div>
+
+            <div class="net-payable-box clearfix">
+                <div style="float: left; width: 65%;">
+                    <h3 class="title">Total Net Payable</h3>
+                    <p class="subtitle">Gross Earnings - Total Deductions</p>
+                </div>
+                <div style="float: right; width: 35%;">
+                    <h2 class="amount">₹{{ net_pay_value|floatformat:0|indian_comma }}</h2>
+                </div>
+                <div style="clear:both;"></div>
+                <div class="amount-words">
+                    <span>{{ net_pay_value_in_words }}</span>
+                </div>
+            </div>
+
+            {% if is_partial_month %}
+            <div class="partial-month-box">
+                <strong>Paid This Month:</strong>
+                Gross ₹{{ paid_gross|floatformat:2|indian_comma }} |
+                Deductions ₹{{ paid_total_deductions|floatformat:2|indian_comma }} |
+                Net ₹{{ paid_net|floatformat:0|indian_comma }} |
+                Payroll Days {{ payslip.payroll_days|floatformat }}
+            </div>
+            {% endif %}
+
+            <div class="a4-footer">
+                <div class="footer-note" style="margin-bottom: 18px;">
+                    -- This is a computer generated payslip and does not require signature and stamp. --
+                </div>
+                <div class="action-bar">
+                    <a href="{% url 'payslip_pdf' payslip.pk %}" class="btn btn-primary">Download PDF</a>
+                    {% if user.is_staff or user.is_superuser %}
+                    <button type="button" onclick="sendEmailAjax('{% url 'payslip_send_email' payslip.pk %}')"
+                        class="btn btn-info">Send Email</button>
+                    {% endif %}
+                    <a href="{% url 'employee_dashboard' payslip.employee.pk %}#more" class="btn btn-secondary">Back</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>

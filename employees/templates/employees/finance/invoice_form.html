@@ -1,0 +1,401 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{% if form.instance.pk %}Edit{% else %}Create{% endif %} Invoice - ERMS{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    {% include 'employees/includes/main_tabs.html' %}
+
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h2 class="mb-0">
+                        <i class="fas fa-file-invoice text-success me-2"></i>
+                        {% if form.instance.pk %}Edit{% else %}Create{% endif %} Invoice
+                    </h2>
+                    <p class="text-muted mt-1">{% if form.instance.pk %}Update invoice details{% else %}Generate a new invoice for client{% endif %}</p>
+                </div>
+                <a href="{% url 'invoice_list' %}" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left me-1"></i>Back to Invoices
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Finance Sub-navigation -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <div class="d-flex justify-content-center flex-wrap">
+                        <a href="{% url 'finance_dashboard' %}" class="btn btn-outline-primary me-2 mb-2">
+                            <i class="fas fa-tachometer-alt me-1"></i>Dashboard
+                        </a>
+                        <a href="{% url 'invoice_list' %}" class="btn btn-outline-success active me-2 mb-2">
+                            <i class="fas fa-file-invoice me-1"></i>Invoices
+                        </a>
+                        <a href="{% url 'expense_list' %}" class="btn btn-outline-info me-2 mb-2">
+                            <i class="fas fa-shopping-cart me-1"></i>Expenses
+                        </a>
+                        <a href="{% url 'compliance_list' %}" class="btn btn-outline-warning me-2 mb-2">
+                            <i class="fas fa-gavel me-1"></i>Compliance
+                        </a>
+                        <a href="{% url 'finance_reports' %}" class="btn btn-outline-secondary me-2 mb-2">
+                            <i class="fas fa-chart-bar me-1"></i>Reports
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Invoice Form -->
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow">
+                <div class="card-header">
+                    <h6 class="m-0 font-weight-bold text-success">
+                        <i class="fas fa-edit me-2"></i>
+                        Invoice Details
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <form method="post" enctype="multipart/form-data">
+                        {% csrf_token %}
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.client.id_for_label }}" class="form-label">Client <span class="text-danger">*</span></label>
+                                {{ form.client }}
+                                {% if form.client.errors %}
+                                <div class="text-danger small">{{ form.client.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.employee.id_for_label }}" class="form-label">Employee (Manpower)</label>
+                                {{ form.employee }}
+                                {% if form.employee.errors %}
+                                <div class="text-danger small">{{ form.employee.errors.0 }}</div>
+                                {% endif %}
+                                <div class="form-text">Select employee if this is a manpower invoice</div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.invoice_number.id_for_label }}" class="form-label">Invoice Number <span class="text-danger">*</span></label>
+                                {{ form.invoice_number }}
+                                {% if form.invoice_number.errors %}
+                                <div class="text-danger small">{{ form.invoice_number.errors.0 }}</div>
+                                {% endif %}
+                                <div class="form-text">Auto-generated if left blank</div>
+                            </div>
+
+                            <div class="col-md-4 mb-3">
+                                <label for="{{ form.amount.id_for_label }}" class="form-label">Taxable Amount (₹) <span class="text-danger">*</span></label>
+                                {{ form.amount }}
+                                {% if form.amount.errors %}
+                                <div class="text-danger small">{{ form.amount.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+
+                            <div class="col-md-4 mb-3">
+                                <label for="{{ form.gst_amount.id_for_label }}" class="form-label">GST (18%) (₹)</label>
+                                {{ form.gst_amount }}
+                                {% if form.gst_amount.errors %}
+                                <div class="text-danger small">{{ form.gst_amount.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+
+                            <div class="col-md-4 mb-3">
+                                <label for="{{ form.total_amount.id_for_label }}" class="form-label">Total Amount (incl GST) (₹)</label>
+                                {{ form.total_amount }}
+                                {% if form.total_amount.errors %}
+                                <div class="text-danger small">{{ form.total_amount.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.project.id_for_label }}" class="form-label">Project</label>
+                                {{ form.project }}
+                                {% if form.project.errors %}
+                                <div class="text-danger small">{{ form.project.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.status.id_for_label }}" class="form-label">Status</label>
+                                {{ form.status }}
+                                {% if form.status.errors %}
+                                <div class="text-danger small">{{ form.status.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <!-- Payment Details Fields (conditional on Received / Partially Paid) -->
+                        <div class="row" id="payment_details_wrapper" style="display: none;">
+                            <div class="col-md-4 mb-3" id="payment_date_wrapper">
+                                <label for="{{ form.payment_date.id_for_label }}" class="form-label">Received Date</label>
+                                {{ form.payment_date }}
+                                {% if form.payment_date.errors %}
+                                <div class="text-danger small">{{ form.payment_date.errors.0 }}</div>
+                                {% endif %}
+                                <div class="form-text">Date payment was received.</div>
+                            </div>
+                            <div class="col-md-4 mb-3" id="received_tds_wrapper">
+                                <label for="id_received_tds_rate" class="form-label">TDS (if applicable) (%)</label>
+                                <div class="input-group">
+                                    <input type="number" id="id_received_tds_rate" class="form-control" step="0.01" min="0" max="100" placeholder="e.g. 2">
+                                    <span class="input-group-text bg-white fw-bold">%</span>
+                                </div>
+                                <div class="form-text" id="received_tds_hint">Optional: TDS % (e.g. 2%).</div>
+                            </div>
+                            <div class="col-md-4 mb-3" id="paid_amount_wrapper">
+                                <label for="{{ form.paid_amount.id_for_label }}" class="form-label">Paid Amount (₹) <span class="text-danger">*</span></label>
+                                {{ form.paid_amount }}
+                                {% if form.paid_amount.errors %}
+                                <div class="text-danger small">{{ form.paid_amount.errors.0 }}</div>
+                                {% endif %}
+                                <div class="form-text">Auto: Taxable - TDS + GST (18%) &amp; editable.</div>
+                            </div>
+                        </div>
+
+
+                        <div class="mb-3">
+                            <label for="{{ form.description.id_for_label }}" class="form-label">Description</label>
+                            {{ form.description }}
+                            {% if form.description.errors %}
+                            <div class="text-danger small">{{ form.description.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.issue_date.id_for_label }}" class="form-label">Issue Date <span class="text-danger">*</span></label>
+                                {{ form.issue_date }}
+                                {% if form.issue_date.errors %}
+                                <div class="text-danger small">{{ form.issue_date.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.due_date.id_for_label }}" class="form-label">Due Date <span class="text-danger">*</span></label>
+                                {{ form.due_date }}
+                                {% if form.due_date.errors %}
+                                <div class="text-danger small">{{ form.due_date.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+
+
+                        <div class="mb-3">
+                            <label for="{{ form.invoice_file.id_for_label }}" class="form-label">Invoice File</label>
+                            {{ form.invoice_file }}
+                            {% if form.invoice_file.errors %}
+                            <div class="text-danger small">{{ form.invoice_file.errors.0 }}</div>
+                            {% endif %}
+                            <div class="form-text">Upload PDF or image of the invoice (optional)</div>
+                            {% if form.instance.invoice_file %}
+                            <div class="mt-2">
+                                <a href="{{ form.instance.invoice_file.url }}" target="_blank" class="btn btn-sm btn-outline-info">
+                                    <i class="fas fa-file me-1"></i>View Current Invoice
+                                </a>
+                            </div>
+                            {% endif %}
+                        </div>
+
+
+
+                        <div class="d-flex justify-content-end mt-4">
+                            <a href="{% url 'invoice_list' %}" class="btn btn-secondary me-2">
+                                <i class="fas fa-times me-1"></i>Cancel
+                            </a>
+                            <button type="submit" class="btn btn-success">
+                                <i class="fas fa-save me-1"></i>
+                                {% if form.instance.pk %}Update{% else %}Create{% endif %} Invoice
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const clientSelect = document.querySelector('#{{ form.client.id_for_label }}');
+    const employeeSelect = document.querySelector('#{{ form.employee.id_for_label }}');
+    const projectSelect = document.querySelector('#{{ form.project.id_for_label }}');
+    const currentEmployeeId = "{{ form.employee.value|default:'' }}";
+    const currentProjectId = "{{ form.project.value|default:'' }}";
+
+    function updateEmployees(companyId) {
+        if (!companyId) {
+            employeeSelect.innerHTML = '<option value="">---------</option>';
+            return;
+        }
+
+        fetch(`{% url 'get_company_employees' %}?company_id=${companyId}`)
+            .then(response => response.json())
+            .then(data => {
+                employeeSelect.innerHTML = '<option value="">---------</option>';
+                data.employees.forEach(emp => {
+                    const option = document.createElement('option');
+                    option.value = emp.id;
+                    option.textContent = emp.name;
+                    if (emp.id.toString() === currentEmployeeId) {
+                        option.selected = true;
+                    }
+                    employeeSelect.appendChild(option);
+                });
+                
+                // If an employee was already selected, trigger project update
+                if (employeeSelect.value) {
+                    updateProjects(employeeSelect.value, companyId);
+                }
+            })
+            .catch(error => {
+                console.error('Error fetching employees:', error);
+            });
+    }
+
+    function updateProjects(employeeId, companyId) {
+        if (!employeeId) {
+            // If no employee selected, we might want to show all company projects?
+            // The user said "filter out project when employee is selected".
+            // So if employee is NOT selected, maybe we show all projects for the client?
+            return;
+        }
+
+        fetch(`{% url 'get_employee_projects' %}?employee_id=${employeeId}&company_id=${companyId}`)
+            .then(response => response.json())
+            .then(data => {
+                const existingVal = projectSelect.value || currentProjectId;
+                projectSelect.innerHTML = '<option value="">---------</option>';
+                data.projects.forEach(proj => {
+                    const option = document.createElement('option');
+                    option.value = proj.id;
+                    option.textContent = proj.name;
+                    if (proj.id.toString() === existingVal) {
+                        option.selected = true;
+                    }
+                    projectSelect.appendChild(option);
+                });
+            })
+            .catch(error => {
+                console.error('Error fetching projects:', error);
+            });
+    }
+
+    if (clientSelect) {
+        clientSelect.addEventListener('change', function() {
+            updateEmployees(this.value);
+            // Optionally clear project select when client changes
+            projectSelect.innerHTML = '<option value="">---------</option>';
+        });
+
+        if (employeeSelect) {
+            employeeSelect.addEventListener('change', function() {
+                updateProjects(this.value, clientSelect.value);
+            });
+        }
+
+        if (clientSelect.value) {
+            updateEmployees(clientSelect.value);
+        }
+    }
+
+    // Auto-calculate GST and Total Amount
+    const amountInput = document.getElementById('id_amount');
+    const gstInput = document.getElementById('id_gst_amount');
+    const totalInput = document.getElementById('id_total_amount');
+
+    if (amountInput && gstInput && totalInput) {
+        amountInput.addEventListener('input', function() {
+            const amount = parseFloat(this.value) || 0;
+            const gst = amount * 0.18;
+            const total = amount + gst;
+            
+            gstInput.value = gst.toFixed(2);
+            totalInput.value = total.toFixed(2);
+        });
+    }
+
+    // Toggle Payment/Received Date & Auto-calculate Paid Amount based on status
+    const statusSelect = document.querySelector('#{{ form.status.id_for_label }}');
+    const paymentDetailsWrapper = document.getElementById('payment_details_wrapper');
+    const paymentDateInput = document.querySelector('#{{ form.payment_date.id_for_label }}');
+    const paidAmountInput = document.querySelector('#{{ form.paid_amount.id_for_label }}');
+    const receivedTdsRateInput = document.getElementById('id_received_tds_rate');
+
+    function calculateFinancePaidAmount() {
+        const raised = parseFloat(amountInput ? amountInput.value : 0) || 0;
+        let tdsRate = 0;
+        if (receivedTdsRateInput && receivedTdsRateInput.value.trim() !== '') {
+            const parsedRate = parseFloat(receivedTdsRateInput.value);
+            if (!isNaN(parsedRate)) tdsRate = parsedRate;
+        }
+        const tdsAmount = (raised * tdsRate) / 100.0;
+        const gst18 = (gstInput && parseFloat(gstInput.value) > 0) ? parseFloat(gstInput.value) : ((raised * 18.0) / 100.0);
+        const paidTotal = (raised - tdsAmount) + gst18;
+        const roundedPaid = Math.round(Math.max(0, paidTotal));
+
+        if (paidAmountInput) {
+            paidAmountInput.value = roundedPaid.toFixed(2);
+        }
+        const hint = document.getElementById('received_tds_hint');
+        if (hint) {
+            if (tdsRate > 0) {
+                hint.textContent = `TDS (${tdsRate}%): -₹${tdsAmount.toFixed(2)} | GST (18%): +₹${gst18.toFixed(2)} | Paid: ₹${roundedPaid.toFixed(2)}`;
+            } else {
+                hint.textContent = `GST (18%): +₹${gst18.toFixed(2)} (Optional: enter TDS %)`;
+            }
+        }
+    }
+
+    if (receivedTdsRateInput) {
+        receivedTdsRateInput.addEventListener('input', calculateFinancePaidAmount);
+    }
+
+    function togglePaymentDate() {
+        if (statusSelect && paymentDetailsWrapper) {
+            if (statusSelect.value === 'paid' || statusSelect.value === 'partially_paid') {
+                paymentDetailsWrapper.style.display = 'flex';
+                if (paymentDateInput && !paymentDateInput.value) {
+                    paymentDateInput.value = new Date().toISOString().split('T')[0];
+                }
+                if (statusSelect.value === 'paid') {
+                    if (!paidAmountInput.value || parseFloat(paidAmountInput.value) === 0) {
+                        calculateFinancePaidAmount();
+                    }
+                }
+            } else {
+                paymentDetailsWrapper.style.display = 'none';
+            }
+        }
+    }
+
+    if (statusSelect) {
+        statusSelect.addEventListener('change', function() {
+            togglePaymentDate();
+            if (this.value === 'paid') {
+                calculateFinancePaidAmount();
+            }
+        });
+        togglePaymentDate(); // Check initially on load
+    }
+
+});
+</script>
+{% endblock %}

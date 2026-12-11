@@ -1,0 +1,204 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">{{ action|default:"Add" }} Bank Details</h5>
+                    <small class="text-muted">Employee: {{ employee.first_name }} {{ employee.last_name }}</small>
+                </div>
+                <div class="card-body">
+                    <form method="post" novalidate class="needs-validation">
+                        {% csrf_token %}
+                        
+                        <div class="mb-3">
+                            <label for="{{ form.country.id_for_label }}" class="form-label">Country*</label>
+                            <div class="text-danger">{{ form.country.errors }}</div>
+                            {{ form.country }}
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="{{ form.account_type.id_for_label }}" class="form-label">Account Type*</label>
+                            <div class="text-danger">{{ form.account_type.errors }}</div>
+                            {{ form.account_type }}
+                            <div class="invalid-feedback">Please select an account type.</div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="{{ form.account_holder_name.id_for_label }}" class="form-label">Account Holder Name*</label>
+                            <div class="text-danger">{{ form.account_holder_name.errors }}</div>
+                            {{ form.account_holder_name }}
+                            <div class="invalid-feedback">Please enter the account holder name.</div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="{{ form.bank_name.id_for_label }}" class="form-label">Bank Name*</label>
+                            <div class="text-danger">{{ form.bank_name.errors }}</div>
+                            {{ form.bank_name }}
+                            <div class="invalid-feedback">Please enter the bank name.</div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="{{ form.account_number.id_for_label }}" class="form-label">Account Number*</label>
+                            <div class="text-danger">{{ form.account_number.errors }}</div>
+                            {{ form.account_number }}
+                            <div class="invalid-feedback">Please enter the account number.</div>
+                        </div>
+
+                        <div class="mb-3" id="ifsc_field" style="display:none;">
+                            <label for="{{ form.ifsc_code.id_for_label }}" class="form-label">IFSC Code*</label>
+                            <div class="text-danger">{{ form.ifsc_code.errors }}</div>
+                            {{ form.ifsc_code }}
+                            <div class="invalid-feedback">Please enter the IFSC code.</div>
+                        </div>
+                        <div class="mb-3" id="routing_field" style="display:none;">
+                            <label for="{{ form.routing_number.id_for_label }}" class="form-label">Routing Number*</label>
+                            <div class="text-danger">{{ form.routing_number.errors }}</div>
+                            {{ form.routing_number }}
+                            <div class="invalid-feedback">Please enter the routing number.</div>
+                        </div>
+                        <div class="mb-3" id="iban_field" style="display:none;">
+                            <label for="{{ form.iban.id_for_label }}" class="form-label">IBAN*</label>
+                            <div class="text-danger">{{ form.iban.errors }}</div>
+                            {{ form.iban }}
+                            <div class="invalid-feedback">Please enter the IBAN.</div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="{{ form.branch_address.id_for_label }}" class="form-label">Branch Address</label>
+                            <div class="text-danger">{{ form.branch_address.errors }}</div>
+                            {{ form.branch_address }}
+                        </div>
+
+                        <div class="mb-3" id="swift_field" style="display:none;">
+                            <label for="{{ form.swift_code.id_for_label }}" class="form-label">SWIFT Code (Optional)</label>
+                            <div class="text-danger">{{ form.swift_code.errors }}</div>
+                            {{ form.swift_code }}
+                        </div>
+
+                        <div class="mt-4 d-flex justify-content-between">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save"></i> Save Bank Details
+                            </button>
+                            <a href="{% url 'employee_dashboard' employee.pk %}#more" class="btn btn-secondary">
+                                <i class="fas fa-times"></i> Cancel
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.form-control, .form-select {
+    padding: 0.5rem 0.75rem;
+    font-size: 1rem;
+    border-radius: 0.25rem;
+}
+
+.invalid-feedback {
+    display: none;
+    color: #f74360;
+    font-size: 0.875rem;
+    margin-top: 0.25rem;
+}
+
+.was-validated .form-control:invalid ~ .invalid-feedback,
+.was-validated .form-select:invalid ~ .invalid-feedback,
+.is-invalid ~ .invalid-feedback {
+    display: block;
+}
+
+.was-validated .form-control:invalid,
+.was-validated .form-select:invalid,
+.form-control.is-invalid,
+.form-select.is-invalid {
+    border-color: #f74360;
+}
+
+.was-validated .form-control:valid,
+.was-validated .form-select:valid {
+    border-color: #198754;
+}
+
+.btn {
+    padding: 0.5rem 1rem;
+    font-size: 1rem;
+    border-radius: 0.25rem;
+    transition: all 0.2s;
+}
+
+.btn-primary {
+    background-color: #0a2a66;
+    border-color: #0a2a66;
+    color: white;
+}
+
+.btn-primary:hover {
+    background-color: #123b83;
+    border-color: #0a58ca;
+}
+
+.btn i {
+    margin-right: 0.5rem;
+}
+
+.errorlist {
+    color: #f74360;
+    margin: 0 0 0.5rem 0;
+    padding: 0;
+    list-style: none;
+    font-size: 0.95em;
+}
+</style>
+
+<script>
+const countryFieldMap = {
+    'IN': ['ifsc_field', 'swift_field'],
+    'US': ['routing_field', 'swift_field'],
+    'CA': ['routing_field'],
+    'UK': ['iban_field', 'swift_field'],
+    'DE': ['iban_field', 'swift_field'],
+    'FR': ['iban_field', 'swift_field'],
+    'IT': ['iban_field', 'swift_field'],
+    'ES': ['iban_field', 'swift_field'],
+    'NL': ['iban_field', 'swift_field'],
+    'SE': ['iban_field', 'swift_field'],
+    'CH': ['iban_field', 'swift_field'],
+    'IE': ['iban_field', 'swift_field'],
+    'BE': ['iban_field', 'swift_field'],
+    'NO': ['iban_field', 'swift_field'],
+    'FI': ['iban_field', 'swift_field'],
+    'DK': ['iban_field', 'swift_field'],
+    'AT': ['iban_field', 'swift_field'],
+    'PL': ['iban_field', 'swift_field'],
+    'PT': ['iban_field', 'swift_field'],
+    // Add more as needed
+};
+
+function updateBankFields() {
+    // Hide all dynamic fields by default
+    document.getElementById('ifsc_field').style.display = 'none';
+    document.getElementById('routing_field').style.display = 'none';
+    document.getElementById('iban_field').style.display = 'none';
+    document.getElementById('swift_field').style.display = 'none';
+
+    var country = document.getElementById('id_country').value;
+    var fields = countryFieldMap[country] || [];
+    fields.forEach(function(fieldId) {
+        document.getElementById(fieldId).style.display = 'block';
+    });
+}
+document.addEventListener('DOMContentLoaded', function() {
+    var countryField = document.getElementById('id_country');
+    if (countryField) {
+        countryField.addEventListener('change', updateBankFields);
+        updateBankFields(); // Initial call
+    }
+});
+</script>
+{% endblock %} 

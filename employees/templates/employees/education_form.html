@@ -1,0 +1,88 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">{{ action }} Education Details</h5>
+                    <small class="text-muted">Employee: {{ employee.first_name }} {{ employee.last_name }}</small>
+                </div>
+                <div class="card-body">
+                    {% if form.errors %}
+                    <div class="alert alert-danger">
+                        {% for field, errors in form.errors.items %}
+                            {% for error in errors %}
+                                <p>{{ error }}</p>
+                            {% endfor %}
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+
+                    <form method="post" novalidate class="row g-3">
+                        {% csrf_token %}
+                        
+                        <!-- Essential Information -->
+                        <div class="col-md-6">
+                            <label class="form-label">Institution Name*</label>
+                            {{ form.institution }}
+                            {% if form.institution.errors %}
+                            <div class="invalid-feedback d-block">
+                                {{ form.institution.errors|join:", " }}
+                            </div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">Degree*</label>
+                            {{ form.degree }}
+                            {% if form.degree.errors %}
+                            <div class="invalid-feedback d-block">
+                                {{ form.degree.errors|join:", " }}
+                            </div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">Major*</label>
+                            {{ form.major }}
+                            {% if form.major.errors %}
+                            <div class="invalid-feedback d-block">
+                                {{ form.major.errors|join:", " }}
+                            </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Dates -->
+                        <div class="col-md-6">
+                            <label class="form-label">Start Date*</label>
+                            {{ form.start_date }}
+                            {% if form.start_date.errors %}
+                            <div class="invalid-feedback d-block">
+                                {{ form.start_date.errors|join:", " }}
+                            </div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">Graduation Date*</label>
+                            {{ form.graduation_date }}
+                            {% if form.graduation_date.errors %}
+                            <div class="invalid-feedback d-block">
+                                {{ form.graduation_date.errors|join:", " }}
+                            </div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-12 mt-3">
+                            <button type="submit" class="btn btn-primary">{{ action }}</button>
+                            <a href="{% url 'employee_dashboard' employee.pk %}#more" class="btn btn-secondary">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 

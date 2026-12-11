@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">{{ action }} Family Member</h5>
+                    <small class="text-muted">Employee: {{ employee.first_name }} {{ employee.last_name }}</small>
+                </div>
+                <div class="card-body">
+                    {% if form.non_field_errors %}
+                    <div class="alert alert-danger">
+                        {% for error in form.non_field_errors %}
+                            {{ error }}
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+
+                    <form method="post" novalidate class="row g-3">
+                        {% csrf_token %}
+                        
+                        <div class="col-12">
+                            <label for="{{ form.member_name.id_for_label }}" class="form-label required">Name</label>
+                            {{ form.member_name }}
+                            {% if form.member_name.errors %}
+                            <div class="invalid-feedback d-block">
+                                {{ form.member_name.errors|join:", " }}
+                            </div>
+                            {% endif %}
+                            <div class="form-text">Enter the family member's full name</div>
+                        </div>
+
+                        <div class="col-12">
+                            <label for="{{ form.relationship.id_for_label }}" class="form-label required">Relationship</label>
+                            {{ form.relationship }}
+                            {% if form.relationship.errors %}
+                            <div class="invalid-feedback d-block">
+                                {{ form.relationship.errors|join:", " }}
+                            </div>
+                            {% endif %}
+                            <div class="form-text">Specify the relationship (e.g., Spouse, Child, Parent)</div>
+                        </div>
+
+                        <div class="col-12">
+                            <label for="{{ form.contact.id_for_label }}" class="form-label">Contact</label>
+                            {{ form.contact }}
+                            {% if form.contact.errors %}
+                            <div class="invalid-feedback d-block">
+                                {{ form.contact.errors|join:", " }}
+                            </div>
+                            {% endif %}
+                            <div class="form-text">Optional: Enter contact information</div>
+                        </div>
+
+                        <div class="col-12 mt-3">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save me-2"></i>Save
+                            </button>
+                            <a href="{% url 'employee_dashboard' employee.pk %}#personal" class="btn btn-secondary">
+                                <i class="fas fa-times me-2"></i>Cancel
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.required:after {
+    content: " *";
+    color: red;
+}
+</style>
+{% endblock %} 

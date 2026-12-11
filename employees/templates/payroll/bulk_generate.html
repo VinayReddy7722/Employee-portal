@@ -1,0 +1,569 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+{% include 'employees/includes/main_tabs.html' %}
+
+
+<div class="row justify-content-center mt-3 mb-2">
+    <div class="col-md-8 text-end">
+        <button class="btn btn-warning shadow-sm" type="button" data-bs-toggle="collapse"
+            data-bs-target="#verifySection" aria-expanded="false" aria-controls="verifySection">
+            <i class="fas fa-search me-2"></i>Verify Payslip
+        </button>
+    </div>
+</div>
+
+<div class="collapse mb-4" id="verifySection">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow-sm border-0 rounded-4 animate__animated animate__fadeIn">
+                <div class="card-header bg-warning text-dark py-2 rounded-top-4">
+                    <h5 class="mb-0 text-center"><i class="fas fa-shield-alt me-2"></i>Verify Payslip Authenticity</h5>
+                </div>
+                <div class="card-body p-4">
+                    <p class="text-center text-muted mb-3">Enter the Unique Slip Number OR Upload the Payslip file to
+                        verify it in the system.</p>
+                    <form action="{% url 'verify_payslip' %}" method="post" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        <div class="row g-3 align-items-end">
+                            <div class="col-md-5">
+                                <label class="form-label fw-bold small text-uppercase">Search by Slip Number</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light"><i class="fas fa-hashtag"></i></span>
+                                    <input type="text" name="slip_number" id="verifySlipInput" class="form-control"
+                                        placeholder="XXXX-XXXX-XXXX">
+                                </div>
+                            </div>
+                            <div class="col-md-1 text-center fw-bold text-muted py-2">OR</div>
+                            <div class="col-md-4">
+                                <label class="form-label fw-bold small text-uppercase">Upload Payslip</label>
+                                <input type="file" name="payslip_file" id="verifyFileInput" class="form-control"
+                                    accept=".pdf,.png,.jpg,.jpeg">
+                            </div>
+                            <div class="col-md-2 d-grid">
+                                <button type="submit" class="btn btn-dark">
+                                    Verify
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const slipInput = document.getElementById('verifySlipInput');
+        const fileInput = document.getElementById('verifyFileInput');
+
+        slipInput.addEventListener('input', function (e) {
+            let cursorPosition = this.selectionStart;
+            let originalLength = this.value.length;
+
+            // Remove non-alphanumeric and limit to 12 chars (3 chunks of 4)
+            let val = this.value.replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
+            let formatted = '';
+            for (let i = 0; i < val.length && i < 12; i++) {
+                if (i > 0 && i % 4 === 0) {
+                    formatted += '-';
+                }
+                formatted += val[i];
+            }
+
+            this.value = formatted;
+
+            // Maintain cursor position
+            if (e.inputType !== 'deleteContentBackward') {
+                if (cursorPosition === 5 || cursorPosition === 10) {
+                    cursorPosition++;
+                }
+            }
+            this.setSelectionRange(cursorPosition, cursorPosition);
+
+            if (this.value.trim().length > 0) {
+                fileInput.disabled = true;
+                fileInput.value = ''; // Clear file selection
+            } else {
+                fileInput.disabled = false;
+            }
+        });
+
+        fileInput.addEventListener('change', function () {
+            if (this.files.length > 0) {
+                slipInput.disabled = true;
+                slipInput.value = ''; // Clear text input
+            } else {
+                slipInput.disabled = false;
+            }
+        });
+
+        const employeeDropdownBtn = document.getElementById('employeeDropdownBtn');
+        const employeeCheckboxes = document.querySelectorAll('.employee-checkbox');
+        const selectAllEmployees = document.getElementById('selectAllEmployees');
+        const selectInternalEmployees = document.getElementById('selectInternalEmployees');
+        const selectedMonthValue = "{{ selected_month|default:''|escapejs }}";
+        const selectedYearValue = "{{ selected_year|default:''|escapejs }}";
+
+        const monthSelect = document.querySelector('#selectionGenerateForm select[name="month"]');
+        const yearSelect = document.querySelector('#selectionGenerateForm select[name="year"]');
+        if (monthSelect && selectedMonthValue) {
+            monthSelect.value = selectedMonthValue;
+        }
+        if (yearSelect && selectedYearValue) {
+            yearSelect.value = selectedYearValue;
+        }
+
+        function getInternalEmployeeCheckboxes() {
+            return document.querySelectorAll('.employee-checkbox[data-is-internal="true"]');
+        }
+
+        function updateEmployeeDropdownLabel() {
+            if (!employeeDropdownBtn) {
+                return;
+            }
+            const selectedCount = document.querySelectorAll('.employee-checkbox:checked').length;
+            employeeDropdownBtn.textContent = selectedCount > 0
+                ? `${selectedCount} employee(s) selected`
+                : 'Select employees';
+        }
+
+        if (selectAllEmployees) {
+            selectAllEmployees.addEventListener('change', function () {
+                employeeCheckboxes.forEach(function (checkbox) {
+                    checkbox.checked = selectAllEmployees.checked;
+                });
+                if (selectInternalEmployees) {
+                    const internalBoxes = getInternalEmployeeCheckboxes();
+                    const internalChecked = document.querySelectorAll('.employee-checkbox[data-is-internal="true"]:checked').length;
+                    selectInternalEmployees.checked = internalBoxes.length > 0 && internalChecked === internalBoxes.length;
+                    selectInternalEmployees.indeterminate = false;
+                }
+                updateEmployeeDropdownLabel();
+            });
+        }
+
+        if (selectInternalEmployees) {
+            selectInternalEmployees.addEventListener('change', function () {
+                const internalBoxes = getInternalEmployeeCheckboxes();
+                if (selectInternalEmployees.checked) {
+                    employeeCheckboxes.forEach(function (checkbox) {
+                        checkbox.checked = checkbox.dataset.isInternal === 'true';
+                    });
+                } else {
+                    internalBoxes.forEach(function (checkbox) {
+                        checkbox.checked = false;
+                    });
+                }
+
+                if (selectAllEmployees) {
+                    const checkedCount = document.querySelectorAll('.employee-checkbox:checked').length;
+                    selectAllEmployees.checked = checkedCount === employeeCheckboxes.length && employeeCheckboxes.length > 0;
+                    selectAllEmployees.indeterminate = checkedCount > 0 && checkedCount < employeeCheckboxes.length;
+                }
+                selectInternalEmployees.indeterminate = false;
+                updateEmployeeDropdownLabel();
+            });
+        }
+
+        employeeCheckboxes.forEach(function (checkbox) {
+            checkbox.addEventListener('change', function () {
+                if (!selectAllEmployees && !selectInternalEmployees) {
+                    updateEmployeeDropdownLabel();
+                    return;
+                }
+                const checkedCount = document.querySelectorAll('.employee-checkbox:checked').length;
+                if (selectAllEmployees) {
+                    selectAllEmployees.checked = checkedCount === employeeCheckboxes.length && employeeCheckboxes.length > 0;
+                    selectAllEmployees.indeterminate = checkedCount > 0 && checkedCount < employeeCheckboxes.length;
+                }
+
+                if (selectInternalEmployees) {
+                    const internalBoxes = getInternalEmployeeCheckboxes();
+                    const internalChecked = document.querySelectorAll('.employee-checkbox[data-is-internal="true"]:checked').length;
+                    selectInternalEmployees.checked = internalBoxes.length > 0 && internalChecked === internalBoxes.length;
+                    selectInternalEmployees.indeterminate = internalChecked > 0 && internalChecked < internalBoxes.length;
+                }
+                updateEmployeeDropdownLabel();
+            });
+        });
+
+        if (selectAllEmployees) {
+            const checkedCount = document.querySelectorAll('.employee-checkbox:checked').length;
+            selectAllEmployees.checked = checkedCount === employeeCheckboxes.length && employeeCheckboxes.length > 0;
+            selectAllEmployees.indeterminate = checkedCount > 0 && checkedCount < employeeCheckboxes.length;
+        }
+
+        if (selectInternalEmployees) {
+            const internalBoxes = getInternalEmployeeCheckboxes();
+            const internalChecked = document.querySelectorAll('.employee-checkbox[data-is-internal="true"]:checked').length;
+            selectInternalEmployees.checked = internalBoxes.length > 0 && internalChecked === internalBoxes.length;
+            selectInternalEmployees.indeterminate = internalChecked > 0 && internalChecked < internalBoxes.length;
+        }
+
+        updateEmployeeDropdownLabel();
+    });
+</script>
+
+<div class="row justify-content-center mt-4">
+    <div class="col-md-8">
+        <div class="card shadow-lg border-0 rounded-4 animate__animated animate__fadeIn">
+            <div class="card-header bg-primary text-white py-3 rounded-top-4">
+                <h4 class="mb-0 text-center"><i class="fas fa-file-invoice-dollar me-2"></i>Bulk Payroll Generation
+                </h4>
+            </div>
+            <div class="card-body p-4">
+                <p class="text-muted text-center mb-4">Generate payslips by selecting month, year, and employees, or use
+                    CSV upload.</p>
+
+                {% now "Y" as current_year %}
+
+                <div class="card border-0 bg-light mb-4">
+                    <div class="card-body">
+                        <h6 class="fw-bold mb-3"><i class="fas fa-users me-2"></i>Generate by Employee Selection</h6>
+                        <form method="post" class="mb-0" id="selectionGenerateForm">
+                            {% csrf_token %}
+                            <input type="hidden" name="generation_mode" value="selection">
+
+                            <div class="row g-3 align-items-end">
+                                <div class="col-md-4">
+                                    <label class="form-label fw-bold">Month</label>
+                                    <select class="form-select" name="month" required>
+                                        <option value="">Select month</option>
+                                        <option value="1">January</option>
+                                        <option value="2">February</option>
+                                        <option value="3">March</option>
+                                        <option value="4">April</option>
+                                        <option value="5">May</option>
+                                        <option value="6">June</option>
+                                        <option value="7">July</option>
+                                        <option value="8">August</option>
+                                        <option value="9">September</option>
+                                        <option value="10">October</option>
+                                        <option value="11">November</option>
+                                        <option value="12">December</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label fw-bold">Year</label>
+                                    <select class="form-select" name="year" required>
+                                        <option value="{{ current_year|add:'-2' }}">{{ current_year|add:'-2' }}</option>
+                                        <option value="{{ current_year|add:'-1' }}">{{ current_year|add:'-1' }}</option>
+                                        <option value="{{ current_year }}">{{ current_year }}</option>
+                                        <option value="{{ current_year|add:'1' }}">{{ current_year|add:'1' }}</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-5">
+                                    <label class="form-label fw-bold">Employees</label>
+                                    <div class="dropdown w-100">
+                                        <button class="btn btn-outline-secondary dropdown-toggle w-100 text-start"
+                                            type="button" id="employeeDropdownBtn" data-bs-toggle="dropdown"
+                                            data-bs-auto-close="outside" aria-expanded="false">
+                                            Select employees
+                                        </button>
+                                        <ul class="dropdown-menu w-100 p-2"
+                                            style="max-height: 280px; overflow-y: auto;">
+                                            <li class="px-2 pb-2 border-bottom mb-2">
+                                                <div class="d-flex align-items-center gap-3">
+                                                    <div class="form-check">
+                                                        <input class="form-check-input" type="checkbox"
+                                                            id="selectAllEmployees">
+                                                        <label class="form-check-label fw-bold"
+                                                            for="selectAllEmployees">Select All</label>
+                                                    </div>
+                                                    <div class="form-check">
+                                                        <input class="form-check-input" type="checkbox"
+                                                            id="selectInternalEmployees">
+                                                        <label class="form-check-label fw-bold"
+                                                            for="selectInternalEmployees">Internal</label>
+                                                    </div>
+                                                </div>
+                                            </li>
+                                            {% for emp in employees %}
+                                            <li class="px-2 py-1">
+                                                <div class="form-check">
+                                                    <input class="form-check-input employee-checkbox" type="checkbox"
+                                                        name="employee_ids" value="{{ emp.pk }}" id="emp_{{ emp.pk }}"
+                                                        data-is-internal="{% if emp.is_internal %}true{% else %}false{% endif %}"
+                                                        {% if emp.pk|stringformat:'s' in selected_employee_ids %}checked{% endif %}>
+                                                    <label class="form-check-label" for="emp_{{ emp.pk }}">
+                                                        {{ emp.employee_id }} - {% if emp.first_name or emp.last_name %}{{ emp.full_name }}{% else %}Employee{% endif %}
+                                                    </label>
+                                                </div>
+                                            </li>
+                                            {% endfor %}
+                                        </ul>
+                                    </div>
+                                </div>
+                                <div class="col-12">
+                                    <div class="form-check">
+                                        <input class="form-check-input border-dark" type="checkbox" name="send_email"
+                                            id="send_email_checkbox_selection" style="border-width: 2px;">
+                                        <label class="form-check-label" for="send_email_checkbox_selection">
+                                            <i class="fas fa-envelope me-1 text-muted"></i> Send Email to Selected
+                                            Employees
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="col-12 d-grid">
+                                    <button type="submit" class="btn btn-success btn-lg shadow-sm">
+                                        <i class="fas fa-cogs me-2"></i>Generate Payslips for Selected Employees
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <hr class="my-4">
+
+                <p class="text-muted text-center mb-4">Or upload payroll CSV file to generate payslips in bulk.</p>
+
+                <form method="post" enctype="multipart/form-data" class="mb-4">
+                    {% csrf_token %}
+                    <input type="hidden" name="generation_mode" value="csv">
+                    <div class="mb-4">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <label for="csv_file" class="form-label fw-bold mb-0">Select CSV File</label>
+                            <a href="{% url 'download_salary_sample_csv' %}" class="btn btn-sm btn-outline-primary">
+                                <i class="fas fa-download me-1"></i> Download Sample Format
+                            </a>
+                        </div>
+                        <input type="file" name="csv_file" id="csv_file" class="form-control form-control-lg"
+                            accept=".csv" required>
+
+                    </div>
+
+                    <div class="mb-4">
+                        <div class="form-check">
+                            <input class="form-check-input border-dark" type="checkbox" name="send_email"
+                                id="send_email_checkbox" style="border-width: 2px;">
+                            <label class="form-check-label" for="send_email_checkbox">
+                                <i class="fas fa-envelope me-1 text-muted"></i> Send Email to All Employees
+                            </label>
+                        </div>
+
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary btn-lg shadow-sm">
+                            <i class="fas fa-upload me-2"></i>Generate Payslips
+                        </button>
+                    </div>
+                </form>
+
+                <div class="alert alert-info border-0 shadow-sm rounded-3">
+                    <h5 class="alert-heading fw-bold"><i class="fas fa-lightbulb me-2"></i>Helpful Hints</h5>
+                    <ul class="mb-0">
+                        <li><strong>emp_id</strong> is used to identify the employee in the system.</li>
+                        <li>The <strong>Month</strong> column supports names (e.g., "January", "Feb") or numbers (1-12).
+                        </li>
+                        <li>The <strong>Year</strong> column should contain the target year (e.g., "2026").</li>
+                        <li><strong>LWP</strong> (Leave Without Pay) is used to calculate salary deductions. If left
+                            blank, it defaults to 0 (or system-calculated LOP).</li>
+                        <li>The <strong>arrears</strong> column (optional) adds extra pay for previous periods.</li>
+                    </ul>
+                </div>
+
+                <div class="mt-4 text-center">
+                    <a href="{% url 'employee_list' %}" class="btn btn-outline-secondary">
+                        <i class="fas fa-arrow-left me-1"></i>Back to Employee List
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        {% if results %}
+        <div class="mt-5 animate__animated animate__fadeInUp">
+            <h4 class="mb-3 fw-bold">Generation Results</h4>
+            <div class="card border-0 shadow-sm rounded-3">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Employee ID</th>
+                                <th>Name</th>
+                                <th>Status</th>
+                                <th>Details</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in results %}
+                            <tr>
+                                <td><code>{{ item.emp_id }}</code></td>
+                                <td>{{ item.name }}</td>
+                                <td>
+                                    {% if item.success %}
+                                    <span class="badge bg-success"><i
+                                            class="fas fa-check-circle me-1"></i>Success</span>
+                                    {% else %}
+                                    <span class="badge bg-danger"><i class="fas fa-times-circle me-1"></i>Error</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <small class="{% if not item.success %}text-danger{% endif %}">
+                                        {{ item.message }}
+                                    </small>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<style>
+    .rounded-4 {
+        border-radius: 1rem !important;
+    }
+
+    .rounded-top-4 {
+        border-top-left-radius: 1rem !important;
+        border-top-right-radius: 1rem !important;
+    }
+
+    .btn-lg {
+        padding: 0.8rem 1.5rem;
+        font-size: 1.1rem;
+    }
+
+    .card-header.bg-primary {
+        background: linear-gradient(135deg, #0a2a66 0%, #f74360 100%) !important;
+    }
+
+    .btn-primary {
+        background: linear-gradient(135deg, #0a2a66 0%, #f74360 100%) !important;
+        border: none;
+    }
+
+    .btn-primary:hover {
+        background: linear-gradient(135deg, #f74360 0%, #0a2a66 100%) !important;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15) !important;
+    }
+
+    /* Mobile Responsive Styles */
+    @media (max-width: 768px) {
+        .col-md-8 {
+            padding-left: 10px;
+            padding-right: 10px;
+        }
+
+        .card-body {
+            padding: 1.5rem 1rem !important;
+        }
+
+        .card-header h4,
+        .card-header h5 {
+            font-size: 1rem !important;
+        }
+
+        /* Verify section mobile layout */
+        .row.g-3 .col-md-5,
+        .row.g-3 .col-md-4,
+        .row.g-3 .col-md-2,
+        .row.g-3 .col-md-1 {
+            width: 100% !important;
+            margin-bottom: 0.75rem;
+        }
+
+        .row.g-3 .col-md-1 {
+            text-align: center !important;
+            padding-top: 0 !important;
+            padding-bottom: 0 !important;
+        }
+
+        .row.g-3 .d-grid button {
+            width: 100%;
+        }
+
+        /* File upload buttons */
+        .d-flex.justify-content-between {
+            flex-direction: column !important;
+            align-items: flex-start !important;
+            gap: 0.5rem;
+        }
+
+        .d-flex.justify-content-between .btn {
+            width: 100%;
+            margin-bottom: 0.5rem;
+        }
+
+        /* Reduce padding on buttons */
+        .btn-lg {
+            padding: 0.6rem 1rem;
+            font-size: 1rem;
+        }
+
+        /* Helpful hints smaller text */
+        .alert-info ul {
+            font-size: 0.85rem;
+        }
+
+        .alert-info li {
+            margin-bottom: 0.5rem;
+        }
+
+        /* Results table responsive */
+        .table-responsive {
+            font-size: 0.85rem;
+        }
+
+        .table td,
+        .table th {
+            padding: 0.5rem 0.3rem;
+        }
+
+        .table code {
+            font-size: 0.75rem;
+        }
+
+        /* Button text wrapping */
+        .btn {
+            white-space: normal;
+            word-wrap: break-word;
+        }
+
+        /* Compact verify button section */
+        .row.justify-content-center.mt-3.mb-2 {
+            margin-top: 0.5rem !important;
+            margin-bottom: 0.5rem !important;
+        }
+
+        .row.justify-content-center.mt-3.mb-2 .text-end {
+            text-align: center !important;
+        }
+
+        .row.justify-content-center.mt-3.mb-2 .btn {
+            font-size: 0.9rem;
+            padding: 0.5rem 1rem;
+        }
+    }
+
+    @media (max-width: 480px) {
+
+        .card-header h4,
+        .card-header h5 {
+            font-size: 0.9rem !important;
+        }
+
+        .form-label {
+            font-size: 0.85rem;
+        }
+
+        .alert-info h5 {
+            font-size: 0.95rem !important;
+        }
+
+        .btn {
+            font-size: 0.85rem;
+        }
+    }
+</style>
+{% endblock %}

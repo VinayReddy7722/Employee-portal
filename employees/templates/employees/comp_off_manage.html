@@ -1,0 +1,256 @@
+{% extends 'base.html' %}
+
+{% block content %}
+{% include 'employees/includes/main_tabs.html' %}
+
+<div class="container-fluid py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <div class="card mb-4">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">Comp-Off Management</h5>
+                    <a href="{% url 'leave_application_list' %}" class="btn btn-outline-secondary btn-sm">
+                        <i class="fas fa-arrow-left me-1"></i> Back to Leave Requests
+                    </a>
+                </div>
+                <div class="card-body">
+                    <form method="post" class="row g-3">
+                        {% csrf_token %}
+                        <div class="col-md-6">
+                            <label class="form-label">Employee</label>
+                            {{ form.employee }}
+                            <small class="form-text text-muted">Select employee to grant comp-off</small>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Days to Grant</label>
+                            {{ form.days }}
+                        </div>
+                        <div class="col-md-12">
+                            <label class="form-label">Note (Optional)</label>
+                            {{ form.note }}
+                        </div>
+                        <div class="col-12">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-plus-circle me-1"></i> Grant Comp-Off
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h6 class="mb-0">Current Comp-Off Balances</h6>
+                </div>
+                <div class="card-body">
+                    {% if balances %}
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle">
+                            <thead>
+                                <tr>
+                                    <th class="text-center">Employee</th>
+                                    <th class="text-center">Total Earned</th>
+                                    <th class="text-center">Used</th>
+                                    <th class="text-center">Remaining</th>
+                                    <th class="text-center">Notes</th>
+                                    <th class="text-center">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for balance in balances %}
+                                <tr>
+                                    <td class="text-center">{{ balance.employee.full_name }}</td>
+                                    <td class="text-center">{{ balance.total_earned|floatformat:1 }}</td>
+                                    <td class="text-center">{{ balance.used|floatformat:1 }}</td>
+                                    <td class="text-center">{{ balance.remaining|floatformat:1 }}</td>
+                                    <td class="text-center text-muted small" style="max-width: 360px;">
+                                        {{ balance.notes|default:"-"|linebreaksbr }}
+                                    </td>
+                                    <td class="text-center">
+                                        <button type="button" class="btn btn-sm btn-outline-primary me-1" 
+                                                data-balance-id="{{ balance.pk }}"
+                                                data-employee-name="{{ balance.employee.full_name }}"
+                                                data-total-earned="{{ balance.total_earned }}"
+                                                data-notes="{{ balance.notes|default:'' }}"
+                                                onclick="openEditModal(this)">
+                                            <i class="fas fa-edit"></i>
+                                        </button>
+                                        <button type="button" class="btn btn-sm btn-outline-danger" 
+                                                data-balance-id="{{ balance.pk }}"
+                                                data-employee-name="{{ balance.employee.full_name }}"
+                                                onclick="confirmDelete(this)">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <p class="text-muted mb-0">No comp-off balances available yet.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_content %}
+<!-- Edit Comp-Off Modal -->
+<div class="modal fade" id="editCompOffModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <form id="editCompOffForm" method="POST">
+            {% csrf_token %}
+            <div class="modal-content">
+                <div class="modal-header bg-primary text-white">
+                    <h5 class="modal-title">Edit Comp-Off Balance</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="editBalanceId" name="balance_id">
+                    <div class="mb-3">
+                        <label class="form-label">Employee</label>
+                        <input type="text" id="editEmployeeName" class="form-control" readonly>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Total Earned Days</label>
+                        <input type="number" id="editTotalEarned" name="total_earned" class="form-control" step="0.5" min="0" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Note (Optional)</label>
+                        <textarea id="editNote" name="note" class="form-control" rows="2"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Update</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div class="modal fade" id="deleteCompOffModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <form id="deleteCompOffForm" method="POST">
+            {% csrf_token %}
+            <div class="modal-content">
+                <div class="modal-header bg-danger text-white">
+                    <h5 class="modal-title">Delete Comp-Off Balance</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="deleteBalanceId" name="balance_id">
+                    <p>Are you sure you want to delete comp-off balance for <strong id="deleteEmployeeName"></strong>?</p>
+                    <p class="text-danger small mb-0"><i class="fas fa-exclamation-triangle"></i> This action cannot be undone.</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-danger">Delete</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function openEditModal(button) {
+    try {
+        console.log('Edit button clicked');
+        const balanceId = button.getAttribute('data-balance-id');
+        const employeeName = button.getAttribute('data-employee-name');
+        const totalEarned = button.getAttribute('data-total-earned');
+        const notes = button.getAttribute('data-notes');
+        
+        console.log('Balance ID:', balanceId);
+        console.log('Employee:', employeeName);
+        console.log('Total Earned:', totalEarned);
+        console.log('Notes:', notes);
+        
+        // Set form values
+        document.getElementById('editBalanceId').value = balanceId;
+        document.getElementById('editEmployeeName').value = employeeName;
+        document.getElementById('editTotalEarned').value = parseFloat(totalEarned);
+        document.getElementById('editNote').value = notes || '';
+        
+        // Set form action URL
+        const url = "{% url 'comp_off_edit' 0 %}".replace('0', balanceId);
+        console.log('Form action URL:', url);
+        document.getElementById('editCompOffForm').action = url;
+        
+        // Check if Bootstrap is available
+        if (typeof bootstrap === 'undefined') {
+            console.error('Bootstrap is not loaded!');
+            alert('Bootstrap library is not loaded. Please refresh the page.');
+            return;
+        }
+        
+        // Get modal element and show it
+        const modalElement = document.getElementById('editCompOffModal');
+        if (!modalElement) {
+            console.error('Modal element not found!');
+            alert('Modal element not found!');
+            return;
+        }
+        
+        console.log('Creating Bootstrap modal instance...');
+        const modal = new bootstrap.Modal(modalElement);
+        console.log('Showing modal...');
+        modal.show();
+        console.log('Modal show() called successfully');
+        
+    } catch (error) {
+        console.error('Error in openEditModal:', error);
+        alert('Error opening modal: ' + error.message);
+    }
+}
+
+function confirmDelete(button) {
+    try {
+        console.log('Delete button clicked');
+        const balanceId = button.getAttribute('data-balance-id');
+        const employeeName = button.getAttribute('data-employee-name');
+        
+        console.log('Balance ID:', balanceId);
+        console.log('Employee:', employeeName);
+        
+        document.getElementById('deleteBalanceId').value = balanceId;
+        document.getElementById('deleteEmployeeName').innerText = employeeName;
+        
+        const url = "{% url 'comp_off_delete' 0 %}".replace('0', balanceId);
+        console.log('Form action URL:', url);
+        document.getElementById('deleteCompOffForm').action = url;
+        
+        // Check if Bootstrap is available
+        if (typeof bootstrap === 'undefined') {
+            console.error('Bootstrap is not loaded!');
+            alert('Bootstrap library is not loaded. Please refresh the page.');
+            return;
+        }
+        
+        const modalElement = document.getElementById('deleteCompOffModal');
+        if (!modalElement) {
+            console.error('Modal element not found!');
+            alert('Modal element not found!');
+            return;
+        }
+        
+        console.log('Creating Bootstrap modal instance...');
+        const modal = new bootstrap.Modal(modalElement);
+        console.log('Showing modal...');
+        modal.show();
+        console.log('Modal show() called successfully');
+        
+    } catch (error) {
+        console.error('Error in confirmDelete:', error);
+        alert('Error opening modal: ' + error.message);
+    }
+}
+</script>
+{% endblock %}

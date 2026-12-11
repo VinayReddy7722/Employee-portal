@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="card detail-card">
+        <div class="card-header detail-card-header d-flex justify-content-between align-items-center">
+            <h2 class="mb-0">Salary Advance Details</h2>
+            <div>
+                <a href="{% url 'employee_dashboard' advance.employee.pk %}#more" class="btn btn-outline-light btn-sm">Back</a>
+                {% if user.is_staff or user.is_superuser %}
+                <a href="{% url 'salary_advance_update' advance.pk %}" class="btn btn-warning btn-sm">Edit</a>
+                <a href="{% url 'salary_advance_delete' advance.pk %}" class="btn btn-danger btn-sm">Delete</a>
+                {% endif %}
+            </div>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table detail-table">
+                    <tbody>
+                        <tr>
+                            <th>Employee</th>
+                            <td>{{ advance.employee.first_name }} {{ advance.employee.last_name }}</td>
+                        </tr>
+                        <tr>
+                            <th>Advance Amount</th>
+                            <td>₹{{ advance.amount }}</td>
+                        </tr>
+                        <tr>
+                            <th>Monthly Deduction</th>
+                            <td>₹{{ advance.deduction_per_month }}</td>
+                        </tr>
+                        <tr>
+                            <th>Amount Recovered</th>
+                            <td>₹{{ advance.amount_recovered }}</td>
+                        </tr>
+                        <tr>
+                            <th>Remaining Balance</th>
+                            <td>₹{{ advance.remaining_balance }}</td>
+                        </tr>
+                        <tr>
+                            <th>Status</th>
+                            <td>
+                                <span class="badge {% if advance.status == 'approved' %}bg-success{% elif advance.status == 'pending' %}bg-warning{% elif advance.status == 'recovered' %}bg-info{% else %}bg-secondary{% endif %}">
+                                    {{ advance.get_status_display }}
+                                </span>
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>Reason</th>
+                            <td>{{ advance.reason|default:"-" }}</td>
+                        </tr>
+                        <tr>
+                            <th>Request Date</th>
+                            <td>{{ advance.request_date|date:"M d, Y" }}</td>
+                        </tr>
+                        {% if advance.approved_by %}
+                        <tr>
+                            <th>Approved By</th>
+                            <td>{{ advance.approved_by.first_name }} {{ advance.approved_by.last_name }}</td>
+                        </tr>
+                        {% endif %}
+                        {% if advance.approval_date %}
+                        <tr>
+                            <th>Approval Date</th>
+                            <td>{{ advance.approval_date|date:"M d, Y H:i" }}</td>
+                        </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

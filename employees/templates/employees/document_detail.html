@@ -1,0 +1,136 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load custom_filters %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h2 class="mb-0">Document Details</h2>
+            <div>
+                <a href="{% url 'employee_dashboard' document.employee.pk %}" class="btn btn-outline-secondary btn-sm">
+                    <i class="fas fa-arrow-left"></i> Back to Dashboard
+                </a>
+                <a href="{{ document.file_path.url }}" class="btn btn-primary btn-sm" target="_blank">
+                    <i class="fas fa-eye"></i> View
+                </a>
+                <a href="{% url 'document_download' document.pk %}" class="btn btn-success btn-sm">
+                    <i class="fas fa-download"></i> Download
+                </a>
+                {% if is_admin %}
+                <a href="{% url 'document_update' document.pk %}" class="btn btn-warning btn-sm">
+                    <i class="fas fa-edit"></i> Edit
+                </a>
+                <a href="{% url 'document_delete' document.pk %}" class="btn btn-danger btn-sm">
+                    <i class="fas fa-trash"></i> Delete
+                </a>
+                {% endif %}
+            </div>
+        </div>
+        <div class="card-body">
+            {% if document.file_path %}
+                <div class="container-fluid p-0">
+                    {% if can_preview %}
+                        {% if file_type == 'pdf' %}
+                            <div class="pdf-container">
+                                <embed 
+                                    src="{{ document.file_path.url }}"
+                                    type="application/pdf"
+                                    width="100%"
+                                    height="100vh"
+                                    style="border: none;">
+                            </div>
+                        {% elif file_type == 'word' %}
+                            <div class="word-preview">
+                                <iframe 
+                                    src="https://docs.google.com/viewer?url={{ request.scheme }}://{{ request.get_host }}{{ document.file_path.url }}&embedded=true"
+                                    width="100%" 
+                                    height="100%" 
+                                    frameborder="0">
+                                </iframe>
+                            </div>
+                        {% elif file_type == 'image' %}
+                            <div class="image-container text-center">
+                                <img src="{{ document.file_path.url }}" class="img-fluid" alt="Document Preview">
+                            </div>
+                        {% endif %}
+                    {% else %}
+                        <div class="text-center py-5">
+                            <div class="alert alert-info d-inline-block">
+                                <p>
+                                    {% if file_type == 'word' %}
+                                        <i class="fas fa-file-word text-primary"></i> Microsoft Word Document
+                                    {% elif file_type == 'excel' %}
+                                        <i class="fas fa-file-excel text-success"></i> Microsoft Excel Document
+                                    {% else %}
+                                        <i class="fas fa-file text-secondary"></i> {{ document.file_path.name|get_extension|upper }} File
+                                    {% endif %}
+                                </p>
+                                <p>Preview not available for this file type. Please download to view.</p>
+                                <a href="{{ document.file_path.url }}" class="btn btn-primary" download>
+                                    <i class="fas fa-download"></i> Download File
+                                </a>
+                            </div>
+                        </div>
+                    {% endif %}
+                </div>
+
+                <style>
+                    body {
+                        margin: 0;
+                        padding: 0;
+                        height: 100vh;
+                        overflow: hidden;
+                        background-color: #525659;  /* Dark background for PDF viewer */
+                    }
+
+                    .container-fluid {
+                        height: 100vh;
+                        padding: 0 !important;
+                    }
+
+                    .pdf-container {
+                        width: 100%;
+                        height: 100vh;
+                        display: flex;
+                        justify-content: center;
+                        align-items: center;
+                    }
+
+                    embed {
+                        width: 100%;
+                        height: 100%;
+                        border: none;
+                    }
+
+                    .word-preview {
+                        width: 100%;
+                        height: 100vh;
+                        background-color: rgba(10, 42, 102, 0.05);
+                    }
+
+                    .word-preview iframe {
+                        width: 100%;
+                        height: 100%;
+                        border: none;
+                    }
+
+                    .image-container {
+                        height: 100vh;
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
+                        background-color: rgba(10, 42, 102, 0.05);
+                    }
+
+                    img.img-fluid {
+                        max-height: 100vh;
+                        max-width: 100%;
+                        object-fit: contain;
+                    }
+                </style>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %} 

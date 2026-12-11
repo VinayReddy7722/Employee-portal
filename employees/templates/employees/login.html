@@ -1,0 +1,386 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block extra_css %}
+<style>
+    .navbar {
+        display: none;
+    }
+
+    .main-content {
+        padding-top: 1.5rem;
+    }
+
+    .login-shell {
+        --brand-navy: #0a2a66;
+        --brand-coral: #f74360;
+        --brand-ink: #12213f;
+        --brand-muted: #667085;
+        --brand-surface: rgba(255, 255, 255, 0.9);
+        min-height: calc(100vh - 7rem);
+        display: flex;
+        align-items: center;
+    }
+
+    .login-layout {
+        position: relative;
+        overflow: hidden;
+        border: 1px solid rgba(10, 42, 102, 0.1);
+        border-radius: 28px;
+        background:
+            radial-gradient(circle at top left, rgba(239, 63, 86, 0.2), transparent 34%),
+            radial-gradient(circle at bottom right, rgba(10, 42, 102, 0.14), transparent 38%),
+            linear-gradient(135deg, #f7faff 0%, #eef4fb 100%);
+        box-shadow: 0 28px 70px rgba(10, 42, 102, 0.16);
+    }
+
+    .login-layout::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background:
+            linear-gradient(135deg, rgba(7, 28, 69, 0.98) 0%, rgba(10, 42, 102, 0.92) 56%, rgba(18, 59, 131, 0.88) 100%);
+        clip-path: polygon(0 0, 58% 0, 46% 100%, 0 100%);
+        z-index: 0;
+    }
+
+    .login-brand,
+    .login-panel {
+        position: relative;
+        z-index: 1;
+    }
+
+    .login-brand {
+        padding: 3.5rem 3rem;
+        color: #fff;
+    }
+
+    .login-brand-mark {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: clamp(180px, 24vw, 260px);
+        max-width: 100%;
+        padding: 0.85rem 1rem;
+        margin-bottom: 2rem;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 22px;
+        background: rgba(255, 255, 255, 0.96);
+        filter: drop-shadow(0 12px 28px rgba(0, 0, 0, 0.18));
+    }
+
+    .login-brand-mark img {
+        display: block;
+        width: 100%;
+        height: auto;
+    }
+
+    .login-eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        padding: 0.4rem 0.75rem;
+        margin-bottom: 1.2rem;
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.08);
+        font-size: 0.82rem;
+        font-weight: 600;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+    }
+
+    .login-brand h1 {
+        margin-bottom: 1rem;
+        font-size: clamp(2rem, 3vw, 3rem);
+        line-height: 1.08;
+        font-weight: 700;
+    }
+
+    .login-brand p {
+        max-width: 28rem;
+        margin-bottom: 1.75rem;
+        color: rgba(255, 255, 255, 0.78);
+        font-size: 1rem;
+        line-height: 1.7;
+    }
+
+    .login-brand-points {
+        display: grid;
+        gap: 0.9rem;
+    }
+
+    .login-brand-points span {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.75rem;
+        color: rgba(255, 255, 255, 0.9);
+        font-weight: 500;
+    }
+
+    .login-brand-points i {
+        width: 2rem;
+        height: 2rem;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        background: rgba(239, 63, 86, 0.22);
+        color: #fff;
+    }
+
+    .login-panel {
+        padding: 3.5rem 3rem;
+    }
+
+    .login-card {
+        width: min(100%, 29rem);
+        margin-left: auto;
+        padding: 2.5rem;
+        border: 1px solid rgba(15, 31, 56, 0.08);
+        border-radius: 24px;
+        background: var(--brand-surface);
+        backdrop-filter: blur(16px);
+        box-shadow: 0 20px 50px rgba(10, 42, 102, 0.1);
+    }
+
+    .login-card h2 {
+        margin-bottom: 0.6rem;
+        color: var(--brand-ink);
+        font-size: 1.9rem;
+        font-weight: 700;
+    }
+
+    .login-card p {
+        margin-bottom: 1.8rem;
+        color: var(--brand-muted);
+        line-height: 1.6;
+    }
+
+    .login-form-label {
+        margin-bottom: 0.45rem;
+        color: var(--brand-ink);
+        font-size: 0.95rem;
+        font-weight: 600;
+    }
+
+    .login-input {
+        min-height: 3.35rem;
+        border: 1px solid rgba(10, 42, 102, 0.12);
+        border-radius: 14px;
+        background: rgba(255, 255, 255, 0.96);
+        color: var(--brand-ink);
+    }
+
+    .login-input:focus {
+        border-color: rgba(239, 63, 86, 0.55);
+        box-shadow: 0 0 0 0.28rem rgba(239, 63, 86, 0.12);
+    }
+
+    .login-input.is-invalid {
+        border-color: rgba(239, 63, 86, 0.8);
+        background-image: none;
+    }
+
+    .login-actions {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 1rem;
+        margin-top: 0.25rem;
+        margin-bottom: 1.75rem;
+    }
+
+    .login-help {
+        color: var(--brand-muted);
+        font-size: 0.9rem;
+    }
+
+    .login-link {
+        color: var(--brand-coral);
+        font-weight: 600;
+        text-decoration: none;
+    }
+
+    .login-link:hover {
+        color: #d83550;
+    }
+
+    .login-submit {
+        min-height: 3.4rem;
+        border: none;
+        border-radius: 14px;
+        background: linear-gradient(135deg, var(--brand-navy) 0%, #123b83 60%, var(--brand-coral) 100%);
+        box-shadow: 0 16px 30px rgba(10, 42, 102, 0.18);
+    }
+
+    .login-submit:hover,
+    .login-submit:focus {
+        background: linear-gradient(135deg, #071c45 0%, #0a2a66 55%, #d83550 100%);
+        box-shadow: 0 18px 34px rgba(10, 42, 102, 0.24);
+    }
+
+    .login-note {
+        margin-top: 1rem;
+        color: var(--brand-muted);
+        font-size: 0.88rem;
+        text-align: center;
+    }
+
+    .invalid-feedback {
+        font-size: 0.84rem;
+        color: #d83550;
+    }
+
+    @media (max-width: 991.98px) {
+        .login-layout::before {
+            clip-path: polygon(0 0, 100% 0, 100% 40%, 0 58%);
+        }
+
+        .login-brand,
+        .login-panel {
+            padding: 2.25rem;
+        }
+
+        .login-card {
+            width: 100%;
+            margin-left: 0;
+        }
+    }
+
+    @media (max-width: 575.98px) {
+        .main-content {
+            padding-top: 1.25rem;
+        }
+
+        .login-brand,
+        .login-panel,
+        .login-card {
+            padding: 1.5rem;
+        }
+
+        .login-actions {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="login-shell">
+    <div class="container">
+        <div class="row g-0 login-layout align-items-stretch">
+            <div class="col-lg-6 login-brand d-flex flex-column justify-content-center">
+                <span class="login-eyebrow">
+                    <i class="fa-solid fa-shield-halved"></i>
+                    Secure Employee Access
+                </span>
+                <div class="login-brand-mark">
+                    <img src="{% static 'img/company_logo.png' %}" alt="Company Logo">
+                </div>
+                <h1>Professional access to your employee workspace.</h1>
+                
+                <div class="login-brand-points">
+                    <span><i class="fa-solid fa-lock"></i> Protected sign-in for internal teams</span>
+                    <span><i class="fa-solid fa-briefcase"></i> Streamlined HR and payroll operations</span>
+                    <span><i class="fa-solid fa-chart-line"></i> A cleaner experience built around your brand</span>
+                </div>
+            </div>
+            <div class="col-lg-6 login-panel d-flex align-items-center">
+                <div class="login-card">
+                    <h2>Employee Login</h2>
+                    <p>Use your registered work email and password to continue to the portal.</p>
+                    <form method="post" action="{% url 'login' %}" novalidate id="loginForm" autocomplete="off">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <label for="email" class="login-form-label">Email Address <span
+                                    class="text-danger">*</span></label>
+                            <input type="email" name="email" id="email"
+                                class="form-control login-input {% if messages and 'email' in messages.0.message|lower %}is-invalid{% endif %}"
+                                required autocomplete="username" autofocus>
+                            <div class="invalid-feedback" style="{% if messages and 'email' in messages.0.message|lower %}display: block;{% else %}display: none;{% endif %}">
+                                {% if messages and 'email' in messages.0.message|lower %}{{ messages.0.message }}{% endif %}
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="password" class="login-form-label">Password <span
+                                    class="text-danger">*</span></label>
+                            <input type="password" name="password" id="password"
+                                class="form-control login-input {% if messages and 'password' in messages.0.message|lower %}is-invalid{% endif %}"
+                                required autocomplete="current-password">
+                            <div class="invalid-feedback" style="{% if messages and 'password' in messages.0.message|lower %}display: block;{% else %}display: none;{% endif %}">
+                                {% if messages and 'password' in messages.0.message|lower %}{{ messages.0.message }}{% endif %}
+                            </div>
+                        </div>
+                        <div class="login-actions">
+                            <a href="{% url 'password_reset' %}" class="login-link">Forgot password?</a>
+                        </div>
+                        <button type="submit" class="btn btn-primary login-submit w-100">
+                            Sign In Securely
+                        </button>
+                        <p class="login-note mb-0">Access is restricted to authorized employees only.</p>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const form = document.getElementById('loginForm');
+        const emailInput = document.getElementById('email');
+        const passwordInput = document.getElementById('password');
+
+        function setFieldState(input, message) {
+            const feedback = input.nextElementSibling;
+            if (!feedback || !feedback.classList.contains('invalid-feedback')) {
+                return;
+            }
+
+            if (message) {
+                input.classList.add('is-invalid');
+                feedback.textContent = message;
+                feedback.style.display = 'block';
+            } else {
+                input.classList.remove('is-invalid');
+                feedback.textContent = '';
+                feedback.style.display = 'none';
+            }
+        }
+
+        form.addEventListener('submit', function (event) {
+            let isValid = true;
+
+            if (!emailInput.value.trim()) {
+                setFieldState(emailInput, 'Please enter your email address.');
+                isValid = false;
+            } else {
+                setFieldState(emailInput, '');
+            }
+
+            if (!passwordInput.value.trim()) {
+                setFieldState(passwordInput, 'Please enter your password.');
+                isValid = false;
+            } else {
+                setFieldState(passwordInput, '');
+            }
+
+            if (!isValid) {
+                event.preventDefault();
+            }
+        });
+
+        [emailInput, passwordInput].forEach(function (input) {
+            input.addEventListener('input', function () {
+                if (input.value.trim()) {
+                    setFieldState(input, '');
+                }
+            });
+        });
+    });
+</script>
+{% endblock %}

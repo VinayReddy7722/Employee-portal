@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">{{ action }} Communication Note</h5>
+                    <small class="text-muted">Employee: {{ employee.first_name }} {{ employee.last_name }}</small>
+                </div>
+                <div class="card-body">
+                    <form method="post" novalidate class="row g-3">
+                        {% csrf_token %}
+                        
+                        <div class="col-12">
+                            <label class="form-label">Communication Type</label>
+                            {{ form.communication_type }}
+                            {% if form.communication_type.errors %}
+                            <div class="text-danger">
+                                {{ form.communication_type.errors|join:", " }}
+                            </div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label">Content (max 500 characters)</label>
+                            {{ form.content }}
+                            {% if form.content.errors %}
+                            <div class="text-danger">
+                                {{ form.content.errors|join:", " }}
+                            </div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label">Created By</label>
+                            {{ form.created_by }}
+                            {% if form.created_by.errors %}
+                            <div class="text-danger">
+                                {{ form.created_by.errors|join:", " }}
+                            </div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-12 mt-3">
+                            <button type="submit" class="btn btn-primary">{{ action }}</button>
+                            <a href="{% url 'employee_dashboard' employee.pk %}#more" class="btn btn-secondary">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.text-danger {
+    color: #f74360;
+    font-size: 0.875rem;
+    margin-top: 0.25rem;
+}
+</style>
+{% endblock %} 

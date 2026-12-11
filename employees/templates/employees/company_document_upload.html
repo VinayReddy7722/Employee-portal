@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load widget_tweaks %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Upload Document for {{ company.company_name }}</h5>
+                </div>
+                <div class="card-body">
+                    {% if messages %}
+                    <div class="messages">
+                        {% for message in messages %}
+                        <div class="alert alert-{{ message.tags }}">
+                            {{ message }}
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+
+                    <form method="post" enctype="multipart/form-data" id="documentUploadForm">
+                        {% csrf_token %}
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Document File *</label>
+                            <input type="file" name="document" class="form-control" accept=".pdf,.doc,.docx,.txt" required>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Document Name *</label>
+                            <input type="text" name="document_name" class="form-control" placeholder="Enter document name">
+                            <small class="text-muted">If left blank, the file name will be used</small>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Description</label>
+                            <textarea name="description" class="form-control" rows="3" placeholder="Enter description (optional)"></textarea>
+                        </div>
+                        
+                        <div class="mt-4">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-upload"></i> Upload Document
+                            </button>
+                            <a href="{% url 'company_detail' company.pk %}" class="btn btn-secondary">
+                                <i class="fas fa-times"></i> Cancel
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    $(document).ready(function() {
+        // Auto-fill document name from file name
+        $('input[type="file"]').on('change', function() {
+            const fileName = this.files[0]?.name;
+            if (fileName) {
+                // Remove file extension and any special characters
+                const cleanName = fileName.substring(0, fileName.lastIndexOf('.')).replace(/[^a-zA-Z0-9\s-_]/g, '');
+                $('input[name="document_name"]').val(cleanName);
+            }
+        });
+        
+        // Handle form submission
+        $('#documentUploadForm').on('submit', function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(this);
+            
+            $.ajax({
+                url: "{% url 'company_document_upload' company.pk %}",
+                type: 'POST',
+                data: formData,
+                processData: false,
+                contentType: false,
+                success: function(response) {
+                    if (response.status === 'success') {
+                        window.location.href = "{% url 'company_detail' company.pk %}";
+                    } else {
+                        alert('Error uploading document: ' + response.message);
+                    }
+                },
+                error: function(xhr, status, error) {
+                    alert('Error uploading document. Please try again.');
+                }
+            });
+        });
+    });
+</script>
+{% endblock content %} 

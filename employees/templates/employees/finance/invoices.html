@@ -1,0 +1,491 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Invoice Management - ERMS{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    {% include 'employees/includes/main_tabs.html' %}
+
+    <!-- Finance Sub-navigation -->
+    <div class="row mb-4 mt-3">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <div class="d-flex justify-content-center flex-wrap gap-2">
+                        <a href="{% url 'finance_dashboard' %}" class="btn btn-outline-primary flex-fill text-center">
+                            <i class="fas fa-tachometer-alt me-1"></i>Dashboard
+                        </a>
+                        <a href="{% url 'invoice_list' %}" class="btn btn-outline-success active flex-fill text-center">
+                            <i class="fas fa-file-invoice me-1"></i>Invoices
+                        </a>
+                        <a href="{% url 'receivable_list' %}" class="btn btn-outline-primary flex-fill text-center">
+                            <i class="fas fa-hand-holding-usd me-1"></i>Receivables
+                        </a>
+                        <a href="{% url 'expense_list' %}" class="btn btn-outline-info flex-fill text-center">
+                            <i class="fas fa-shopping-cart me-1"></i>Expenses
+                        </a>
+                        <a href="{% url 'compliance_list' %}" class="btn btn-outline-warning flex-fill text-center">
+                            <i class="fas fa-gavel me-1"></i>Compliance
+                        </a>
+                        <a href="{% url 'finance_reports' %}" class="btn btn-outline-secondary flex-fill text-center">
+                            <i class="fas fa-chart-bar me-1"></i>Reports
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h2 class="mb-0">
+                        <i class="fas fa-file-invoice text-success me-2"></i>
+                        Invoice Management
+                    </h2>
+                    <p class="text-muted mt-1">Track and manage client invoices</p>
+                </div>
+                {% if perms.employees.add_invoice %}
+                <div class="d-flex gap-2">
+                    <a href="{% url 'raise_invoice' %}" class="btn btn-success">
+                        <i class="fas fa-file-invoice-dollar me-1"></i>Raise Invoice
+                    </a>
+                    <a href="{% url 'invoice_create' %}" class="btn btn-primary">
+                        <i class="fas fa-plus me-1"></i>Create Invoice
+                    </a>
+                    <a href="{% url 'invoice_upload_bulk' %}" class="btn btn-success">
+                        <i class="fas fa-upload me-1"></i>Bulk Upload
+                    </a>
+                </div>
+                {% endif %}
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <form method="GET" id="filterForm" class="row g-3">
+                        <div class="col-md-3">
+                            <label for="status_filter" class="form-label">Status</label>
+                            <select name="status" id="status_filter" class="form-select">
+                                <option value="">All Status</option>
+                                <option value="draft" {% if request.GET.status == 'draft' %}selected{% endif %}>Draft
+                                </option>
+                                <option value="sent" {% if request.GET.status == 'sent' %}selected{% endif %}>Sent
+                                </option>
+                                <option value="paid" {% if request.GET.status == 'paid' %}selected{% endif %}>Received
+                                </option>
+                                <option value="overdue" {% if request.GET.status == 'overdue' %}selected{% endif %}>
+                                    Overdue</option>
+                                <option value="cancelled" {% if request.GET.status == 'cancelled' %}selected{% endif %}>
+                                    Cancelled</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label for="client_filter" class="form-label">Client</label>
+                            <select name="client" id="client_filter" class="form-select">
+                                <option value="">All Clients</option>
+                                {% for client in clients %}
+                                <option value="{{ client.id }}" {% if request.GET.client == client.id|stringformat:'s' %}selected{% endif %}>
+                                    {{ client.company_name }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label for="date_from" class="form-label">From Date</label>
+                            <input type="date" name="date_from" id="date_from" class="form-control"
+                                value="{{ request.GET.date_from }}">
+                        </div>
+                        <div class="col-md-3">
+                            <label for="date_to" class="form-label">To Date</label>
+                            <input type="date" name="date_to" id="date_to" class="form-control"
+                                value="{{ request.GET.date_to }}">
+                        </div>
+                        <div class="col-12">
+                            <button type="submit" class="btn btn-primary me-2">
+                                <i class="fas fa-filter me-1"></i>Filter
+                            </button>
+                            <a href="{% url 'invoice_list' %}" class="btn btn-secondary">
+                                <i class="fas fa-times me-1"></i>Clear
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bulk Actions Toolbar -->
+    <div id="bulkActionsBar" class="card shadow mb-4 d-none border-left-primary" style="border-left-width: 4px;">
+        <div class="card-body py-2 d-flex align-items-center justify-content-between bg-light">
+            <div class="d-flex align-items-center">
+                <span id="selectedCount" class="badge bg-primary rounded-pill me-3 fs-6">0 selected</span>
+                <select id="bulkStatusSelect" class="form-select form-select-sm me-2" style="width: auto;">
+                    <option value="">Change Status To...</option>
+                    <option value="draft">Draft</option>
+                    <option value="sent">Sent</option>
+                    <option value="paid">Received</option>
+                    <option value="overdue">Overdue</option>
+                    <option value="cancelled">Cancelled</option>
+                </select>
+                <button type="button" id="applyBulkStatusBtn" class="btn btn-sm btn-primary">Apply</button>
+            </div>
+            <button type="button" class="btn-close" aria-label="Close" onclick="clearSelection()"></button>
+        </div>
+    </div>
+
+    <!-- Invoices Table -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div
+                    class="card-header py-3 d-flex flex-column flex-sm-row align-items-start align-items-sm-center justify-content-between gap-2">
+                    <h6 class="m-0 font-weight-bold text-white">
+                        <i class="fas fa-list me-2"></i>
+                        Invoices ({{ page_obj.paginator.count }})
+                    </h6>
+                    <div
+                        class="d-flex align-items-center gap-2 w-100 w-sm-auto justify-content-between justify-content-sm-end">
+                        <label for="per_page_filter" class="text-white mb-0 me-2"
+                            style="font-size: 0.85rem; white-space: nowrap;">Rows Per Page</label>
+                        <select name="per_page" id="per_page_filter" form="filterForm"
+                            class="form-select form-select-sm bg-light text-dark w-auto w-sm-auto"
+                            onchange="this.form.submit()"
+                            style="border-radius: 6px; border: 1px solid rgba(255,255,255,0.2); font-weight: 500;">
+                            <option value="10" {% if per_page == 10 %}selected{% endif %}>10 entries per page</option>
+                            <option value="15" {% if per_page == 15 %}selected{% endif %}>15 entries per page</option>
+                            <option value="30" {% if per_page == 30 %}selected{% endif %}>30 entries per page</option>
+                            <option value="50" {% if per_page == 50 %}selected{% endif %}>50 entries per page</option>
+                            <option value="100" {% if per_page == 100 %}selected{% endif %}>100 entries per page</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="card-body">
+                    {% if invoices %}
+                    <div class="table-responsive">
+                        <table class="table table-hover table-sm align-middle">
+                            <thead>
+                                <tr>
+                                    <th style="width: 40px"><input class="form-check-input" type="checkbox"
+                                            id="selectAllRows"></th>
+                                    <th>Client</th>
+                                    <th>Employee</th>
+                                    <th>Invoice #</th>
+                                    <th>Taxable Amount</th>
+                                    <th>GST (18%)</th>
+                                    <th>Total Amount</th>
+                                    <th>Issue Date</th>
+                                    <th>Due Date</th>
+                                    <th>Status</th>
+                                    <th>Description</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for invoice in invoices %}
+                                <tr>
+                                    <td><input class="form-check-input row-checkbox" type="checkbox"
+                                            value="{{ invoice.id }}"></td>
+                                    <td>{{ invoice.client.company_name }}</td>
+                                    <td>
+                                        {% if invoice.employee %}
+                                        {{ invoice.employee.full_name }}
+                                        {% else %}
+                                        <span class="text-muted">N/A</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if invoice.tax_invoice %}
+                                        <a href="{% url 'tax_invoice_detail' invoice.tax_invoice.id %}" class="fw-bold text-decoration-none">
+                                            {{ invoice.invoice_number }}
+                                        </a>
+                                        {% else %}
+                                        {{ invoice.invoice_number }}
+                                        {% endif %}
+                                    </td>
+                                    <td>₹{{ invoice.amount|floatformat:2 }}</td>
+                                    <td>₹{{ invoice.gst_amount|floatformat:2 }}</td>
+                                    <td class="font-weight-bold text-primary text-nowrap">
+                                        ₹{{ invoice.total_amount|floatformat:2 }}
+                                        {% if invoice.status == 'paid' and invoice.paid_amount > 0 %}
+                                        <div style="font-size: 0.75rem;" class="mt-1">
+                                            <span class="text-success d-block">Paid: ₹{{ invoice.paid_amount|floatformat:2 }}</span>
+                                        </div>
+                                        {% elif invoice.status == 'partially_paid' and invoice.paid_amount > 0 %}
+                                        <div style="font-size: 0.75rem;" class="mt-1">
+                                            <span class="text-success d-block">Paid: ₹{{ invoice.paid_amount|floatformat:2 }}</span>
+                                            <span class="text-danger d-block">Bal: ₹{{ invoice.balance_due|floatformat:2 }}</span>
+                                        </div>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ invoice.issue_date|date:"d M Y" }}</td>
+                                    <td>
+                                        {{ invoice.due_date|date:"d M Y" }}
+                                        {% if invoice.is_overdue %}
+                                        <span class="badge badge-danger ms-1">Overdue</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <span
+                                            class="badge badge-{% if invoice.status == 'paid' %}success{% elif invoice.status == 'partially_paid' %}warning{% elif invoice.status == 'overdue' %}danger{% elif invoice.status == 'sent' %}info{% elif invoice.status == 'draft' %}secondary{% else %}warning{% endif %}">
+                                            {{ invoice.get_status_display }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span title="{{ invoice.description }}">
+                                            {{ invoice.description|truncatechars:30 }}
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        <div class="d-flex flex-column gap-1" style="min-width: 135px;">
+                                            <div class="d-flex gap-1 w-100">
+                                                {% if invoice.tax_invoice %}
+                                                <a href="{% url 'tax_invoice_detail' invoice.tax_invoice.id %}"
+                                                    class="btn btn-sm btn-outline-primary text-center"
+                                                    style="width: calc(50% - 2px);" title="View Tax Invoice">View</a>
+                                                {% else %}
+                                                <a href="{% url 'invoice_detail' invoice.id %}"
+                                                    class="btn btn-sm btn-outline-primary text-center"
+                                                    style="width: calc(50% - 2px);">View</a>
+                                                {% endif %}
+                                                {% if perms.employees.change_invoice %}
+                                                {% if invoice.tax_invoice and invoice.tax_invoice.status != 'cancelled' %}
+                                                <a href="{% url 'tax_invoice_edit' invoice.tax_invoice.id %}"
+                                                    class="btn btn-sm btn-outline-secondary text-center"
+                                                    style="width: calc(50% - 2px);" title="Edit Tax Invoice">Edit</a>
+                                                {% elif not invoice.tax_invoice %}
+                                                <a href="{% url 'invoice_edit' invoice.id %}"
+                                                    class="btn btn-sm btn-outline-secondary text-center"
+                                                    style="width: calc(50% - 2px);">Edit</a>
+                                                {% endif %}
+                                                {% endif %}
+                                            </div>
+                                            <div class="d-flex gap-1 w-100">
+                                                {% if perms.employees.delete_invoice %}
+                                                <a href="{% url 'invoice_delete' invoice.id %}"
+                                                    class="btn btn-sm btn-outline-danger text-center"
+                                                    style="width: calc(50% - 2px);">Delete</a>
+                                                {% endif %}
+                                                {% if invoice.tax_invoice %}
+                                                <a href="{% url 'tax_invoice_pdf' invoice.tax_invoice.id %}" download
+                                                    class="btn btn-sm btn-outline-info text-center"
+                                                    style="width: calc(50% - 2px);" title="Download Tax Invoice PDF">PDF</a>
+                                                {% elif invoice.invoice_file %}
+                                                <a href="{{ invoice.invoice_file.url }}" target="_blank"
+                                                    class="btn btn-sm btn-outline-info text-center"
+                                                    style="width: calc(50% - 2px);">Download</a>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                            <tfoot>
+                                <tr class="table-light fw-bold" style="border-top: 2px solid #dee2e6;">
+                                    <td colspan="4" class="text-end">
+                                        {% if status_filter or client_filter or date_from or date_to %}Filtered{% endif %} Taxable Amount:
+                                    </td>
+                                    <td class="text-nowrap">₹{{ total_taxable|floatformat:2 }}</td>
+                                    <td colspan="7"></td>
+                                </tr>
+                                <tr class="table-light fw-bold">
+                                    <td colspan="5" class="text-end">
+                                        {% if status_filter or client_filter or date_from or date_to %}Filtered{% endif %} GST (18%):
+                                    </td>
+                                    <td class="text-nowrap">₹{{ total_gst|floatformat:2 }}</td>
+                                    <td colspan="6"></td>
+                                </tr>
+                                <tr class="table-light fw-bold">
+                                    <td colspan="6" class="text-end">
+                                        {% if status_filter or client_filter or date_from or date_to %}Filtered{% endif %} Total Amount:
+                                    </td>
+                                    <td class="text-primary text-nowrap">₹{{ total_amount|floatformat:2 }}</td>
+                                    <td colspan="5"></td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+
+                    <!-- Pagination -->
+                    {% if is_paginated %}
+                    <nav aria-label="Invoice pagination" class="mt-4">
+                        <ul class="pagination justify-content-center">
+                            {% if page_obj.has_previous %}
+                            <li class="page-item">
+                                <a class="page-link"
+                                    href="?page={{ page_obj.previous_page_number }}{% for key,value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">Previous</a>
+                            </li>
+                            {% endif %}
+
+                            {% for num in page_obj.paginator.page_range %}
+                            {% if page_obj.number == num %}
+                            <li class="page-item active">
+                                <a class="page-link" href="#">{{ num }}</a>
+                            </li>
+                            {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                            <li class="page-item">
+                                <a class="page-link"
+                                    href="?page={{ num }}{% for key,value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">{{ num }}</a>
+                            </li>
+                            {% endif %}
+                            {% endfor %}
+
+                                {% if page_obj.has_next %}
+                                <li class="page-item">
+                                    <a class="page-link"
+                                        href="?page={{ page_obj.next_page_number }}{% for key,value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">Next</a>
+                                </li>
+                                {% endif %}
+                        </ul>
+                    </nav>
+                    {% endif %}
+                    {% else %}
+                    <div class="text-center py-5">
+                        <i class="fas fa-file-invoice fa-3x text-muted mb-3"></i>
+                        <h5 class="text-muted">No invoices found</h5>
+                        <p class="text-muted">Start by creating your first invoice.</p>
+                        {% if perms.employees.add_invoice %}
+                        <a href="{% url 'invoice_create' %}" class="btn btn-success">
+                            <i class="fas fa-plus me-1"></i>Create Invoice
+                        </a>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .table {
+        font-size: 0.78rem;
+    }
+
+    .table th {
+        border-top: none;
+        font-weight: 600;
+        color: #495057;
+        white-space: nowrap;
+    }
+
+    .table td {
+        white-space: normal;
+        word-break: break-word;
+    }
+
+    .table td,
+    .table th {
+        padding: 0.5rem 0.4rem !important;
+    }
+
+    .btn-sm {
+        padding: 0.2rem 0.4rem;
+        font-size: 0.72rem;
+        line-height: 1.2;
+        white-space: nowrap;
+    }
+
+    .btn-group .btn {
+        margin-right: 2px;
+    }
+
+    .pagination .page-item.active .page-link {
+        color: #fff !important;
+        background: linear-gradient(135deg, var(--brand-navy) 0%, var(--brand-coral) 100%) !important;
+    }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const csrfToken = '{{ csrf_token }}';
+    const bulkUpdateUrl = "{% url 'finance_bulk_update_status' %}";
+    const modelType = 'invoice';
+
+    const selectAllRows = document.getElementById('selectAllRows');
+    const rowCheckboxes = document.querySelectorAll('.row-checkbox');
+    const bulkActionsBar = document.getElementById('bulkActionsBar');
+    const selectedCountSpan = document.getElementById('selectedCount');
+    const applyBulkStatusBtn = document.getElementById('applyBulkStatusBtn');
+    const bulkStatusSelect = document.getElementById('bulkStatusSelect');
+
+    function updateBulkActionBar() {
+        const selectedCount = document.querySelectorAll('.row-checkbox:checked').length;
+        if (selectedCount > 0) {
+            bulkActionsBar.classList.remove('d-none');
+            selectedCountSpan.textContent = `${selectedCount} selected`;
+        } else {
+            bulkActionsBar.classList.add('d-none');
+        }
+
+        // Update master checkbox
+        selectAllRows.checked = (selectedCount === rowCheckboxes.length && rowCheckboxes.length > 0);
+    }
+
+    function clearSelection() {
+        selectAllRows.checked = false;
+        rowCheckboxes.forEach(cb => cb.checked = false);
+        updateBulkActionBar();
+    }
+
+    if (selectAllRows) {
+        selectAllRows.addEventListener('change', function () {
+            rowCheckboxes.forEach(cb => cb.checked = this.checked);
+            updateBulkActionBar();
+        });
+    }
+
+    rowCheckboxes.forEach(cb => {
+        cb.addEventListener('change', updateBulkActionBar);
+    });
+
+    if (applyBulkStatusBtn) {
+        applyBulkStatusBtn.addEventListener('click', function () {
+            const newStatus = bulkStatusSelect.value;
+            if (!newStatus) {
+                alert("Please select a status to apply.");
+                return;
+            }
+
+            const selectedIds = Array.from(document.querySelectorAll('.row-checkbox:checked')).map(cb => cb.value);
+
+            if (confirm(`Are you sure you want to update ${selectedIds.length} items to "${newStatus}"?`)) {
+                fetch(bulkUpdateUrl, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': csrfToken
+                    },
+                    body: JSON.stringify({
+                        model_type: modelType,
+                        record_ids: selectedIds,
+                        status: newStatus
+                    })
+                })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            window.location.reload();
+                        } else {
+                            alert("Error updating items: " + (data.error || "Unknown error"));
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error:', error);
+                        alert("A network error occurred.");
+                    });
+            }
+        });
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,1018 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee Exit Portal | MLOPS Solutions</title>
+
+    <!-- Fonts & Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <link rel="stylesheet" type="text/css" href="https://npmcdn.com/flatpickr/dist/themes/airbnb.css">
+
+    <style>
+        :root {
+            --primary-navy: #0f172a;
+            --primary-blue: #3b82f6;
+            --accent-pink: #2563eb;
+            --bg-light: #f8fafc;
+            --text-dark: #1e293b;
+            --text-muted: #64748b;
+            --glass-bg: rgba(255, 255, 255, 0.95);
+            --card-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
+            --gradient: linear-gradient(135deg, var(--primary-navy) 0%, #1e293b 58%, var(--primary-blue) 100%);
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: var(--bg-light);
+            color: var(--text-dark);
+            overflow-x: hidden;
+        }
+
+        /* Hero Section */
+        .hero-banner {
+            background: var(--gradient);
+            padding: 80px 0 160px;
+            text-align: center;
+            color: white;
+            position: relative;
+            clip-path: ellipse(150% 100% at 50% 0%);
+        }
+
+        .hero-banner img {
+            background: white;
+            padding: 10px 20px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+            height: 40px;
+        }
+
+        .hero-banner h1 {
+            font-weight: 800;
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+        }
+
+        .hero-banner p {
+            font-weight: 400;
+            font-size: 1.1rem;
+            opacity: 0.9;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* Main Container */
+        .main-content {
+            margin-top: -100px;
+            position: relative;
+            z-index: 10;
+        }
+
+        /* Cards & Sections */
+        .section-card {
+            background: white;
+            border: none;
+            border-radius: 20px;
+            box-shadow: var(--card-shadow);
+            margin-bottom: 35px;
+            overflow: hidden;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            scroll-margin-top: 100px;
+        }
+
+        .section-header {
+            padding: 24px 30px;
+            background: #fff;
+            border-bottom: 1px solid #f1f5f9;
+            display: flex;
+            align-items: center;
+        }
+
+        .section-header-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            background: rgba(59, 130, 246, 0.05);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary-blue);
+            font-size: 1.25rem;
+            margin-right: 20px;
+        }
+
+        .section-header-title {
+            font-weight: 700;
+            color: var(--primary-navy);
+            margin: 0;
+            font-size: 1.25rem;
+        }
+
+        .section-body {
+            padding: 35px 30px;
+        }
+
+        /* Sticky Sidebar Navigation */
+        .progress-sidebar {
+            position: sticky;
+            top: 30px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: var(--card-shadow);
+            padding: 25px;
+        }
+
+        .progress-nav {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .progress-nav-item {
+            position: relative;
+            padding-left: 30px;
+            margin-bottom: 25px;
+        }
+
+        .progress-nav-item::before {
+            content: '';
+            position: absolute;
+            left: 5px;
+            top: 24px;
+            bottom: -22px;
+            width: 2px;
+            background: #e2e8f0;
+        }
+
+        .progress-nav-item:last-child::before {
+            display: none;
+        }
+
+        .progress-nav-link {
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            color: var(--text-muted);
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .progress-nav-icon {
+            position: absolute;
+            left: 0;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #cbd5e1;
+            border: 2px solid white;
+            box-shadow: 0 0 0 2px #cbd5e1;
+            transition: all 0.3s ease;
+        }
+
+        .progress-nav-item.active .progress-nav-link {
+            color: var(--primary-blue);
+            font-weight: 700;
+        }
+
+        .progress-nav-item.active .progress-nav-icon {
+            background: var(--primary-blue);
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.2);
+        }
+
+        .form-control, .form-select, textarea {
+            border-radius: 10px;
+            padding: 12px 15px;
+            border: 1px solid #cbd5e1;
+            background-color: #fcfcfd;
+            font-size: 0.95rem;
+            transition: all 0.2s ease;
+        }
+
+        .form-control:focus, .form-select:focus, textarea:focus {
+            border-color: var(--primary-blue);
+            background-color: #fff;
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1);
+        }
+
+        .form-label {
+            font-weight: 600;
+            color: var(--text-dark);
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+        }
+
+        .declaration-box {
+            background-color: var(--bg-light);
+            border-left: 4px solid var(--primary-blue);
+            padding: 20px;
+            border-radius: 0 12px 12px 0;
+            margin-bottom: 25px;
+        }
+
+        .pdf-wording {
+            border: 1px solid #e2e8f0;
+            padding: 25px;
+            background: #fafafa;
+            border-radius: 12px;
+            font-size: 0.95rem;
+            line-height: 1.7;
+            text-align: justify;
+            max-height: 350px;
+            overflow-y: auto;
+            margin-bottom: 25px;
+        }
+
+        .preview-signature-box {
+            border: 2px dashed #cbd5e1;
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            background: #f8fafc;
+            min-height: 120px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .signature-preview-img {
+            max-height: 100px;
+            max-width: 250px;
+            mix-blend-mode: multiply;
+        }
+
+        .btn-blue {
+            background: linear-gradient(135deg, var(--primary-blue) 0%, var(--primary-navy) 100%);
+            border: none;
+            color: white;
+            font-weight: 700;
+            padding: 14px 30px;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-blue:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(59, 130, 246, 0.3);
+            color: white;
+        }
+
+        .btn-outline-blue {
+            border: 2px solid var(--primary-blue);
+            background: transparent;
+            color: var(--primary-blue);
+            font-weight: 700;
+            padding: 12px 30px;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-outline-blue:hover {
+            background: var(--primary-blue);
+            color: white;
+        }
+
+        .brand-text-blue {
+            color: var(--primary-blue) !important;
+        }
+
+        .preview-banner {
+            background: var(--primary-navy);
+            color: white;
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Hero Banner -->
+    <div class="hero-banner">
+        <div class="container animate__animated animate__fadeIn">
+            <img src="{% static 'images/mlopslogo.png' %}" alt="MLOPS Logo">
+            <h1>Employee Exit Portal</h1>
+            <p>Please review and complete the exit clearances and certifications below.</p>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="container main-content pb-5">
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        {% if preview %}
+        <div class="preview-banner animate__animated animate__slideInDown shadow-lg">
+            <div>
+                <i class="fas fa-eye me-2 text-warning"></i>
+                <strong>PREVIEW MODE</strong> - You are reviewing a draft of your Exit Form.
+            </div>
+            <form method="POST" action="">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="edit">
+                <!-- Pass back all values to recover form state -->
+                {% for key, val in form_data.items %}
+                    {% if key != 'returned_assets' %}
+                        <input type="hidden" name="{{ key }}" value="{{ val }}">
+                    {% endif %}
+                {% endfor %}
+                {% for asset in form_data.returned_assets %}
+                    <input type="hidden" name="returned_assets[]" value="{{ asset }}">
+                {% endfor %}
+                <button type="submit" class="btn btn-sm btn-outline-light">
+                    <i class="fas fa-pencil-alt me-1"></i> Edit Details
+                </button>
+            </form>
+        </div>
+        {% endif %}
+
+        <div class="row">
+            <!-- Sidebar (Desktop only) -->
+            <div class="col-lg-3 d-none d-lg-block">
+                <div class="progress-sidebar">
+                    <h5 class="fw-bold mb-4 brand-text-blue">Exit Sections</h5>
+                    <ul class="progress-nav">
+                        <li class="progress-nav-item active" id="nav-certification">
+                            <a href="#certification" class="progress-nav-link">
+                                <span class="progress-nav-icon"></span>
+                                End of Service Cert.
+                            </a>
+                        </li>
+                        <li class="progress-nav-item" id="nav-waiver">
+                            <a href="#waiver" class="progress-nav-link">
+                                <span class="progress-nav-icon"></span>
+                                Waiver & No Claims
+                            </a>
+                        </li>
+                        <li class="progress-nav-item" id="nav-disparagement">
+                            <a href="#disparagement" class="progress-nav-link">
+                                <span class="progress-nav-icon"></span>
+                                Lifelong Disparagement
+                            </a>
+                        </li>
+                        {% if employee.is_internal %}
+                        <li class="progress-nav-item" id="nav-interview">
+                            <a href="#interview" class="progress-nav-link">
+                                <span class="progress-nav-icon"></span>
+                                Exit Interview Form
+                            </a>
+                        </li>
+                        {% endif %}
+                        <li class="progress-nav-item" id="nav-proprietary">
+                            <a href="#proprietary" class="progress-nav-link">
+                                <span class="progress-nav-icon"></span>
+                                Proprietary Rights Acknow.
+                            </a>
+                        </li>
+                        <li class="progress-nav-item" id="nav-signature">
+                            <a href="#signature" class="progress-nav-link">
+                                <span class="progress-nav-icon"></span>
+                                Signature & Submit
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Form Body -->
+            <div class="col-lg-9 col-md-12">
+                <form id="exitForm" method="POST" enctype="multipart/form-data" action="">
+                    {% csrf_token %}
+                    
+                    {% if preview %}
+                        <!-- Hidden inputs to submit form values in preview/disabled state -->
+                        {% for key, val in form_data.items %}
+                            {% if key != 'returned_assets' and key != 'signature_base64' %}
+                                <input type="hidden" name="{{ key }}" value="{{ val|default:'' }}">
+                            {% endif %}
+                        {% endfor %}
+                        {% for asset in form_data.returned_assets %}
+                            <input type="hidden" name="returned_assets[]" value="{{ asset }}">
+                        {% endfor %}
+                    {% endif %}
+
+                    <!-- ================= SECTION 1: CERTIFICATION ON END OF SERVICE ================= -->
+                    <div class="section-card" id="certification">
+                        <div class="section-header">
+                            <div class="section-header-icon"><i class="fas fa-certificate"></i></div>
+                            <h3 class="section-header-title">1. Certification on End of Service</h3>
+                        </div>
+                        <div class="section-body">
+                            <div class="pdf-wording">
+                                <strong>CERTIFICATION ON END OF SERVICE</strong><br><br>
+                                By signing this document, I declare that I do not have in my possession, nor have I failed to return,
+                                any trade secrets, or confidential or proprietary information of the company including, but not
+                                limited to, specifications, drawing, blue prints, reproductions, notes, reports, proposals, plans,
+                                customer lists, marketing materials, or other documents or materials, tools equipment or other
+                                property belonging to the company.<br><br>
+                                I further declare that I have compiled, and will continue to comply, with all terms of any
+                                employment, invention, assignment signed by me with the company, including the reporting of
+                                any activities on my part required by any of these agreements.<br><br>
+                                I further agree that in compliance with the above-referenced agreements, I will preserve as
+                                Confidential all proprietary, technical and business information pertaining to the company.<br><br>
+                                I declare the above to be true and correct pursuant to the penalty of perjury of the laws of this state.
+                            </div>
+
+                            <div class="declaration-box">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="cert_agree" required
+                                        {% if preview %}checked{% endif %} {% if preview %}disabled{% endif %}>
+                                    <label class="form-check-label fw-bold text-dark" for="cert_agree">
+                                        I certify and declare that the statements above are true and correct.
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="form-label">Date of Certification</label>
+                                    <input type="date" class="form-control date-picker" name="cert_date" required
+                                        value="{{ form_data.cert_date|default:'' }}" {% if preview %}disabled{% endif %}>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Employee Name</label>
+                                    <input type="text" class="form-control" value="{{ employee.full_name }}" disabled>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ================= SECTION 2: WAIVER CUM NO CLAIMS CERTIFICATE ================= -->
+                    <div class="section-card" id="waiver">
+                        <div class="section-header">
+                            <div class="section-header-icon"><i class="fas fa-balance-scale"></i></div>
+                            <h3 class="section-header-title">2. Waiver cum No Claims Certificate</h3>
+                        </div>
+                        <div class="section-body">
+                            <div class="pdf-wording">
+                                <strong>Waiver cum No Claims Certificate</strong><br><br>
+                                I, the undersigned (to mean and include myself and my legal heirs), hereby waives and releases
+                                you from all claims/grievances (whether monetary or otherwise) made or alleged by me, for or
+                                in connection with my association with MLOPS Solutions Private Limited and/or its present and former affiliates / holding
+                                entities/subsidiaries/shareholders / directors /officers / associates/ representatives/ servants /
+                                agents, directors, if any, either as consultant or in the associate (collectively, ‘MLOPS Group’).<br><br>
+                                I hereby further confirm that I have no claims, actions, causes of action, suits, proceedings,
+                                demands and/or claims for damages, compensation, fees and/or expenses (including for costs,
+                                rents, interest, penalties, attorney’s fees, accounting fees), whether known or unknown and
+                                whether now existing or that may hereafter arise against the MLOPS Group.<br><br>
+                                I agree and confirm that I hereby waive my right (accrued or otherwise) not to proceed with any
+                                complaints, allegations, grievances, etc. against the MLOPS Group in any court, tribunal,
+                                committee or forum in connection with my employment or any association with the MLOPS
+                                Group in any manner whatsoever.
+                            </div>
+
+                            <div class="row g-3 mb-4">
+                                <div class="col-md-6">
+                                    <label class="form-label">Indian PAN No.</label>
+                                    <input type="text" class="form-control {% if pan_error %}is-invalid{% endif %}" name="waiver_pan" required
+                                        value="{{ form_data.waiver_pan|default:employee.pan_number|default:'' }}" {% if preview %}disabled{% endif %}>
+                                    {% if pan_error %}
+                                        <div class="invalid-feedback">Entered PAN number does not match our records. Please verify and try again.</div>
+                                    {% endif %}
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Waiver Date</label>
+                                    <input type="date" class="form-control date-picker" name="waiver_date" required
+                                        value="{{ form_data.waiver_date|default:'' }}" {% if preview %}disabled{% endif %}>
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label">Permanent Address</label>
+                                    <textarea class="form-control" name="waiver_address" rows="3" required
+                                        {% if preview %}disabled{% endif %}>{{ form_data.waiver_address|default:employee.permanent_address|default:'' }}</textarea>
+                                </div>
+                            </div>
+
+                            <div class="declaration-box">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="waiver_agree" required
+                                        {% if preview %}checked{% endif %} {% if preview %}disabled{% endif %}>
+                                    <label class="form-check-label fw-bold text-dark" for="waiver_agree">
+                                        I accept and execute the Waiver cum No Claims Certificate.
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ================= SECTION 3: LIFELONG DISPARAGEMENT ================= -->
+                    <div class="section-card" id="disparagement">
+                        <div class="section-header">
+                            <div class="section-header-icon"><i class="fas fa-comment-slash"></i></div>
+                            <h3 class="section-header-title">3. Lifelong Disparagement</h3>
+                        </div>
+                        <div class="section-body">
+                            <div class="pdf-wording">
+                                <strong>Lifelong Disparagement</strong><br><br>
+                                Any employee or consultant whether part time or full time, whether engaged directly or through
+                                third party, whether past or present, at any time associated with the company or any of its
+                                associates, affiliates or sister concern of the company shall not make any oral or written
+                                statement about the company which is intended or reasonably likely to disparage the Company,
+                                or otherwise degrade the Company’s reputation. Further the Executive agrees not to
+                                intentionally make, or intentionally cause any other Person to make, any public statement that
+                                is intended to criticize or disparage the Company, any of its affiliates, or any of their respective
+                                officers, managers or directors.
+                            </div>
+
+                            <div class="row g-3 mb-4">
+                                <div class="col-md-6">
+                                    <label class="form-label">Associate Full Name Acknowledgment</label>
+                                    <input type="text" class="form-control" name="disparagement_name_ack" required
+                                        placeholder="Type your full name to acknowledge"
+                                        value="{{ form_data.disparagement_name_ack|default:employee.full_name }}" {% if preview %}disabled{% endif %}>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Acknowledge Date</label>
+                                    <input type="date" class="form-control date-picker" name="disparagement_date" required
+                                        value="{{ form_data.disparagement_date|default:'' }}" {% if preview %}disabled{% endif %}>
+                                </div>
+                            </div>
+
+                            <div class="declaration-box">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="disparage_agree" required
+                                        {% if preview %}checked{% endif %} {% if preview %}disabled{% endif %}>
+                                    <label class="form-check-label fw-bold text-dark" for="disparage_agree">
+                                        I acknowledge and accept the terms for lifelong disparagement.
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ================= SECTION 4: EXIT INTERVIEW FORM (INTERNAL ONLY) ================= -->
+                    {% if employee.is_internal %}
+                    <div class="section-card" id="interview">
+                        <div class="section-header">
+                            <div class="section-header-icon"><i class="fas fa-comments"></i></div>
+                            <h3 class="section-header-title">4. Exit Interview Form</h3>
+                        </div>
+                        <div class="section-body">
+                            <p class="text-muted small mb-4">
+                                We want to improve our personnel practices and make our company a better place to work. Your answers will be kept confidential.
+                            </p>
+
+                            <div class="row g-3 mb-4">
+                                <div class="col-md-6">
+                                    <label class="form-label">Designation / Job Title</label>
+                                    <input type="text" class="form-control" value="{{ employee.designation|default:'' }}" disabled>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Department</label>
+                                    <input type="text" class="form-control" name="department" value="{{ form_data.department|default:'' }}" required {% if preview %}disabled{% endif %}>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Hire Date</label>
+                                    <input type="text" class="form-control" value="{{ employee.date_of_joining|date:'d/m/Y' }}" disabled>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Separation Date</label>
+                                    <input type="text" class="form-control" value="{{ session.last_working_day|date:'d/m/Y' }}" disabled>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Interview Date</label>
+                                    <input type="date" class="form-control date-picker" name="interview_date" required
+                                        value="{{ form_data.interview_date|default:'' }}" {% if preview %}disabled{% endif %}>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Reason for leaving (Voluntary/Involuntary)</label>
+                                    <select class="form-select" name="interview_reason" required {% if preview %}disabled{% endif %}>
+                                        <option value="">-- Select --</option>
+                                        <option value="Voluntary" {% if form_data.interview_reason == 'Voluntary' %}selected{% endif %}>Voluntary</option>
+                                        <option value="Involuntary" {% if form_data.interview_reason == 'Involuntary' %}selected{% endif %}>Involuntary</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <h5 class="fw-bold mb-3 brand-text-blue mt-4"><i class="fas fa-laptop-house me-2"></i>Return of Company Assets Checklist</h5>
+                            <div class="row g-3 mb-4">
+                                <div class="col-12">
+                                    <div class="row">
+                                        <div class="col-md-3 col-sm-6 mb-2">
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="checkbox" name="returned_assets[]" value="Keys" id="asset_1"
+                                                    {% if form_data.returned_assets and 'Keys' in form_data.returned_assets %}checked{% endif %} {% if preview %}disabled{% endif %}>
+                                                <label class="form-check-label text-dark" for="asset_1">Keys</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-3 col-sm-6 mb-2">
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="checkbox" name="returned_assets[]" value="Credit card" id="asset_2"
+                                                    {% if form_data.returned_assets and 'Credit card' in form_data.returned_assets %}checked{% endif %} {% if preview %}disabled{% endif %}>
+                                                <label class="form-check-label text-dark" for="asset_2">Credit Card</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-3 col-sm-6 mb-2">
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="checkbox" name="returned_assets[]" value="ID Card" id="asset_3"
+                                                    {% if form_data.returned_assets and 'ID Card' in form_data.returned_assets %}checked{% endif %} {% if preview %}disabled{% endif %}>
+                                                <label class="form-check-label text-dark" for="asset_3">ID Card</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-3 col-sm-6 mb-2">
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="checkbox" name="returned_assets[]" value="Building Pass" id="asset_4"
+                                                    {% if form_data.returned_assets and 'Building Pass' in form_data.returned_assets %}checked{% endif %} {% if preview %}disabled{% endif %}>
+                                                <label class="form-check-label text-dark" for="asset_4">Building Pass</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-3 col-sm-6 mb-2">
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="checkbox" name="returned_assets[]" value="Company Documents" id="asset_5"
+                                                    {% if form_data.returned_assets and 'Company Documents' in form_data.returned_assets %}checked{% endif %} {% if preview %}disabled{% endif %}>
+                                                <label class="form-check-label text-dark" for="asset_5">Company Documents</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-3 col-sm-6 mb-2">
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="checkbox" name="returned_assets[]" value="Company Equipment" id="asset_6"
+                                                    {% if form_data.returned_assets and 'Company Equipment' in form_data.returned_assets %}checked{% endif %} {% if preview %}disabled{% endif %}>
+                                                <label class="form-check-label text-dark" for="asset_6">Company Equipment</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-3 col-sm-6 mb-2">
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="checkbox" name="returned_assets[]" value="Laptop" id="asset_7"
+                                                    {% if form_data.returned_assets and 'Laptop' in form_data.returned_assets %}checked{% endif %} {% if preview %}disabled{% endif %}>
+                                                <label class="form-check-label text-dark" for="asset_7">Laptop</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-3 col-sm-6 mb-2">
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="checkbox" name="returned_assets[]" value="Other Company Property" id="asset_8"
+                                                    {% if form_data.returned_assets and 'Other Company Property' in form_data.returned_assets %}checked{% endif %} {% if preview %}disabled{% endif %}>
+                                                <label class="form-check-label text-dark" for="asset_8">Other Company Property</label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <h5 class="fw-bold mb-3 brand-text-blue mt-4"><i class="fas fa-question-circle me-2"></i>Exit Interview Questions</h5>
+                            
+                            <div class="mb-4">
+                                <label class="form-label fw-bold">1. Did you feel enough trained and oriented for your job?</label>
+                                <textarea class="form-control" name="q1" rows="2" required {% if preview %}disabled{% endif %}>{{ form_data.q1|default:'' }}</textarea>
+                            </div>
+
+                            <div class="mb-4">
+                                <label class="form-label fw-bold">2. Did you feel that you were treated with respect & responsibility by co-employees and Management?</label>
+                                <textarea class="form-control" name="q2" rows="2" required {% if preview %}disabled{% endif %}>{{ form_data.q2|default:'' }}</textarea>
+                            </div>
+
+                            <div class="mb-4">
+                                <label class="form-label fw-bold">3. Do you feel that you could have done your job better if you were provided different or better resources? What resources would you have needed?</label>
+                                <textarea class="form-control" name="q3" rows="2" required {% if preview %}disabled{% endif %}>{{ form_data.q3|default:'' }}</textarea>
+                            </div>
+
+                            <div class="mb-4">
+                                <label class="form-label fw-bold">4. Did you feel free to discuss suggestions or problems with your supervisor or manager?</label>
+                                <textarea class="form-control" name="q4" rows="2" required {% if preview %}disabled{% endif %}>{{ form_data.q4|default:'' }}</textarea>
+                            </div>
+
+                            <div class="mb-4">
+                                <label class="form-label fw-bold">5. Did your supervisor or manager provide you with clear instructions and expectations?</label>
+                                <textarea class="form-control" name="q5" rows="2" required {% if preview %}disabled{% endif %}>{{ form_data.q5|default:'' }}</textarea>
+                            </div>
+
+                            <div class="mb-4">
+                                <label class="form-label fw-bold">6. Did any employee given preferential treatment or discriminated against?</label>
+                                <textarea class="form-control" name="q6" rows="2" required {% if preview %}disabled{% endif %}>{{ form_data.q6|default:'' }}</textarea>
+                            </div>
+
+                            <div class="mb-4">
+                                <label class="form-label fw-bold">7. Did you witness or have knowledge of any unethical or illegal acts or practices engaged in by any employees of this company?</label>
+                                <textarea class="form-control" name="q7" rows="2" required {% if preview %}disabled{% endif %}>{{ form_data.q7|default:'' }}</textarea>
+                            </div>
+
+                            <div class="mb-4">
+                                <label class="form-label fw-bold">8. Do you have any suggestions for improving company management?</label>
+                                <textarea class="form-control" name="q8" rows="2" required {% if preview %}disabled{% endif %}>{{ form_data.q8|default:'' }}</textarea>
+                            </div>
+
+                            <div class="mb-4">
+                                <label class="form-label fw-bold">9. Do you have any suggestions for improving the quality of our goods and services?</label>
+                                <textarea class="form-control" name="q9" rows="2" required {% if preview %}disabled{% endif %}>{{ form_data.q9|default:'' }}</textarea>
+                            </div>
+
+                            <div class="mb-4">
+                                <label class="form-label fw-bold">10. Were the working conditions satisfactory? Was your pay adequate?</label>
+                                <textarea class="form-control" name="q10" rows="2" required {% if preview %}disabled{% endif %}>{{ form_data.q10|default:'' }}</textarea>
+                            </div>
+
+                            <div class="mb-4">
+                                <label class="form-label fw-bold">11. Do you have any suggestions for improving communication in this company?</label>
+                                <textarea class="form-control" name="q11" rows="2" required {% if preview %}disabled{% endif %}>{{ form_data.q11|default:'' }}</textarea>
+                            </div>
+
+                            <div class="mb-4">
+                                <label class="form-label fw-bold">12. Do you have any suggestions for improving customer's relations in this company?</label>
+                                <textarea class="form-control" name="q12" rows="2" required {% if preview %}disabled{% endif %}>{{ form_data.q12|default:'' }}</textarea>
+                            </div>
+
+                            <div class="mb-4">
+                                <label class="form-label fw-bold">13. Do you have any suggestions for improving employee motivation in this company?</label>
+                                <textarea class="form-control" name="q13" rows="2" required {% if preview %}disabled{% endif %}>{{ form_data.q13|default:'' }}</textarea>
+                            </div>
+
+                            <div class="mb-4">
+                                <label class="form-label fw-bold">14. Do you have a new job that you expect to begin within the next few weeks? With whom? What does that company offer you that this company didn't?</label>
+                                <textarea class="form-control" name="q14" rows="2" required {% if preview %}disabled{% endif %}>{{ form_data.q14|default:'' }}</textarea>
+                            </div>
+
+                            <div class="mb-4">
+                                <label class="form-label fw-bold">15. Do you feel your training was adequate?</label>
+                                <textarea class="form-control" name="q15" rows="2" required {% if preview %}disabled{% endif %}>{{ form_data.q15|default:'' }}</textarea>
+                            </div>
+
+                            <div class="mb-4">
+                                <label class="form-label fw-bold">16. Would You consider coming back to the company?</label>
+                                <textarea class="form-control" name="q16" rows="2" required {% if preview %}disabled{% endif %}>{{ form_data.q16|default:'' }}</textarea>
+                            </div>
+
+                            <div class="mb-4">
+                                <label class="form-label fw-bold">17. Are security arrangements appropriate in the company? Could they be improved?</label>
+                                <textarea class="form-control" name="q17" rows="2" required {% if preview %}disabled{% endif %}>{{ form_data.q17|default:'' }}</textarea>
+                            </div>
+
+                            <div class="pdf-wording">
+                                I have returned, or arranged for the return of, all company property, including, but not limited
+                                to, computers, software, documents, financial records, personnel files, equipment and tools,
+                                vehicles, credit cards, keys, security cards, parking passes, works in progress, client or
+                                customers lists, books, resource materials, and confidential or trade secret items.
+                            </div>
+
+                            <div class="declaration-box">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="interview_agree" required
+                                        {% if preview %}checked{% endif %} {% if preview %}disabled{% endif %}>
+                                    <label class="form-check-label fw-bold text-dark" for="interview_agree">
+                                        I certify that I have returned all company property as stated above.
+                                    </label>
+                                </div>
+                            </div>
+
+                            <h5 class="fw-bold mb-3 brand-text-blue mt-4"><i class="fas fa-user-tie me-2"></i>Interview Admin Details (Completed by HR)</h5>
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="form-label">Interviewer Name</label>
+                                    <input type="text" class="form-control" name="interview_done_by_name"
+                                        value="{{ form_data.interview_done_by_name|default:'' }}" {% if preview %}disabled{% endif %}>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Interviewer Title</label>
+                                    <input type="text" class="form-control" name="interview_done_by_title"
+                                        value="{{ form_data.interview_done_by_title|default:'' }}" {% if preview %}disabled{% endif %}>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Interviewer Department</label>
+                                    <input type="text" class="form-control" name="interview_done_by_dept"
+                                        value="{{ form_data.interview_done_by_dept|default:'' }}" {% if preview %}disabled{% endif %}>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Interview Form Completion Date</label>
+                                    <input type="date" class="form-control date-picker" name="interview_done_by_date"
+                                        value="{{ form_data.interview_done_by_date|default:'' }}" {% if preview %}disabled{% endif %}>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <!-- ================= SECTION 5: PROPRIETARY RIGHTS ACKNOWLEDGMENT ================= -->
+                    <div class="section-card" id="proprietary">
+                        <div class="section-header">
+                            <div class="section-header-icon"><i class="fas fa-file-signature"></i></div>
+                            <h3 class="section-header-title">{% if employee.is_internal %}5.{% else %}4.{% endif %} Proprietary Rights Acknowledgment</h3>
+                        </div>
+                        <div class="section-body">
+                            <div class="pdf-wording">
+                                <strong>PROPRIETARY RIGHTS ACKNOWLEDGMENT UPON RESIGNATION & DISCONTINUANCE OF SERVICE</strong><br><br>
+                                As a former associate, you hereby acknowledge and agree:<br><br>
+                                1. Through the course of your employment with the Company, you have been involved in and
+                                contributed to the development of certain items that are proprietary to the company and have
+                                been exposed to certain information that is proprietary and of strategic and operational
+                                advantage of the Company.<br><br>
+                                These items may have included items that are Copyrightable, subject to trademark
+                                protection, trade secrets, confidential, subject to patent protection or otherwise considered by
+                                the company to be proprietary in nature. They include things such as Business and marketing
+                                plans, advertising, computer programs and source code, databases and database engines, logos,
+                                websites, system documentation, computer algorithms, data enhancement and improvement,
+                                training programs, customer inquiries and complaints, modification reports, customer lists and
+                                other information and materials that are of strategic importance of the company. These items are all assets of the company.<br><br>
+                                2. You acknowledge and agree that your contribution to the development of all proprietary
+                                information of the company was done in the course and within the scope of your employment
+                                and that all work product arising and resulting from your efforts is the property of the Company.<br><br>
+                                3. You acknowledge that the employment, confidentiality, or other agreements you signed, state that all such work product is the proprietary property of the Company.<br><br>
+                                4. You acknowledge and agree that all of the work product that you developed or contributed to,
+                                directly or indirectly, during your time of employment with the Company, were “works made for
+                                hire” as defined in the Indian Copyright Act and as such the company will be deemed as the
+                                “author” of such work product for Copyright Law purposes.<br><br>
+                                5. Upon your end of service, you must refrain from any use, disclosure or exploitation of all
+                                proprietary information of the company, including such proprietary information that was
+                                developed through your efforts.<br><br>
+                                6. Mutual Non-Disparagement: Neither the Company nor Executive shall make any oral or written
+                                statement about the other party which is intended or reasonably likely to disparage the other
+                                party, or otherwise degrade the other party’s reputation.<br><br>
+                                7. Prior to departing from the Company facilities, you shall turn over all items in your possession
+                                that contain any proprietary information of the Company. By executing in the space provided
+                                below you certify, acknowledge, agree, represent and warrant that all items containing any
+                                proprietary information of the Company have been delivered to the company and that you are
+                                no longer in possession of any such materials.<br><br>
+                                8. After working at MLOPS Solutions Private Limited., for a period of 3 (Three) years from the end
+                                of service of your employment, you will not induce or attempt to influence directly or indirectly,
+                                any employee at MLOPS Solutions Private Limited to terminate his/her
+                                employment/employment with MLOPS Solutions Private Limited. or to
+                                work for you or any other person or entity.<br><br>
+                                9. You acknowledge and agree that all Company proprietary information is of substantial value
+                                and strategic importance to the company and that disclosure or use of the same will cause
+                                irreparable injury to the company and its prospects.
+                            </div>
+
+                            <div class="row g-3 mb-4">
+                                <div class="col-md-6">
+                                    <label class="form-label">Agreement Effective Date</label>
+                                    <input type="date" class="form-control date-picker" name="proprietary_date" required
+                                        value="{{ form_data.proprietary_date|default:'' }}" {% if preview %}disabled{% endif %}>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Name of Associate</label>
+                                    <input type="text" class="form-control" value="{{ employee.full_name }}" disabled>
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label">Address of Associate</label>
+                                    <textarea class="form-control" name="proprietary_address" rows="3" required
+                                        {% if preview %}disabled{% endif %}>{{ form_data.proprietary_address|default:employee.permanent_address|default:'' }}</textarea>
+                                </div>
+                            </div>
+
+                            <div class="declaration-box mb-3">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="prop_ack_conf" id="prop_ack_conf" required
+                                        {% if preview %}checked{% endif %} {% if preview %}disabled{% endif %}>
+                                    <label class="form-check-label fw-bold text-dark" for="prop_ack_conf">
+                                        I acknowledge and agree that I have previously entered into restrictions and understand they continue indefinitely.
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div class="declaration-box">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="prop_solicit_conf" id="prop_solicit_conf" required
+                                        {% if preview %}checked{% endif %} {% if preview %}disabled{% endif %}>
+                                    <label class="form-check-label fw-bold text-dark" for="prop_solicit_conf">
+                                        I acknowledge and agree to the 3-year non-solicitation term.
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ================= SECTION 6: SIGNATURE & SUBMISSION ================= -->
+                    <div class="section-card" id="signature">
+                        <div class="section-header">
+                            <div class="section-header-icon"><i class="fas fa-pen-fancy"></i></div>
+                            <h3 class="section-header-title">Signature & Submission</h3>
+                        </div>
+                        <div class="section-body">
+                            <div class="row g-4 align-items-center">
+                                <div class="col-md-6">
+                                    <label class="form-label fw-bold">Upload Your Signature Image</label>
+                                    {% if not preview %}
+                                    <input type="file" class="form-control" name="signature_file" id="sig_upload" accept="image/*"
+                                        {% if not form_data.signature_base64 %}required{% endif %} onchange="handleSigPreview(this)">
+                                    <span class="text-muted small mt-1 d-block"><i class="fas fa-info-circle me-1"></i>Please sign on white paper and upload a clear picture.</span>
+                                    {% endif %}
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-bold d-block text-center">Signature Preview</label>
+                                    <div class="preview-signature-box">
+                                        <img id="sig_preview_img" class="signature-preview-img"
+                                            src="{{ form_data.signature_base64|default:'' }}"
+                                            alt="No Signature Uploaded"
+                                            style="{% if not form_data.signature_base64 %}display:none;{% endif %}">
+                                        <span id="sig_preview_placeholder" class="text-muted"
+                                            style="{% if form_data.signature_base64 %}display:none;{% endif %}">
+                                            <i class="fas fa-file-image fa-2x mb-2 d-block"></i>
+                                            Your signature will appear here.
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Keep track of signature data across preview states -->
+                            <input type="hidden" name="existing_sig_base64" id="existing_sig_base64" value="{{ form_data.signature_base64|default:'' }}">
+
+                            <div class="text-center mt-5 pt-3 border-top">
+                                {% if not preview %}
+                                    <button type="submit" class="btn btn-blue px-5 py-3" name="action" value="preview">
+                                        Preview Form <i class="fas fa-eye ms-2"></i>
+                                    </button>
+                                {% else %}
+                                    <div class="d-flex justify-content-center gap-3">
+                                        <button type="submit" class="btn btn-outline-blue" name="action" value="edit">
+                                            <i class="fas fa-pencil-alt me-2"></i> Edit Form
+                                        </button>
+                                        <button type="submit" class="btn btn-blue px-5" name="action" value="save">
+                                            Submit Exit Form <i class="fas fa-check-double ms-2"></i>
+                                        </button>
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <script>
+        $(document).ready(function () {
+            flatpickr(".date-picker", {
+                dateFormat: "Y-m-d",
+                allowInput: true,
+                altInput: true,
+                altFormat: "d/m/Y",
+                disableMobile: "true",
+                monthSelectorType: "dropdown",
+                yearSelectorType: "dropdown",
+                animate: true,
+                prevArrow: "<i class='fas fa-chevron-left'></i>",
+                nextArrow: "<i class='fas fa-chevron-right'></i>"
+            });
+
+            // Active section highlighting on scroll
+            $(window).scroll(function () {
+                var scrollDistance = $(window).scrollTop() + 150;
+                $('.section-card, #signature').each(function (i) {
+                    if ($(this).position().top <= scrollDistance) {
+                        var id = $(this).attr('id');
+                        $('.progress-nav-item').removeClass('active');
+                        $('#nav-' + id).addClass('active');
+                    }
+                });
+            }).scroll();
+        });
+
+        function handleSigPreview(input) {
+            let errorDiv = document.getElementById('sig_upload_error');
+            if (!errorDiv) {
+                errorDiv = document.createElement('div');
+                errorDiv.id = 'sig_upload_error';
+                errorDiv.style.color = '#ef4444';
+                errorDiv.style.fontSize = '0.85rem';
+                errorDiv.style.marginTop = '4px';
+                input.parentNode.insertBefore(errorDiv, input.nextSibling);
+            }
+            if (input.files && input.files[0]) {
+                var file = input.files[0];
+                var allowedTypes = ['image/png', 'image/jpeg', 'image/jpg', 'image/gif', 'image/bmp', 'image/webp'];
+                if (!allowedTypes.includes(file.type)) {
+                    errorDiv.innerHTML = '<i class="fas fa-exclamation-circle"></i> Please upload an image file format for the signature.';
+                    errorDiv.style.display = 'block';
+                    input.classList.add('is-invalid');
+                    input.value = '';
+                    return;
+                }
+                errorDiv.style.display = 'none';
+                input.classList.remove('is-invalid');
+                var reader = new FileReader();
+                reader.onload = function (e) {
+                    var dataUrl = e.target.result;
+                    document.getElementById('sig_preview_img').src = dataUrl;
+                    document.getElementById('sig_preview_img').style.display = 'block';
+                    document.getElementById('sig_preview_placeholder').style.display = 'none';
+                    document.getElementById('existing_sig_base64').value = dataUrl;
+                }
+                reader.readAsDataURL(file);
+            }
+        }
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>

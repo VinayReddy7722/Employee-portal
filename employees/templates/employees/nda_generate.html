@@ -1,0 +1,43 @@
+{% extends 'employees/base.html' %}
+
+{% block content %}
+<div class="container mt-5">
+    <h2>Generate NDA Link</h2>
+    <p>Enter the employee details to generate a unique NDA signing link. This link will be valid for 7 days.</p>
+    
+    <div class="card p-4">
+        <form method="POST">
+            {% csrf_token %}
+            <div class="row">
+                <div class="col-md-12 mb-3">
+                    <label for="email" class="form-label">Employee Email Address</label>
+                    <input type="email" class="form-control" id="email" name="email" required placeholder="employee@example.com" value="{{ email|default:'' }}">
+                    <small class="text-muted">Name, Designation, and Date of Joining will be automatically fetched from the employee record.</small>
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary"><i class="fas fa-file-signature me-2"></i>Generate NDA Link</button>
+        </form>
+        
+        {% if link %}
+        <div class="mt-4 alert alert-success">
+            <h5><i class="fas fa-check-circle me-2"></i>Link Generated Successfully</h5>
+            <p>Share this NDA link with <strong>{{ name }}</strong> ({{ email }}):</p>
+            <div class="input-group">
+                <input type="text" class="form-control" id="ndaLink" value="{{ link }}" readonly>
+                <button class="btn btn-outline-secondary" type="button" onclick="copyLink()"><i class="fas fa-copy me-1"></i>Copy</button>
+            </div>
+        </div>
+        
+        <script>
+        function copyLink() {
+            var copyText = document.getElementById("ndaLink");
+            copyText.select();
+            copyText.setSelectionRange(0, 99999);
+            navigator.clipboard.writeText(copyText.value);
+            alert("Copied the link: " + copyText.value);
+        }
+        </script>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

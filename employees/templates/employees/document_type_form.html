@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">{{ action }} Document Type</h5>
+                    <small class="text-muted">Employee: {{ employee.first_name }} {{ employee.last_name }}</small>
+                </div>
+                <div class="card-body">
+                    <form method="post" novalidate class="row g-3">
+                        {% csrf_token %}
+                        
+                        <div class="col-12">
+                            <label class="form-label">Document Type</label>
+                            <div class="input-group">
+                                {{ form.type_name }}
+                                <button class="btn btn-outline-secondary" type="button" id="searchBtn">
+                                    <i class="fas fa-search"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="col-12 mt-3">
+                            <button type="submit" class="btn btn-primary">{{ action }}</button>
+                            <a href="{% url 'employee_dashboard' employee.pk %}#documents" class="btn btn-secondary">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const searchInput = document.getElementById('id_type_name');
+    const searchBtn = document.getElementById('searchBtn');
+
+    searchBtn.addEventListener('click', function() {
+        // You can add search functionality here
+        const searchTerm = searchInput.value;
+        // Example: Filter document types based on search term
+    });
+
+    searchInput.addEventListener('keyup', function(e) {
+        if (e.key === 'Enter') {
+            searchBtn.click();
+        }
+    });
+});
+</script>
+{% endblock %} 

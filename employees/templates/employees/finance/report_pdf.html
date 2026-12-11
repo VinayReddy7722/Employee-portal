@@ -1,0 +1,636 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Finance Report - {{ report_type|title }}</title>
+    <style>
+        @page {
+            size: A4 portrait;
+            margin: 2cm 1.2cm 2cm 1.2cm;
+
+            @frame footer {
+                -pdf-frame-content: footerContent;
+                bottom: 1cm;
+                margin-left: 1.2cm;
+                margin-right: 1.2cm;
+                height: 1cm;
+            }
+        }
+
+        body {
+            font-family: 'Helvetica', 'Arial', sans-serif;
+            font-size: 11pt;
+            color: #334155;
+            line-height: 1.5;
+        }
+
+        h1,
+        h2,
+        h3 {
+            color: #1e3a8a;
+            margin: 0 0 10px 0;
+            padding: 0;
+        }
+
+        .section-title {
+            margin-top: 8px;
+            margin-bottom: 10px;
+            font-size: 16pt;
+        }
+
+        /* Header Layout using Tables */
+        .header-table {
+            width: 100%;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #1e3a8a;
+            padding-bottom: 15px;
+        }
+
+        .header-title {
+            font-size: 26pt;
+            font-weight: bold;
+            color: #1e3a8a;
+            vertical-align: middle;
+        }
+
+        .header-meta {
+            text-align: right;
+            font-size: 10pt;
+            color: #64748b;
+            vertical-align: bottom;
+        }
+
+        /* Info Section */
+        .info-table {
+            width: 100%;
+            margin-bottom: 30px;
+        }
+
+        .info-label {
+            font-weight: bold;
+            color: #475569;
+            width: 120px;
+        }
+
+        /* Summary Boxes Layout */
+        .summary-container {
+            width: 100%;
+            background-color: #f8fafc;
+            border: 1px solid #e2e8f0;
+            margin-bottom: 30px;
+            padding: 15px;
+        }
+
+        .summary-table {
+            width: 100%;
+        }
+
+        .summary-item {
+            text-align: center;
+            border-right: 1px solid #e2e8f0;
+            padding: 10px;
+            width: 25%;
+        }
+
+        .summary-item.last {
+            border-right: none;
+        }
+
+        .summary-value {
+            font-size: 18pt;
+            font-weight: bold;
+            color: #1e3a8a;
+            margin-bottom: 5px;
+        }
+
+        .summary-value.positive {
+            color: #15803d;
+        }
+
+        .summary-value.negative {
+            color: #b91c1c;
+        }
+
+        .summary-label {
+            font-size: 9pt;
+            color: #64748b;
+            text-transform: uppercase;
+        }
+
+        /* Data Tables */
+        .data-table {
+            width: 100%;
+            max-width: 100%;
+            table-layout: auto;
+            border-collapse: collapse;
+            margin-bottom: 30px;
+            font-size: 8pt;
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+        }
+
+        .data-table th,
+        .data-table td {
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+            word-break: break-word;
+            white-space: normal;
+            line-height: 1.2;
+        }
+
+        .data-table th {
+            background-color: #f1f5f9;
+            color: #1e3a8a;
+            font-weight: bold;
+            text-transform: uppercase;
+            font-size: 8pt;
+            padding: 6px;
+            text-align: left;
+            border-bottom: 2px solid #cbd5e1;
+        }
+
+        .data-table td {
+            padding: 6px;
+            border-bottom: 1px solid #e2e8f0;
+            vertical-align: middle;
+            font-size: 8pt;
+        }
+
+        .data-table tr:nth-child(even) td {
+            background-color: #f8fafc;
+        }
+
+        .amount {
+            text-align: right;
+            font-weight: bold;
+            white-space: normal;
+        }
+
+        .data-table th.amount {
+            text-align: right;
+            white-space: normal;
+        }
+
+        .data-table th.description,
+        .data-table td.description {
+            width: 30%;
+            word-break: break-word;
+        }
+
+        .data-table th.client,
+        .data-table td.client {
+            width: 18%;
+            word-break: break-word;
+        }
+
+        .data-table th.category,
+        .data-table td.category {
+            width: 14%;
+            word-break: break-word;
+        }
+
+        .data-table th.date,
+        .data-table td.date {
+            width: 16%;
+            text-align: left;
+        }
+
+        .data-table th.amount,
+        .data-table td.amount {
+            width: auto;
+            white-space: normal;
+            text-align: center;
+        }
+
+        .receivables-table {
+            table-layout: fixed;
+        }
+
+        .receivables-table th,
+        .receivables-table td {
+            overflow-wrap: anywhere;
+            word-break: break-word;
+        }
+
+        .receivables-table th.amount,
+        .receivables-table td.amount {
+            text-align: center;
+        }
+
+        .receivables-table td.amount {
+            white-space: nowrap;
+        }
+
+        .amount-left {
+            text-align: center;
+            padding: 0 6px;
+        }
+
+        .data-table th.status,
+        .data-table td.status {
+            width: 10%;
+            text-align: center;
+            padding-left: 0;
+        }
+
+        .status-cell {
+            text-align: center;
+            padding-left: 0;
+        }
+
+        .data-table tfoot th {
+            background-color: #e2e8f0;
+            color: #1e3a8a;
+            font-weight: bold;
+            padding: 12px 10px;
+            border-top: 2px solid #94a3b8;
+        }
+
+        /* Status Colors */
+        .status-paid,
+        .status-reimbursed,
+        .status-received {
+            color: #15803d;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        .status-pending {
+            color: #d97706;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        .status-overdue,
+        .status-rejected {
+            color: #b91c1c;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        /* Additional status column helpers */
+        .status-col {
+            text-align: center;
+        }
+
+        .status-cell {
+            text-align: center;
+        }
+
+        /* Footer */
+        #footerContent {
+            text-align: center;
+            font-size: 9pt;
+            color: #94a3b8;
+            border-top: 1px solid #e2e8f0;
+            padding-top: 10px;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Footer Frame Content -->
+    <div id="footerContent">
+        <table style="width: 100%;">
+            <tr>
+                <td style="text-align: left; width: 33%;">Generated by ERMS</td>
+                <td style="text-align: center; width: 33%;">Page <pdf:pagenumber> of <pdf:pagecount>
+                </td>
+                <td style="text-align: right; width: 33%;">{{ generated_at|date:"M j, Y" }}</td>
+            </tr>
+        </table>
+    </div>
+
+    <!-- Header -->
+    <table class="header-table">
+        <tr>
+            <td class="header-title">FINANCIAL REPORT</td>
+            <td class="header-meta">
+                <strong>Date:</strong> {{ generated_at|date:"F j, Y" }}<br>
+                {% if start_date and end_date %}
+                <strong>Period:</strong> {{ start_date|date:"M j, Y" }} - {{ end_date|date:"M j, Y" }}
+                {% endif %}
+            </td>
+        </tr>
+    </table>
+
+
+
+    {% if report_type == 'summary' %}
+    <!-- Financial Summary -->
+    <div class="summary-container">
+        <table class="summary-table">
+            <tr>
+                <td class="summary-item">
+                    <div class="summary-value">Rs. {{ total_revenue|floatformat:2 }}</div>
+                    <div class="summary-label">Total Invoiced</div>
+                </td>
+                <td class="summary-item">
+                    <div class="summary-value">Rs. {{ total_expenses|floatformat:2 }}</div>
+                    <div class="summary-label">Total Expenses</div>
+                </td>
+                <td class="summary-item">
+                    <div class="summary-value">Rs. {{ total_compliance|floatformat:2 }}</div>
+                    <div class="summary-label">Compliance</div>
+                </td>
+                <td class="summary-item last">
+                    <div class="summary-value {% if net_profit >= 0 %}positive{% else %}negative{% endif %}">
+                        Rs. {{ net_profit|floatformat:2 }}
+                    </div>
+                    <div class="summary-label">Net Profit/Loss</div>
+                </td>
+            </tr>
+        </table>
+    </div>
+    {% endif %}
+
+    {% if report_type == 'revenue' %}
+    <h2>Invoice Details</h2>
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Invoice Number</th>
+                <th>Client</th>
+                <th>Issue Date</th>
+                <th>Due Date</th>
+                <th>Status</th>
+                <th class="amount">Taxable</th>
+                <th class="amount">GST (18%)</th>
+                <th class="amount">Total</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for invoice in invoices %}
+            <tr>
+                <td><strong>{{ invoice.invoice_number }}</strong></td>
+                <td>{{ invoice.client.company_name }}</td>
+                <td>{{ invoice.issue_date|date:"M j, Y" }}</td>
+                <td>{{ invoice.due_date|date:"M j, Y" }}</td>
+                <td class="status-{{ invoice.status }}">{{ invoice.get_status_display }}</td>
+                <td class="amount">Rs. {{ invoice.amount|floatformat:2 }}</td>
+                <td class="amount">Rs. {{ invoice.gst_amount|floatformat:2 }}</td>
+                <td class="amount">Rs. {{ invoice.total_amount|floatformat:2 }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+        <tfoot>
+            <tr>
+                <th colspan="7" style="text-align: right;">Total Invoiced (incl. GST)</th>
+                <th class="amount">Rs. {{ total_revenue|floatformat:2 }}</th>
+            </tr>
+        </tfoot>
+    </table>
+    {% endif %}
+
+    {% if report_type == 'expenses' %}
+    <h2>Expense Details</h2>
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Employee</th>
+                <th>Category</th>
+                <th>Description</th>
+                <th>Date</th>
+                <th>Status</th>
+                <th class="amount">Amount</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for expense in expenses %}
+            <tr>
+                <td><strong>{{ expense.employee.full_name }}</strong></td>
+                <td>{{ expense.category.name }}</td>
+                <td>{{ expense.description|truncatechars:40 }}</td>
+                <td>{{ expense.expense_date|date:"M j, Y" }}</td>
+                <td class="status-{{ expense.status }}">{{ expense.get_status_display }}</td>
+                <td class="amount">Rs. {{ expense.amount|floatformat:2 }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+        <tfoot>
+            <tr>
+                <th colspan="5" style="text-align: right;">Total Expenses</th>
+                <th class="amount">Rs. {{ total_expenses|floatformat:2 }}</th>
+            </tr>
+        </tfoot>
+    </table>
+    {% endif %}
+
+    {% if report_type == 'compliance' %}
+    <h2>Compliance Payments</h2>
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Payment Type</th>
+                <th>Description</th>
+                <th>Due Date</th>
+                <th>Payment Date</th>
+                <th>Status</th>
+                <th class="amount">Amount</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for payment in payments %}
+            <tr>
+                <td><strong>{{ payment.get_payment_type_display }}</strong></td>
+                <td>{{ payment.description|truncatechars:40 }}</td>
+                <td>{{ payment.due_date|date:"M j, Y" }}</td>
+                <td>
+                    {% if payment.payment_date %}
+                    {{ payment.payment_date|date:"M j, Y" }}
+                    {% else %}
+                    -
+                    {% endif %}
+                </td>
+                <td class="status-{{ payment.status }}">{{ payment.get_status_display }}</td>
+                <td class="amount">Rs. {{ payment.amount|floatformat:2 }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+        <tfoot>
+            <tr>
+                <th colspan="5" style="text-align: right;">Total Compliance</th>
+                <th class="amount">Rs. {{ total_compliance|floatformat:2 }}</th>
+            </tr>
+        </tfoot>
+    </table>
+    {% endif %}
+
+    {% if report_type == 'salary' %}
+    <h2>Salary Expense Details</h2>
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Employee</th>
+                <th>Month/Year</th>
+                <th class="amount">Basic</th>
+                <th class="amount">Allowances</th>
+                <th class="amount">Deductions</th>
+                <th class="amount">Net Salary</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for payslip in payslips %}
+            <tr>
+                <td><strong>{{ payslip.employee.full_name }}</strong></td>
+                <td>{{ payslip.month|stringformat:"02d" }}/{{ payslip.year }}</td>
+                <td class="amount">Rs. {{ payslip.basic_salary|floatformat:2 }}</td>
+                <td class="amount">Rs. {{ payslip.allowances|floatformat:2 }}</td>
+                <td class="amount">Rs. {{ payslip.deductions|floatformat:2 }}</td>
+                <td class="amount" style="color: #1e3a8a;">Rs. {{ payslip.net_salary|floatformat:2 }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+        <tfoot>
+            <tr>
+                <th colspan="5" style="text-align: right;">Total Salary Expenses</th>
+                <th class="amount">Rs. {{ total_salary|floatformat:2 }}</th>
+            </tr>
+        </tfoot>
+    </table>
+    {% endif %}
+
+    {% if report_type == 'pnl' %}
+    <h2>Profit & Loss Statements</h2>
+
+    <div class="summary-container">
+        <table class="summary-table">
+            <tr>
+                <td class="summary-item">
+                    <div class="summary-value">Rs. {{ total_receivables|floatformat:2 }}</div>
+                    <div class="summary-label">Total Receivables</div>
+                </td>
+                <td class="summary-item">
+                    <div class="summary-value">Rs. {{ total_expenses|floatformat:2 }}</div>
+                    <div class="summary-label">Total Expenses</div>
+                </td>
+                <td class="summary-item last">
+                    <div class="summary-value {% if total_profit >= 0 %}positive{% else %}negative{% endif %}">
+                        Rs. {{ total_profit|floatformat:2 }}
+                    </div>
+                    <div class="summary-label">Net Profit/Loss</div>
+                </td>
+            </tr>
+        </table>
+    </div>
+
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Month</th>
+                <th class="amount">Receivables</th>
+                <th class="amount">Total Expenses</th>
+                <th class="amount">Net Profit/Loss</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for row in pnl_data %}
+            <tr>
+                <td><strong>{{ row.month_name }}</strong></td>
+                <td class="amount">Rs. {{ row.receivables|floatformat:2 }}</td>
+                <td class="amount" style="color: #b91c1c;">Rs. {{ row.expenses|floatformat:2 }}</td>
+                <td class="amount {% if row.profit >= 0 %}status-paid{% else %}status-overdue{% endif %}">
+                    Rs. {{ row.profit|floatformat:2 }}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+        <tfoot>
+            <tr>
+                <th>Total</th>
+                <th class="amount">Rs. {{ total_receivables|floatformat:2 }}</th>
+                <th class="amount">Rs. {{ total_expenses|floatformat:2 }}</th>
+                <th class="amount {% if total_profit >= 0 %}positive{% else %}negative{% endif %}">
+                    Rs. {{ total_profit|floatformat:2 }}
+                </th>
+            </tr>
+        </tfoot>
+    </table>
+    {% endif %}
+
+    {% if report_type == 'receivables' %}
+    <h2 class="section-title">Receivables</h2>
+    <table class="data-table receivables-table">
+        <colgroup>
+            <col style="width: 18%;">
+            <col style="width: 14%;">
+            <col style="width: 34%;">
+            <col style="width: 16%;">
+            <col style="width: 12%;">
+            <col style="width: 10%;">
+        </colgroup>
+        <thead>
+            <tr>
+                <th class="client">Client</th>
+                <th class="category">Category</th>
+                <th class="description">Description</th>
+                <th class="date">Receivable Date</th>
+                <th class="amount">Amount</th>
+                <th class="status">Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for r in receivables %}
+            <tr>
+                <td class="client"><strong>{% if r.company %}{{ r.company.company_name }}{% else %}Unknown{% endif %}</strong></td>
+                <td class="category">{{ r.category.name }}</td>
+                <td class="description">{{ r.description|truncatechars:40 }}</td>
+                <td class="date">{{ r.receivable_date|date:"M j, Y" }}</td>
+                <td class="amount amount-left">Rs. {{ r.amount|floatformat:2 }}</td>
+                <td class="status status-{{ r.status }} status-cell">{{ r.get_status_display }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+        <tfoot>
+            <tr>
+                <th colspan="4" style="text-align: right;">Total Receivables</th>
+                <th class="amount">Rs. {{ total_receivables|floatformat:2 }}</th>
+                <th></th>
+            </tr>
+        </tfoot>
+    </table>
+    {% endif %}
+
+    {% if report_type == 'tax' %}
+    <h2>Tax Payments Details</h2>
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Tax Category</th>
+                <th>Due Date</th>
+                <th>Payment Date</th>
+                <th>Status</th>
+                <th class="amount">Amount</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for payment in tax_payments %}
+            <tr>
+                <td><strong>{{ payment.get_payment_type_display }}</strong></td>
+                <td>{{ payment.due_date|date:"M j, Y" }}</td>
+                <td>
+                    {% if payment.payment_date %}
+                    {{ payment.payment_date|date:"M j, Y" }}
+                    {% else %}
+                    -
+                    {% endif %}
+                </td>
+                <td class="status-{{ payment.status }}">{{ payment.get_status_display }}</td>
+                <td class="amount">Rs. {{ payment.amount|floatformat:2 }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+        <tfoot>
+            <tr>
+                <th colspan="4" style="text-align: right;">Total Tax Liability</th>
+                <th class="amount">Rs. {{ total_tax|floatformat:2 }}</th>
+            </tr>
+        </tfoot>
+    </table>
+    {% endif %}
+
+</body>
+
+</html>

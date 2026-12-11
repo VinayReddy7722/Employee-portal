@@ -1,0 +1,177 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container py-4">
+    <div class="card">
+        <div class="card-header">
+            <h4 class="mb-0">Add Document for {{ employee.full_name }}</h4>
+        </div>
+        <div class="card-body">
+            <form method="post" enctype="multipart/form-data" id="documentForm">
+                {% csrf_token %}
+                
+                <!-- Document Type -->
+                <div class="mb-3">
+                    <label for="document_type" class="form-label">Document Type</label>
+                    {{ form.document_type }}
+                </div>
+
+                <!-- Description -->
+                <div class="mb-3">
+                    <label for="description" class="form-label">Description</label>
+                    {{ form.description }}
+                </div>
+
+                <!-- Upload Type Selection -->
+                <div class="mb-3">
+                    <label class="form-label">Upload Type</label>
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio" name="upload_type" id="singleFile" value="single" checked>
+                        <label class="form-check-label" for="singleFile">
+                            Single File
+                        </label>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio" name="upload_type" id="folder" value="folder">
+                        <label class="form-check-label" for="folder">
+                            Folder
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Single File Upload -->
+                <div class="mb-3" id="singleFileUpload">
+                    <label for="file_path" class="form-label">File</label>
+                    {{ form.file_path }}
+                </div>
+
+                <!-- Folder Upload -->
+                <div class="mb-3" id="folderUpload" style="display: none;">
+                    <label for="folder_path" class="form-label">Folder</label>
+                    <input type="file" class="form-control" id="folder_path" name="folder_path" webkitdirectory directory multiple>
+                    <small class="form-text text-muted">Select a folder to upload all its contents. All files in the folder will be uploaded with the same document type and description.</small>
+                </div>
+
+                <div class="mt-4">
+                    <button type="submit" class="btn btn-primary">Upload</button>
+                    <a href="{% url 'employee_dashboard' employee.pk %}#documents" class="btn btn-secondary">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const singleFileRadio = document.getElementById('singleFile');
+    const folderRadio = document.getElementById('folder');
+    const singleFileUpload = document.getElementById('singleFileUpload');
+    const folderUpload = document.getElementById('folderUpload');
+    const fileInput = document.getElementById('id_file_path');
+    const folderInput = document.getElementById('folder_path');
+
+    function toggleUploadType() {
+        if (singleFileRadio.checked) {
+            singleFileUpload.style.display = 'block';
+            folderUpload.style.display = 'none';
+            folderInput.value = '';
+            // Make file input required, folder input not required
+            if (fileInput) fileInput.required = true;
+            if (folderInput) folderInput.required = false;
+        } else {
+            singleFileUpload.style.display = 'none';
+            folderUpload.style.display = 'block';
+            if (fileInput) fileInput.value = '';
+            // Make folder input required, file input not required
+            if (fileInput) fileInput.required = false;
+            if (folderInput) folderInput.required = true;
+        }
+    }
+
+    singleFileRadio.addEventListener('change', toggleUploadType);
+    folderRadio.addEventListener('change', toggleUploadType);
+
+    // Initialize the form state
+    toggleUploadType();
+
+    // Add form submission validation
+    document.getElementById('documentForm').addEventListener('submit', function(e) {
+        if (folderRadio.checked) {
+            if (!folderInput.files || folderInput.files.length === 0) {
+                e.preventDefault();
+                alert('Please select a folder to upload.');
+                return;
+            }
+        }
+    });
+});
+</script>
+
+<style>
+.card {
+    border: 1px solid rgba(10, 42, 102, 0.18);
+    border-radius: 0.5rem;
+    box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+}
+
+.card-header {
+    background-color: rgba(10, 42, 102, 0.05);
+    border-bottom: 1px solid rgba(10, 42, 102, 0.18);
+    padding: 1rem;
+}
+
+.form-label {
+    font-weight: 500;
+    color: #12213f;
+}
+
+.form-control {
+    border-radius: 0.25rem;
+    border: 1px solid rgba(10, 42, 102, 0.18);
+    padding: 0.375rem 0.75rem;
+}
+
+.form-control:focus {
+    border-color: #80bdff;
+    box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+}
+
+.btn {
+    padding: 0.375rem 0.75rem;
+    font-weight: 500;
+    border-radius: 0.25rem;
+}
+
+.btn-primary {
+    background-color: #0a2a66;
+    border-color: #0a2a66;
+}
+
+.btn-primary:hover {
+    background-color: #0069d9;
+    border-color: #0062cc;
+}
+
+.btn-secondary {
+    background-color: #12213f;
+    border-color: #12213f;
+}
+
+.btn-secondary:hover {
+    background-color: #5a6268;
+    border-color: #545b62;
+}
+
+.form-text {
+    font-size: 0.875rem;
+    color: #12213f;
+}
+
+.form-check {
+    margin-bottom: 0.5rem;
+}
+
+.form-check-input {
+    margin-right: 0.5rem;
+}
+</style>
+{% endblock %} 

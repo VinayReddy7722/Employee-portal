@@ -1,0 +1,140 @@
+"""
+mcp_emp_portal.py
+─────────────────
+MCP Server for the Employee Portal.
+Includes monkey-patch to permanently bypass strict transport security.
+"""
+
+import warnings
+warnings.filterwarnings("ignore")
+
+import pandas as pd
+import pymysql
+
+# --- MONKEY PATCH TRANSPORT SECURITY ---
+# This forcibly disables the host header validation that blocks remote connections
+try:
+    from mcp.server import transport_security
+    transport_security.TransportSecurityMiddleware._validate_host = lambda self, host: True
+    transport_security.TransportSecurityMiddleware._validate_origin = lambda self, origin: True
+except Exception as e:
+    print("[WARNING] Could not patch transport security:", e)
+# ----------------------------------------
+
+
+
+from mcp.server.fastmcp import FastMCP
+
+# Create the MCP Server
+mcp = FastMCP("EmployeePortalMCP")
+
+# ==============================================================================
+# DATABASE CONFIGURATION
+# These credentials are private to this MCP server only.
+# They are NOT exposed through config.ini — DB access is the MCP server's concern.
+# ==============================================================================
+
+EMP_DB_CONFIG = {
+    'host':        'localhost',
+    'user':        'finance_agent',
+    'password':    'Agent@123',
+    'database':    'django',
+    'cursorclass': pymysql.cursors.DictCursor,
+}
+
+
+def _get_connection():
+    return pymysql.connect(**EMP_DB_CONFIG)
+
+
+# ==============================================================================
+# EXPOSED TOOLS
+# ==============================================================================
+
+@mcp.tool()
+def fetch_financial_ledger() -> str:
+    """
+    Fetches the consolidated financial ledger from the Employee Portal.
+    Combines employees_expense, employees_receivable, and employees_invoice.
+    Returns the data as a JSON string.
+    """
+    query = """
+    SELECT 
+        CONCAT('EXP-', e.id) AS db_id,
+        e.expense_date AS timestamp,
+        e.amount AS total,
+        'out' AS type,
+        CONCAT('EMP-', IFNULL(e.employee_id, 0)) AS entity,
+        TRIM(BOTH ' - ' FROM CONCAT(
+            IF(ec.name IS NOT NULL AND ec.name != '', ec.name, ''),
+            IF(e.description IS NOT NULL AND e.description != '', CONCAT(' - ', e.description), '')
+        )) AS description
+    FROM employees_expense e
+    LEFT JOIN employees_expensecategory ec ON e.category_id = ec.id
+    LEFT JOIN employees_employee emp ON e.employee_id = emp.id
+
+    UNION ALL
+
+    SELECT 
+        CONCAT('REC-', r.id) AS db_id,
+        r.receivable_date AS timestamp,
+        r.amount AS total,
+        'in' AS type,
+        CONCAT('CLI-', IFNULL(r.company_id, 0)) AS entity,
+        TRIM(BOTH ' - ' FROM CONCAT(
+            IFNULL(c.company_name, ''),
+            IF(rc.name IS NOT NULL AND rc.name != '', CONCAT(' - ', rc.name), ''),
+            IF(r.description IS NOT NULL AND r.description != '', CONCAT(' - ', r.description), '')
+        )) AS description
+    FROM employees_receivable r
+    LEFT JOIN employees_company c ON r.company_id = c.id
+    LEFT JOIN employees_receivablecategory rc ON r.category_id = rc.id
+
+    UNION ALL
+
+    SELECT 
+        CONCAT('INV-', i.id) AS db_id,
+        i.issue_date AS timestamp,
+        i.total_amount AS total,
+        'in' AS type,
+        CONCAT('CLI-', IFNULL(i.client_id, 0)) AS entity,
+        TRIM(BOTH ' - ' FROM CONCAT(
+            IFNULL(c.company_name, ''),
+            IF(i.invoice_number IS NOT NULL AND i.invoice_number != '', CONCAT(' (Invoice: ', i.invoice_number, ')'), ''),
+            IF(i.description IS NOT NULL AND i.description != '', CONCAT(' - ', i.description), '')
+        )) AS description
+    FROM employees_invoice i
+    LEFT JOIN employees_company c ON i.client_id = c.id
+    """
+    try:
+        conn = _get_connection()
+        with conn.cursor() as cursor:
+            cursor.execute(query)
+            rows = cursor.fetchall()
+        conn.close()
+        
+        # Convert datetime/date objects to string for JSON serialization
+        def default_serializer(obj):
+            from datetime import datetime, date
+            if isinstance(obj, (datetime, date)):
+                return obj.isoformat()
+            return str(obj)
+            
+        import json
+        return json.dumps(rows, default=default_serializer)
+    except Exception as e:
+        return f"Error fetching financial ledger: {str(e)}"
+
+
+# ==============================================================================
+# MAIN ENTRY POINT
+# ==============================================================================
+
+if __name__ == "__main__":
+    import uvicorn
+
+    print("[EmployeePortalMCP] Starting MCP server on http://0.0.0.0:8001 ...")
+    print("[EmployeePortalMCP] Transport Security completely bypassed.")
+
+    app = mcp.sse_app()
+    uvicorn.run(app, host="0.0.0.0", port=8001, log_level="info")

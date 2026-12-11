@@ -1,0 +1,141 @@
+{% extends 'base.html' %}
+{% block content %}
+<style>
+    .month-placeholder-wrapper {
+        position: relative;
+    }
+
+    .month-placeholder {
+        position: absolute;
+        left: 12px;
+        top: 38px;
+        color: #12213f;
+        pointer-events: none;
+        font-size: 1rem;
+        transition: opacity 0.2s;
+        z-index: 1;
+    }
+
+    input[type="month"].has-value+.month-placeholder,
+    input[type="month"]:focus+.month-placeholder {
+        opacity: 0;
+    }
+
+    input[type="month"] {
+        background: transparent;
+        position: relative;
+        z-index: 3;
+        color-scheme: light;
+    }
+
+    /* Hide the default dashes in empty month input */
+    input[type="month"]:not(.has-value):not(:focus)::-webkit-datetime-edit-text,
+    input[type="month"]:not(.has-value):not(:focus)::-webkit-datetime-edit-month-field,
+    input[type="month"]:not(.has-value):not(:focus)::-webkit-datetime-edit-year-field {
+        color: transparent;
+    }
+
+    input[type="month"]:not(.has-value):not(:focus)::-ms-input-placeholder {
+        color: transparent;
+    }
+
+    input[type="month"]:not(.has-value):not(:focus)::placeholder {
+        color: transparent;
+    }
+</style>
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">Add Employment Detail</h5>
+                    <small class="text-muted">Employee: {{ employee.full_name }}</small>
+                </div>
+                <div class="card-body">
+                    <form method="post" novalidate class="row g-3">
+                        {% csrf_token %}
+                        
+                        {% if form.non_field_errors %}
+                        <div class="col-12">
+                            <div class="alert alert-danger">
+                                {{ form.non_field_errors }}
+                            </div>
+                        </div>
+                        {% endif %}
+                        
+                        <div class="col-12">
+                            <label class="form-label">Previous company:</label>
+                            <input type="text" name="previous_company" class="form-control" placeholder="Previous company" value="{{ form.previous_company.value|default:'' }}" required>
+                            {% if form.previous_company.errors %}
+                            <div class="invalid-feedback d-block">
+                                {{ form.previous_company.errors|join:", " }}
+                            </div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label">Designation:</label>
+                            <input type="text" name="designation" class="form-control" placeholder="Designation" value="{{ form.designation.value|default:'' }}" required>
+                            {% if form.designation.errors %}
+                            <div class="invalid-feedback d-block">
+                                {{ form.designation.errors|join:", " }}
+                            </div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label">Description:</label>
+                            <textarea name="description" class="form-control" rows="3" placeholder="Description">{{ form.description.value|default:'' }}</textarea>
+                            {% if form.description.errors %}
+                            <div class="invalid-feedback d-block">
+                                {{ form.description.errors|join:", " }}
+                            </div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-md-6 month-placeholder-wrapper">
+                            <label class="form-label">Start month:</label>
+                            <input type="month" name="start_month" class="form-control" value="{{ form.start_month.value|default:'' }}">
+                            <span class="month-placeholder">month, year</span>
+                            {% if form.start_month.errors %}
+                            <div class="invalid-feedback d-block">
+                                {{ form.start_month.errors|join:", " }}
+                            </div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-md-6 month-placeholder-wrapper">
+                            <label class="form-label">End month:</label>
+                            <input type="month" name="end_month" class="form-control" value="{{ form.end_month.value|default:'' }}">
+                            <span class="month-placeholder">month, year</span>
+                            {% if form.end_month.errors %}
+                            <div class="invalid-feedback d-block">
+                                {{ form.end_month.errors|join:", " }}
+                            </div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-12 mt-3">
+                            <button type="submit" class="btn btn-primary">Save</button>
+                            <a href="{% url 'employee_dashboard' employee.pk %}#more" class="btn btn-secondary">Back</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+    document.querySelectorAll('input[type="month"]').forEach(function (input) {
+        function togglePlaceholder() {
+            if (input.value) {
+                input.classList.add('has-value');
+            } else {
+                input.classList.remove('has-value');
+            }
+        }
+        input.addEventListener('input', togglePlaceholder);
+        togglePlaceholder();
+    });
+</script>
+{% endblock %}

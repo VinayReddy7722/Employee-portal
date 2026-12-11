@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">Delete Emergency Contact</h5>
+                </div>
+                <div class="card-body">
+                    <p>Are you sure you want to delete emergency contact "{{ emergency.contact_name }}" for "{{ emergency.employee.first_name }} {{ emergency.employee.last_name }}"?</p>
+                    <p><strong>Relationship:</strong> {{ emergency.relationship }}</p>
+                    <p><strong>Contact:</strong> {{ emergency.contact_number }}</p>
+                    <p><strong>Email:</strong> {{ emergency.email|default:"-" }}</p>
+                    <form method="post">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-danger">Confirm Delete</button>
+                        <a href="{% url 'employee_dashboard' emergency.employee.pk %}#more" class="btn btn-secondary">Cancel</a>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 

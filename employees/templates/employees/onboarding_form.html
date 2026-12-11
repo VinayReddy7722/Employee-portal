@@ -1,0 +1,2763 @@
+{% load static %}
+{% load custom_filters %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Welcome to the Team | Employee Onboarding</title>
+
+    <!-- Fonts & Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <link rel="stylesheet" type="text/css" href="https://npmcdn.com/flatpickr/dist/themes/airbnb.css">
+
+    <style>
+        :root {
+            --primary-navy: #071c45;
+            --primary-blue: #0a2a66;
+            --accent-pink: #f74360;
+            --bg-light: #f4f7fe;
+            --text-dark: #1e293b;
+            --text-muted: #64748b;
+            --glass-bg: rgba(255, 255, 255, 0.9);
+            --card-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
+            --gradient: linear-gradient(135deg, var(--primary-navy) 0%, var(--primary-blue) 58%, var(--accent-pink) 100%);
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: var(--bg-light);
+            color: var(--text-dark);
+            overflow-x: hidden;
+        }
+
+        /* Hero Section */
+        .hero-banner {
+            background: var(--gradient);
+            padding: 80px 0 160px;
+            text-align: center;
+            color: white;
+            position: relative;
+            clip-path: ellipse(150% 100% at 50% 0%);
+        }
+
+        .hero-banner img {
+            background: white;
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .hero-banner h1 {
+            font-weight: 800;
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+        }
+
+        .hero-banner p {
+            font-weight: 400;
+            font-size: 1.1rem;
+            opacity: 0.9;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* Main Container */
+        .main-content {
+            margin-top: -70px;
+            position: relative;
+            z-index: 10;
+        }
+
+        /* Cards & Sections */
+        .section-card {
+            background: white;
+            border: none;
+            border-radius: 20px;
+            box-shadow: var(--card-shadow);
+            margin-bottom: 35px;
+            overflow: hidden;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            scroll-margin-top: 100px;
+        }
+
+        .section-header {
+            padding: 24px 30px;
+            background: #fff;
+            border-bottom: 1px solid #f1f5f9;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .section-header h3 {
+            margin: 0;
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--primary-blue);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .section-header h3 i {
+            color: var(--accent-pink);
+            font-size: 1.1rem;
+        }
+
+        .section-body {
+            padding: 30px;
+        }
+
+        /* Form Elements */
+        label {
+            font-weight: 500;
+            font-size: 0.9rem;
+            margin-bottom: 8px;
+            color: var(--text-dark);
+        }
+
+        .form-control,
+        .form-select {
+            padding: 12px 16px;
+            border-radius: 10px;
+            border: 1px solid #e2e8f0;
+            font-size: 0.95rem;
+            transition: all 0.2s ease;
+            background-color: #fcfcfd;
+        }
+
+        .form-control:focus,
+        .form-select:focus {
+            border-color: var(--primary-blue);
+            box-shadow: 0 0 0 4px rgba(10, 42, 102, 0.1);
+            background-color: #fff;
+        }
+
+        .input-group .form-select:first-child {
+            border-top-right-radius: 0;
+            border-bottom-right-radius: 0;
+        }
+
+        .input-group .form-select:last-child {
+            border-top-left-radius: 0;
+            border-bottom-left-radius: 0;
+        }
+
+        /* Dynamic Rows */
+        .dynamic-row {
+            background: #f8fafc;
+            border-radius: 16px;
+            padding: 25px;
+            margin-bottom: 25px;
+            position: relative;
+            border: 1px solid #f1f5f9;
+            transition: all 0.3s ease;
+        }
+
+        .dynamic-row:hover {
+            border-color: #e2e8f0;
+            background: #f1f5f9;
+        }
+
+        .remove-btn {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: #fee2e2;
+            color: #ef4444;
+            border: none;
+            width: 32px;
+            height: 32px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .remove-btn:hover {
+            background: #ef4444;
+            color: white;
+            transform: scale(1.1);
+        }
+
+        /* Buttons */
+        .btn-add {
+            background: rgba(10, 42, 102, 0.05);
+            color: var(--primary-blue);
+            border: 1px dashed rgba(10, 42, 102, 0.3);
+            padding: 8px 16px;
+            font-weight: 600;
+            border-radius: 10px;
+            transition: all 0.2s ease;
+        }
+
+        .btn-add:hover {
+            background: var(--primary-blue);
+            color: white;
+            border-color: var(--primary-blue);
+        }
+
+        .btn-submit {
+            background: var(--gradient);
+            color: white;
+            border: none;
+            padding: 16px 48px;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 1.1rem;
+            box-shadow: 0 10px 20px rgba(247, 67, 96, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 30px rgba(247, 67, 96, 0.3);
+            color: white;
+        }
+
+        /* Checkbox Styling */
+        .form-check-input:checked {
+            background-color: var(--accent-pink);
+            border-color: var(--accent-pink);
+        }
+
+        /* Minimal Professional Flatpickr */
+        .flatpickr-calendar {
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            border-radius: 8px;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        .flatpickr-day.selected {
+            background: var(--primary-blue) !important;
+            border-color: var(--primary-blue) !important;
+        }
+
+        .flatpickr-day.today {
+            border-color: var(--accent-pink) !important;
+        }
+
+        .flatpickr-current-month {
+            font-weight: 700 !important;
+        }
+
+        /* Error States */
+        .invalid-feedback {
+            color: #ef4444 !important;
+            font-size: 0.85rem;
+            margin-top: 8px;
+            font-weight: 600;
+            display: none;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .is-invalid~.invalid-feedback {
+            display: flex !important;
+        }
+
+        .is-invalid {
+            border-color: #ef4444 !important;
+            background-color: #fffafb !important;
+        }
+
+        /* Progress Sidebar (Visual Only) */
+        .progress-nav {
+            position: sticky;
+            top: 130px;
+            padding-top: 50px;
+        }
+
+        .nav-step {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 18px;
+            color: var(--primary-blue);
+            text-decoration: none;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            padding: 12px 18px;
+            border-radius: 15px;
+            background: rgba(10, 42, 102, 0.03);
+            border: 1px solid rgba(10, 42, 102, 0.05);
+        }
+
+        .nav-step:hover {
+            background: rgba(10, 42, 102, 0.08);
+            transform: translateX(5px);
+            color: var(--primary-blue);
+        }
+
+        .nav-step .step-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 10px;
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+            font-weight: 700;
+            font-size: 0.85rem;
+            flex-shrink: 0;
+            transition: all 0.3s ease;
+            color: var(--primary-blue);
+            border: 1px solid rgba(10, 42, 102, 0.1);
+        }
+
+        .nav-step span:not(.step-icon) {
+            font-size: 0.9rem;
+            font-weight: 600;
+            letter-spacing: 0.3px;
+        }
+
+        .nav-step.active {
+            color: white;
+            background: var(--primary-blue);
+            box-shadow: 0 10px 20px rgba(10, 42, 102, 0.15);
+            border-color: var(--primary-blue);
+        }
+
+        .nav-step.active span:not(.step-icon) {
+            color: white !important;
+        }
+
+        .nav-step.active .step-icon {
+            background: white;
+            color: var(--primary-blue);
+            transform: scale(1.1);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        @media (max-width: 991px) {
+            .progress-nav {
+                display: none;
+            }
+
+            .hero-banner h1 {
+                font-size: 2rem;
+            }
+        }
+
+        .form-control.is-invalid, .form-select.is-invalid {
+            border-color: #dc3545 !important;
+            background-color: #fff8f8 !important;
+            box-shadow: 0 0 0 0.25rem rgba(220, 53, 69, 0.15) !important;
+        }
+        .invalid-feedback {
+            display: none;
+            width: 100%;
+            margin-top: 0.35rem;
+            font-size: 0.82rem;
+            font-weight: 500;
+            color: #dc3545;
+        }
+        .invalid-feedback.d-block {
+            display: block !important;
+        }
+    </style>
+</head>
+
+<body>
+
+    <section class="hero-banner animate__animated animate__fadeIn">
+        <div class="container">
+            <img src="{% static 'images/mlopslogo.png' %}" alt="Company Logo" height="60">
+            <h1>Welcome to the Team!</h1>
+            <p>We’re excited to have you join us. Please complete the onboarding form to help us process your onboarding
+                smoothly.</p>
+        </div>
+    </section>
+
+    <div class="container main-content">
+        <div class="row">
+            <!-- Sidebar Navigation -->
+            <div class="col-lg-3 d-none d-lg-block">
+                <div class="progress-nav animate__animated animate__fadeInLeft">
+                    <a href="#basic-info" class="nav-step active">
+                        <span class="step-icon">1</span>
+                        <span>Basic Information</span>
+                    </a>
+                    <a href="#family-info" class="nav-step">
+                        <span class="step-icon">2</span>
+                        <span>Family & Emergency</span>
+                    </a>
+                    <a href="#education-info" class="nav-step">
+                        <span class="step-icon">3</span>
+                        <span>Education Details</span>
+                    </a>
+                    <a href="#employment-info" class="nav-step">
+                        <span class="step-icon">4</span>
+                        <span>Past Employment</span>
+                    </a>
+                    <a href="#bank-info" class="nav-step">
+                        <span class="step-icon">5</span>
+                        <span>Banking Details</span>
+                    </a>
+                    <a href="#signature-info" class="nav-step">
+                        <span class="step-icon">6</span>
+                        <span>Signature</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Form Content -->
+            <div class="col-lg-9 animate__animated animate__fadeInUp">
+                {% if messages %}
+                <div class="mb-4">
+                    {% for message in messages %}
+                    {% if "Mandatory documents missing" not in message|stringformat:"s" %}
+                    <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert"
+                        style="border-radius: 15px;">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                    {% endif %}
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                <form method="POST" id="onboardingForm" enctype="multipart/form-data" novalidate>
+                    {% csrf_token %}
+
+                    <!-- Basic Information -->
+                    <div class="card section-card" id="basic-info">
+                        <div class="section-header">
+                            <h3><i class="fas fa-user"></i> Basic Information</h3>
+                        </div>
+                        <div class="section-body">
+                            <div class="row">
+                                <div class="col-md-4 mb-4">
+                                    <label>Name *</label>
+                                    <input type="text" name="candidate_name" class="form-control" required
+                                        value="{{ form_data.candidate_name|default:session.candidate_name }}">
+                                </div>
+                                <div class="col-md-4 mb-4">
+                                    <label>Phone Number *</label>
+                                    <input type="text" name="phone_number" class="form-control" required
+                                        placeholder="10-digit number" maxlength="10"
+                                        oninput="this.value = this.value.replace(/[^0-9]/g, '')"
+                                        value="{{ form_data.phone_number }}">
+
+                                </div>
+                                <div class="col-md-4 mb-4">
+                                    <label>Email Address *</label>
+                                    <input type="text" name="email" class="form-control" value="{{ session.email }}"
+                                        required readonly style="background-color: #f1f5f9;">
+                                </div>
+                                <div class="col-md-4 mb-4">
+                                    <label>Designation *</label>
+                                    <input type="text" name="designation" class="form-control" required
+                                        value="{{ session.designation }}" readonly style="background-color: #f1f5f9;">
+                                </div>
+                                <div class="col-md-4 mb-4">
+                                    <label>Date of Birth *</label>
+                                    <div class="input-group">
+                                        <input type="text" name="date_of_birth" class="form-control edu-date" required
+                                            placeholder="DD/MM/YYYY" pattern="\d{2}/\d{2}/\d{4}"
+                                            title="Enter date as DD/MM/YYYY" value="{{ form_data.date_of_birth }}">
+                                        <span class="input-group-text"><i class="fas fa-calendar-alt"></i></span>
+                                    </div>
+                                </div>
+                                <div class="col-md-4 mb-4">
+                                    <label>Date of Joining *</label>
+                                    <div class="input-group">
+                                        <input type="text" name="date_of_joining" class="form-control" required
+                                            placeholder="DD/MM/YYYY" value="{{ session.date_of_joining|date:"d/m/Y" }}"
+                                            readonly style="background-color: #f1f5f9;">
+                                        <span class="input-group-text"><i class="fas fa-calendar-alt"></i></span>
+                                    </div>
+                                </div>
+                                <div class="col-md-12 mb-4">
+                                    <label>Passport Size Photo *</label>
+                                    {% if profile_pic_preview %}
+                                    <div class="mb-3 text-center">
+                                        <img src="{{ profile_pic_preview }}" alt="Profile Preview" class="img-thumbnail"
+                                            style="max-height: 200px; border-radius: 10px;">
+                                        <input type="hidden" name="existing_profile_pic_base64"
+                                            value="{{ profile_pic_preview }}">
+                                    </div>
+                                    {% endif %}
+                                    {% if not preview_mode %}
+                                    <input type="file" name="profile_picture" class="form-control" accept="image/*" {% if not profile_pic_preview %}required{% endif %}>
+                                    <small class="text-muted mt-1 d-block">Recommended: Square format, professional
+                                        background.</small>
+                                    {% endif %}
+                                </div>
+
+                                <div class="col-md-12 mb-2 mt-2">
+                                    <h5
+                                        style="font-size: 1rem; font-weight: 700; color: var(--primary-blue); border-bottom: 1px solid #f1f5f9; padding-bottom: 10px; margin-bottom: 20px;">
+                                        <i class="fas fa-id-card me-2"></i> Identity & Verification Documents
+                                    </h5>
+                                </div>
+
+                                <!-- Aadhar Details -->
+                                <div class="col-md-6 mb-4">
+                                    <label class="form-label d-block mb-2">Aadhar Number <span
+                                            class="text-danger">*</span></label>
+                                    <input type="text" name="aadhar_number" class="form-control" required
+                                        placeholder="12-digit number" maxlength="12" inputmode="numeric"
+                                        oninput="this.value = this.value.replace(/[^0-9]/g, '')"
+                                        value="{{ form_data.aadhar_number }}">
+                                    <small class="text-muted d-block mt-1" style="font-size: 0.75rem;"><i
+                                            class="fas fa-info-circle me-1"></i>12-digit unique identification
+                                        number</small>
+                                    <div class="invalid-feedback"><i class="fas fa-exclamation-circle"></i> Aadhar must
+                                        be a 12-digit number</div>
+                                </div>
+                                <div class="col-md-6 mb-4">
+                                    <label class="form-label d-block mb-2">Aadhar Card Document <span
+                                            class="text-danger">*</span></label>
+                                    {% if doc_previews.aadhar %}
+                                    <div class="input-group mb-2">
+                                        <span class="input-group-text bg-success text-white"><i
+                                                class="fas fa-check-circle"></i></span>
+                                        <input type="text" class="form-control" readonly
+                                            value="Aadhaar Card Document Uploaded"
+                                            style="background:#f8fafc; font-size:0.88rem;">
+                                        <input type="hidden" name="existing_aadhar_base64"
+                                            value="{{ doc_previews.aadhar }}">
+                                    </div>
+                                    {% endif %}
+                                    {% if not preview_mode %}
+                                    <input type="file" name="doc_aadhar_file" class="form-control"
+                                        accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" onchange="validateFile(this)" {% if not doc_previews.aadhar %}required{% endif %}>
+                                    <small class="text-muted d-block mt-1" style="font-size: 0.75rem;"><i
+                                            class="fas fa-file-alt me-1 text-primary"></i>Supported: PDF, DOC, JPG,
+                                        PNG</small>
+                                    <div class="invalid-feedback file-error">Select PDF, DOC or image formats</div>
+                                    {% endif %}
+                                </div>
+
+                                <!-- PAN Details -->
+                                <div class="col-md-6 mb-4">
+                                    <label class="form-label d-block mb-2">PAN Number <span
+                                            class="text-danger">*</span></label>
+                                    <input type="text" name="pan_number" class="form-control" required
+                                        placeholder="ABCDE1234F" maxlength="10"
+                                        oninput="this.value = this.value.toUpperCase()"
+                                        value="{{ form_data.pan_number }}">
+                                    <small class="text-muted d-block mt-1" style="font-size: 0.75rem;"><i
+                                            class="fas fa-info-circle me-1"></i>10-digit alphanumeric permanent account
+                                        number</small>
+                                    <div class="invalid-feedback"><i class="fas fa-exclamation-circle"></i> Invalid PAN
+                                        format (e.g., ABCDE1234F)</div>
+                                </div>
+                                <div class="col-md-6 mb-4">
+                                    <label class="form-label d-block mb-2">PAN Card Document <span
+                                            class="text-danger">*</span></label>
+                                    {% if doc_previews.pan %}
+                                    <div class="input-group mb-2">
+                                        <span class="input-group-text bg-success text-white"><i
+                                                class="fas fa-check-circle"></i></span>
+                                        <input type="text" class="form-control" readonly
+                                            value="PAN Card Document Uploaded"
+                                            style="background:#f8fafc; font-size:0.88rem;">
+                                        <input type="hidden" name="existing_pan_base64" value="{{ doc_previews.pan }}">
+                                    </div>
+                                    {% endif %}
+                                    {% if not preview_mode %}
+                                    <input type="file" name="doc_pan_file" class="form-control"
+                                        accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" onchange="validateFile(this)" {% if not doc_previews.pan %}required{% endif %}>
+                                    <small class="text-muted d-block mt-1" style="font-size: 0.75rem;"><i
+                                            class="fas fa-file-alt me-1 text-primary"></i>Supported: PDF, DOC, JPG,
+                                        PNG</small>
+                                    <div class="invalid-feedback file-error">Select PDF, DOC or image formats</div>
+                                    {% endif %}
+                                </div>
+
+                                <!-- UAN Details -->
+                                <div class="col-md-6 mb-4">
+                                    <label class="form-label d-block mb-2">UAN Number</label>
+                                    <input type="text" name="uan_number" class="form-control"
+                                        placeholder="12-digit number" maxlength="12" inputmode="numeric"
+                                        oninput="this.value = this.value.replace(/[^0-9]/g, '')"
+                                        value="{{ form_data.uan_number }}">
+                                    <small class="text-muted d-block mt-1" style="font-size: 0.75rem;"><i
+                                            class="fas fa-info-circle me-1"></i>12-digit Universal Account Number (if
+                                        applicable)</small>
+                                    <div class="invalid-feedback"><i class="fas fa-exclamation-circle"></i> UAN must be
+                                        a 12-digit number</div>
+                                </div>
+                                <div class="col-md-6 mb-4">
+                                    <label class="form-label d-block mb-2">UAN Card Document</label>
+                                    {% if doc_previews.uan %}
+                                    <div class="input-group mb-2">
+                                        <span class="input-group-text bg-success text-white"><i
+                                                class="fas fa-check-circle"></i></span>
+                                        <input type="text" class="form-control" readonly
+                                            value="UAN Card Document Uploaded"
+                                            style="background:#f8fafc; font-size:0.88rem;">
+                                        <input type="hidden" name="existing_uan_base64" value="{{ doc_previews.uan }}">
+                                    </div>
+                                    {% endif %}
+                                    {% if not preview_mode %}
+                                    <input type="file" name="doc_uan_file" class="form-control"
+                                        accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" onchange="validateFile(this)">
+                                    <small class="text-muted d-block mt-1" style="font-size: 0.75rem;"><i
+                                            class="fas fa-file-alt me-1 text-primary"></i>Supported: PDF, DOC, JPG,
+                                        PNG</small>
+                                    <div class="invalid-feedback file-error">Select PDF, DOC or image formats</div>
+                                    {% endif %}
+                                </div>
+
+                                <!-- PF Passbook & Voter ID / Driving Licence Upload -->
+                                <div class="col-md-6 mb-4">
+                                    <label class="form-label d-block mb-2">PF Passbook Document</label>
+                                    {% if doc_previews.pf %}
+                                    <div class="input-group mb-2">
+                                        <span class="input-group-text bg-success text-white"><i
+                                                class="fas fa-check-circle"></i></span>
+                                        <input type="text" class="form-control" readonly
+                                            value="PF Passbook Document Uploaded"
+                                            style="background:#f8fafc; font-size:0.88rem;">
+                                        <input type="hidden" name="existing_pf_base64" value="{{ doc_previews.pf }}">
+                                    </div>
+                                    {% endif %}
+                                    {% if not preview_mode %}
+                                    <input type="file" name="doc_pf_file" class="form-control"
+                                        accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" onchange="validateFile(this)">
+                                    <small class="text-muted d-block mt-1" style="font-size: 0.75rem;"><i
+                                            class="fas fa-file-alt me-1 text-primary"></i>Supported: PDF, DOC, JPG,
+                                        PNG</small>
+                                    <div class="invalid-feedback file-error">Select PDF, DOC or image formats</div>
+                                    {% endif %}
+                                </div>
+                                <div class="col-md-6 mb-4">
+                                    <label class="form-label d-block mb-2">Voter ID / Driving Licence Document <span
+                                            class="text-danger">*</span></label>
+                                    {% if doc_previews.voter %}
+                                    <div class="input-group mb-2">
+                                        <span class="input-group-text bg-success text-white"><i
+                                                class="fas fa-check-circle"></i></span>
+                                        <input type="text" class="form-control" readonly
+                                            value="Voter ID / Licence Uploaded"
+                                            style="background:#f8fafc; font-size:0.88rem;">
+                                        <input type="hidden" name="existing_voter_base64"
+                                            value="{{ doc_previews.voter }}">
+                                    </div>
+                                    {% endif %}
+                                    {% if not preview_mode %}
+                                    <input type="file" name="doc_voter_file" class="form-control"
+                                        accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" onchange="validateFile(this)" {% if not doc_previews.voter %}required{% endif %}>
+                                    <small class="text-muted d-block mt-1" style="font-size: 0.75rem;"><i
+                                            class="fas fa-file-alt me-1 text-primary"></i>Supported: PDF, DOC, JPG,
+                                        PNG</small>
+                                    <div class="invalid-feedback file-error">Select PDF, DOC or image formats</div>
+                                    {% endif %}
+                                </div>
+
+                                <div class="col-md-12 mb-2 mt-2">
+                                    <h5
+                                        style="font-size: 1rem; font-weight: 700; color: var(--primary-blue); border-bottom: 1px solid #f1f5f9; padding-bottom: 10px; margin-bottom: 20px;">
+                                        Address Details</h5>
+                                </div>
+
+                                <div class="col-md-12 mb-4">
+                                    <label>Current Address *</label>
+                                    <textarea name="address" class="form-control" rows="2" required
+                                        placeholder="House No, Street, Landmark...">{{ form_data.address }}</textarea>
+                                </div>
+                                <div class="col-md-6 mb-4">
+                                    <label>City *</label>
+                                    <input type="text" name="city" class="form-control" required
+                                        value="{{ form_data.city }}">
+                                </div>
+                                <div class="col-md-6 mb-4">
+                                    <label>State *</label>
+                                    <input type="text" name="state" class="form-control" required
+                                        value="{{ form_data.state }}">
+                                </div>
+
+                                <div class="col-md-12 mb-3">
+                                    <div class="form-check custom-checkbox">
+                                        <input class="form-check-input" type="checkbox" id="same_as_current"
+                                            onchange="copyAddress()"
+                                            style="border: 2px solid #000; transform: scale(1.2); margin-top: 0.3em;">
+                                        <label class="form-check-label ms-2" for="same_as_current">
+                                            Permanent address same as current address
+                                        </label>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-12 mb-4">
+                                    <label>Permanent Address *</label>
+                                    <textarea name="permanent_address" class="form-control" rows="2"
+                                        required>{{ form_data.permanent_address }}</textarea>
+                                </div>
+                                <div class="col-md-6 mb-4">
+                                    <label>Permanent City *</label>
+                                    <input type="text" name="permanent_city" class="form-control" required
+                                        value="{{ form_data.permanent_city }}">
+                                </div>
+                                <div class="col-md-6 mb-4">
+                                    <label>Permanent State *</label>
+                                    <input type="text" name="permanent_state" class="form-control" required
+                                        value="{{ form_data.permanent_state }}">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Family Details -->
+                    <div class="card section-card" id="family-info">
+                        <div class="section-header">
+                            <h3><i class="fas fa-users"></i> Family Details</h3>
+                        </div>
+                        <div class="section-body" id="family-container">
+                            {% if preview_data.family %}
+                            {% for name, rel, contact in preview_data.family %}
+                            <div class="dynamic-row row">
+                                {% if not preview_mode %}
+                                <button type="button" class="remove-btn" onclick="this.parentElement.remove()"
+                                    title="Remove">
+                                    <i class="fas fa-times"></i>
+                                </button>
+                                {% endif %}
+                                <div class="col-md-4 mb-3">
+                                    <label>Member Name *</label>
+                                    <input type="text" name="fam_member_name[]" class="form-control" required
+                                        value="{{ name }}">
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label>Relationship *</label>
+                                    <input type="text" name="fam_relationship[]" class="form-control" required
+                                        value="{{ rel }}">
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label>Contact Number *</label>
+                                    <input type="text" name="fam_contact[]" class="form-control" required
+                                        placeholder="10-digit number" maxlength="10"
+                                        oninput="this.value = this.value.replace(/[^0-9]/g, '')" value="{{ contact }}">
+                                </div>
+                            </div>
+                            {% endfor %}
+                            {% else %}
+                            <div class="dynamic-row row">
+                                <div class="col-md-4 mb-3">
+                                    <label>Member Name *</label>
+                                    <input type="text" name="fam_member_name[]" class="form-control" required>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label>Relationship *</label>
+                                    <input type="text" name="fam_relationship[]" class="form-control" required>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label>Contact Number *</label>
+                                    <input type="text" name="fam_contact[]" class="form-control" required
+                                        placeholder="10-digit number" maxlength="10"
+                                        oninput="this.value = this.value.replace(/[^0-9]/g, '')">
+                                </div>
+                            </div>
+                            {% endif %}
+                        </div>
+                        {% if not preview_mode %}
+                        <div class="px-4 pb-4 text-end">
+                            <button type="button" class="btn btn-add"
+                                onclick="addDynamicRow('family-container', 'family-template')">
+                                <i class="fas fa-plus me-1"></i> Add Member
+                            </button>
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Emergency Contacts -->
+                    <div class="card section-card" id="emergency-info">
+                        <div class="section-header">
+                            <h3><i class="fas fa-ambulance"></i> Emergency Contacts</h3>
+                        </div>
+                        <div class="section-body" id="emergency-container">
+                            {% if preview_data.emergency %}
+                            {% for name, rel, phone, email in preview_data.emergency %}
+                            <div class="dynamic-row row">
+                                {% if not preview_mode %}
+                                <button type="button" class="remove-btn" onclick="this.parentElement.remove()"
+                                    title="Remove">
+                                    <i class="fas fa-times"></i>
+                                </button>
+                                {% endif %}
+                                <div class="col-md-3 mb-3">
+                                    <label>Contact Name *</label>
+                                    <input type="text" name="emg_contact_name[]" class="form-control" required
+                                        value="{{ name }}">
+                                </div>
+                                <div class="col-md-3 mb-3">
+                                    <label>Relationship *</label>
+                                    <input type="text" name="emg_relationship[]" class="form-control" required
+                                        value="{{ rel }}">
+                                </div>
+                                <div class="col-md-3 mb-3">
+                                    <label>Contact Number *</label>
+                                    <input type="text" name="emg_contact_number[]" class="form-control" required
+                                        placeholder="10-digit number" maxlength="10"
+                                        oninput="this.value = this.value.replace(/[^0-9]/g, '')" value="{{ phone }}">
+                                </div>
+                                <div class="col-md-3 mb-3">
+                                    <label>Email Address</label>
+                                    <input type="email" name="emg_email[]" class="form-control" value="{{ email }}">
+                                </div>
+                            </div>
+                            {% endfor %}
+                            {% else %}
+                            <div class="dynamic-row row">
+                                <div class="col-md-12 mb-3">
+                                    <div class="form-check custom-checkbox">
+                                        <input class="form-check-input" type="checkbox" id="same_as_family"
+                                            onchange="copyFamilyToEmergency()"
+                                            style="border: 2px solid #000; transform: scale(1.2); margin-top: 0.3em;">
+                                        <label class="form-check-label ms-2" for="same_as_family">
+                                            Same from family details
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="col-md-3 mb-3">
+                                    <label>Contact Name *</label>
+                                    <input type="text" name="emg_contact_name[]" class="form-control" required>
+                                </div>
+                                <div class="col-md-3 mb-3">
+                                    <label>Relationship *</label>
+                                    <input type="text" name="emg_relationship[]" class="form-control" required>
+                                </div>
+                                <div class="col-md-3 mb-3">
+                                    <label>Contact Number *</label>
+                                    <input type="text" name="emg_contact_number[]" class="form-control" required
+                                        placeholder="10-digit number" maxlength="10"
+                                        oninput="this.value = this.value.replace(/[^0-9]/g, '')">
+                                </div>
+                                <div class="col-md-3 mb-3">
+                                    <label>Email Address</label>
+                                    <input type="email" name="emg_email[]" class="form-control">
+                                </div>
+                            </div>
+                            {% endif %}
+                        </div>
+                        {% if not preview_mode %}
+                        <div class="px-4 pb-4 text-end">
+                            <button type="button" class="btn btn-add"
+                                onclick="addDynamicRow('emergency-container', 'emergency-template')">
+                                <i class="fas fa-plus me-1"></i> Add Contact
+                            </button>
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Education Details -->
+                    <div class="card section-card" id="education-info">
+                        <div class="section-header">
+                            <h3><i class="fas fa-graduation-cap"></i> Education Details</h3>
+                        </div>
+                        <div class="section-body" id="education-container">
+                            {% if preview_data.education %}
+                            {% for inst, deg, major, start, grad, b64 in preview_data.education %}
+                            <div class="dynamic-row row">
+                                {% if not preview_mode %}
+                                <button type="button" class="remove-btn" onclick="this.parentElement.remove()"
+                                    title="Remove">
+                                    <i class="fas fa-times"></i>
+                                </button>
+                                {% endif %}
+                                <div class="col-md-4 mb-3">
+                                    <label>Institution / University *</label>
+                                    <input type="text" name="edu_institution[]" class="form-control" required
+                                        value="{{ inst }}">
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label>Degree *</label>
+                                    <input type="text" name="edu_degree[]" class="form-control" required
+                                        value="{{ deg }}">
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label>Major *</label>
+                                    <input type="text" name="edu_major[]" class="form-control" required
+                                        value="{{ major }}">
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label>Start Date</label>
+                                    <div class="input-group">
+                                        <input type="text" name="edu_start_date[]" class="form-control edu-date"
+                                            placeholder="DD/MM/YYYY" pattern="\d{2}/\d{2}/\d{4}"
+                                            title="Enter date as DD/MM/YYYY" value="{{ start }}">
+                                        <span class="input-group-text"><i class="fas fa-calendar-alt"></i></span>
+                                    </div>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label>Graduation Date *</label>
+                                    <div class="input-group">
+                                        <input type="text" name="edu_graduation_date[]" class="form-control edu-date"
+                                            placeholder="DD/MM/YYYY" pattern="\d{2}/\d{2}/\d{4}"
+                                            title="Enter date as DD/MM/YYYY" required value="{{ grad }}">
+                                        <span class="input-group-text"><i class="fas fa-calendar-alt"></i></span>
+                                    </div>
+                                </div>
+                                <div class="col-md-12 mb-3">
+                                    <label class="form-label d-block mb-2">Degree Certificate / Marksheet
+                                        Document</label>
+                                    {% if b64 %}
+                                    <div class="input-group mb-2">
+                                        <span class="input-group-text bg-success text-white"><i
+                                                class="fas fa-check-circle"></i></span>
+                                        <input type="text" class="form-control" readonly
+                                            value="Certificate Document Uploaded"
+                                            style="background:#f8fafc; font-size:0.88rem;">
+                                        <input type="hidden" name="existing_edu_doc_base64[]" value="{{ b64 }}">
+                                    </div>
+                                    {% else %}
+                                    <input type="hidden" name="existing_edu_doc_base64[]" value="">
+                                    {% endif %}
+                                    {% if not preview_mode %}
+                                    <input type="file" name="edu_doc_file[]" class="form-control"
+                                        accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" onchange="validateFile(this)">
+                                    <small class="text-muted d-block mt-1" style="font-size: 0.75rem;"><i
+                                            class="fas fa-file-alt me-1 text-primary"></i>Supported: PDF, DOC, JPG,
+                                        PNG</small>
+                                    <div class="invalid-feedback file-error">Select PDF, DOC or image formats</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            {% endfor %}
+                            {% else %}
+                            <div class="dynamic-row row">
+                                <div class="col-md-4 mb-3">
+                                    <label>Institution / University *</label>
+                                    <input type="text" name="edu_institution[]" class="form-control" required>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label>Degree *</label>
+                                    <input type="text" name="edu_degree[]" class="form-control" required>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label>Major *</label>
+                                    <input type="text" name="edu_major[]" class="form-control" required>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label>Start Date</label>
+                                    <div class="input-group">
+                                        <input type="text" name="edu_start_date[]" class="form-control edu-date"
+                                            placeholder="DD/MM/YYYY" pattern="\d{2}/\d{2}/\d{4}"
+                                            title="Enter date as DD/MM/YYYY">
+                                        <span class="input-group-text"><i class="fas fa-calendar-alt"></i></span>
+                                    </div>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label>Graduation Date *</label>
+                                    <div class="input-group">
+                                        <input type="text" name="edu_graduation_date[]" class="form-control edu-date"
+                                            placeholder="DD/MM/YYYY" pattern="\d{2}/\d{2}/\d{4}"
+                                            title="Enter date as DD/MM/YYYY" required>
+                                        <span class="input-group-text"><i class="fas fa-calendar-alt"></i></span>
+                                    </div>
+                                </div>
+                                <div class="col-md-12 mb-3">
+                                    <label class="form-label d-block mb-2">Degree Certificate / Marksheet
+                                        Document</label>
+                                    <input type="hidden" name="existing_edu_doc_base64[]" value="">
+                                    <input type="file" name="edu_doc_file[]" class="form-control"
+                                        accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" onchange="validateFile(this)">
+                                    <small class="text-muted d-block mt-1" style="font-size: 0.75rem;"><i
+                                            class="fas fa-file-alt me-1 text-primary"></i>Supported: PDF, DOC, JPG,
+                                        PNG</small>
+                                    <div class="invalid-feedback file-error">Select PDF, DOC or image formats</div>
+                                </div>
+                            </div>
+                            {% endif %}
+                        </div>
+                        {% if not preview_mode %}
+                        <div class="px-4 pb-4 text-end">
+                            <button type="button" class="btn btn-add"
+                                onclick="addDynamicRow('education-container', 'education-template')">
+                                <i class="fas fa-plus me-1"></i> Add Education
+                            </button>
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Employment Details -->
+                    <div class="card section-card" id="employment-info">
+                        <div class="section-header">
+                            <h3><i class="fas fa-briefcase"></i> Past Employment</h3>
+                        </div>
+                        <div class="section-body" id="employment-container">
+                            {% if preview_data.employment %}
+                            {% for company, design, desc, s_month, s_year, e_month, e_year, doc_b64, payslip_b64 in preview_data.employment %}
+                            <div class="dynamic-row row">
+                                {% if not preview_mode %}
+                                <button type="button" class="remove-btn" onclick="this.parentElement.remove()"
+                                    title="Remove">
+                                    <i class="fas fa-times"></i>
+                                </button>
+                                {% endif %}
+                                <div class="col-md-4 mb-3">
+                                    <label>Previous Company</label>
+                                    <input type="text" name="emp_previous_company[]" class="form-control"
+                                        value="{{ company }}">
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label>Designation</label>
+                                    <input type="text" name="emp_designation[]" class="form-control"
+                                        value="{{ design }}">
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label>Description</label>
+                                    <input type="text" name="emp_description[]" class="form-control" value="{{ desc }}">
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label>Start Month/Year</label>
+                                    <div class="input-group">
+                                        <select name="emp_start_month_val[]" class="form-select">
+                                            <option value="{{ s_month }}">{{ s_month }}</option>
+                                            <option value="01">Jan</option>
+                                            <option value="02">Feb</option>
+                                            <option value="03">Mar</option>
+                                            <option value="04">Apr</option>
+                                            <option value="05">May</option>
+                                            <option value="06">Jun</option>
+                                            <option value="07">Jul</option>
+                                            <option value="08">Aug</option>
+                                            <option value="09">Sep</option>
+                                            <option value="10">Oct</option>
+                                            <option value="11">Nov</option>
+                                            <option value="12">Dec</option>
+                                        </select>
+                                        <select name="emp_start_year_val[]" class="form-select">
+                                            <option value="{{ s_year }}">{{ s_year }}</option>
+                                            {% for y in years %}<option value="{{ y }}">{{ y }}</option>{% endfor %}
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label>End Month/Year</label>
+                                    <div class="input-group">
+                                        <select name="emp_end_month_val[]" class="form-select">
+                                            <option value="{{ e_month }}">{{ e_month }}</option>
+                                            <option value="01">Jan</option>
+                                            <option value="02">Feb</option>
+                                            <option value="03">Mar</option>
+                                            <option value="04">Apr</option>
+                                            <option value="05">May</option>
+                                            <option value="06">Jun</option>
+                                            <option value="07">Jul</option>
+                                            <option value="08">Aug</option>
+                                            <option value="09">Sep</option>
+                                            <option value="10">Oct</option>
+                                            <option value="11">Nov</option>
+                                            <option value="12">Dec</option>
+                                        </select>
+                                        <select name="emp_end_year_val[]" class="form-select">
+                                            <option value="{{ e_year }}">{{ e_year }}</option>
+                                            {% for y in years %}<option value="{{ y }}">{{ y }}</option>{% endfor %}
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label d-block mb-2">Experience / Relieving Document</label>
+                                    <div class="exp-doc-group">
+                                        {% if doc_b64 %}
+                                        {% for item in doc_b64 %}
+                                        <div class="input-group mb-2">
+                                            <span class="input-group-text bg-success text-white"><i
+                                                    class="fas fa-check-circle"></i></span>
+                                            <input type="text" class="form-control" readonly
+                                                value="{{ item.name|default:'Experience Document Uploaded' }}"
+                                                style="background:#f8fafc; font-size:0.88rem;">
+                                            <input type="hidden" name="existing_emp_doc_base64[]"
+                                                value="{{ item.data|default:item }}">
+                                        </div>
+                                        {% endfor %}
+                                        {% endif %}
+                                        {% if not preview_mode %}
+                                        <div class="doc-file-entry d-flex align-items-center gap-2 mb-2">
+                                            <input type="file" name="emp_doc_file[]" class="form-control"
+                                                accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" multiple
+                                                onchange="validateFile(this)">
+                                        </div>
+                                        <div class="exp-extra-files"></div>
+                                        {% endif %}
+                                    </div>
+                                    {% if not preview_mode %}
+                                    <div class="d-flex justify-content-between align-items-center mt-1">
+                                        <small class="text-muted" style="font-size: 0.75rem;"><i
+                                                class="fas fa-file-alt me-1 text-primary"></i>PDF, DOC, JPG, PNG
+                                            (Multiple files allowed)</small>
+                                        <button type="button" class="btn btn-sm btn-outline-primary"
+                                            style="font-size: 0.75rem; padding: 2px 8px;"
+                                            onclick="addMoreDocInput(this, 'emp_doc_file[]', 'Experience Document')">
+                                            <i class="fas fa-plus me-1"></i> Add Document
+                                        </button>
+                                    </div>
+                                    <div class="invalid-feedback file-error">Select PDF, DOC or image formats</div>
+                                    {% endif %}
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    {% if forloop.first %}
+                                    <label class="form-label d-block mb-2">Payslips <span class="text-primary fw-normal"
+                                            style="font-size: 0.85rem;">(Last 6 Months)</span></label>
+                                    {% else %}
+                                    <label class="form-label d-block mb-2">Payslips <span class="text-muted fw-normal"
+                                            style="font-size: 0.8rem;"> </span></label>
+                                    {% endif %}
+                                    <div class="payslip-doc-group">
+                                        {% if payslip_b64 %}
+                                        {% for item in payslip_b64 %}
+                                        <div class="input-group mb-2">
+                                            <span class="input-group-text bg-success text-white"><i
+                                                    class="fas fa-check-circle"></i></span>
+                                            <input type="text" class="form-control" readonly
+                                                value="{{ item.name|default:'Payslip Uploaded' }}"
+                                                style="background:#f8fafc; font-size:0.88rem;">
+                                            <input type="hidden" name="existing_emp_payslip_base64[]"
+                                                value="{{ item.data|default:item }}">
+                                        </div>
+                                        {% endfor %}
+                                        {% endif %}
+                                        {% if not preview_mode %}
+                                        <div class="doc-file-entry d-flex align-items-center gap-2 mb-2">
+                                            <input type="file" name="emp_payslip_file[]" class="form-control"
+                                                accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" multiple
+                                                onchange="validateFile(this)">
+                                        </div>
+                                        <div class="payslip-extra-files"></div>
+                                        {% endif %}
+                                    </div>
+                                    {% if not preview_mode %}
+                                    <div class="d-flex justify-content-between align-items-center mt-1">
+                                        {% if forloop.first %}
+                                        <small class="text-muted" style="font-size: 0.75rem;"><i
+                                                class="fas fa-file-alt me-1 text-primary"></i>Upload last 6 months
+                                            payslips (Bulk upload supported)</small>
+                                        {% else %}
+                                        <small class="text-muted" style="font-size: 0.75rem;"><i
+                                                class="fas fa-file-alt me-1 text-primary"></i>Upload payslips if
+                                            available (Bulk upload supported)</small>
+                                        {% endif %}
+                                        <button type="button" class="btn btn-sm btn-outline-primary"
+                                            style="font-size: 0.75rem; padding: 2px 8px;"
+                                            onclick="addMoreDocInput(this, 'emp_payslip_file[]', 'Payslip')">
+                                            <i class="fas fa-plus me-1"></i> Add Document
+                                        </button>
+                                    </div>
+                                    <div class="invalid-feedback file-error">Select PDF, DOC or image formats</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            {% endfor %}
+                            {% else %}
+                            <div class="dynamic-row row">
+                                <div class="col-md-4 mb-3">
+                                    <label>Previous Company</label>
+                                    <input type="text" name="emp_previous_company[]" class="form-control">
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label>Designation</label>
+                                    <input type="text" name="emp_designation[]" class="form-control">
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label>Description</label>
+                                    <input type="text" name="emp_description[]" class="form-control">
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label>Start Month/Year</label>
+                                    <div class="input-group">
+                                        <select name="emp_start_month_val[]" class="form-select">
+                                            <option value="">Month</option>
+                                            <option value="01">Jan</option>
+                                            <option value="02">Feb</option>
+                                            <option value="03">Mar</option>
+                                            <option value="04">Apr</option>
+                                            <option value="05">May</option>
+                                            <option value="06">Jun</option>
+                                            <option value="07">Jul</option>
+                                            <option value="08">Aug</option>
+                                            <option value="09">Sep</option>
+                                            <option value="10">Oct</option>
+                                            <option value="11">Nov</option>
+                                            <option value="12">Dec</option>
+                                        </select>
+                                        <select name="emp_start_year_val[]" class="form-select">
+                                            <option value="">Year</option>
+                                            {% for y in years %}<option value="{{ y }}">{{ y }}</option>{% endfor %}
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label>End Month/Year</label>
+                                    <div class="input-group">
+                                        <select name="emp_end_month_val[]" class="form-select">
+                                            <option value="">Month</option>
+                                            <option value="01">Jan</option>
+                                            <option value="02">Feb</option>
+                                            <option value="03">Mar</option>
+                                            <option value="04">Apr</option>
+                                            <option value="05">May</option>
+                                            <option value="06">Jun</option>
+                                            <option value="07">Jul</option>
+                                            <option value="08">Aug</option>
+                                            <option value="09">Sep</option>
+                                            <option value="10">Oct</option>
+                                            <option value="11">Nov</option>
+                                            <option value="12">Dec</option>
+                                        </select>
+                                        <select name="emp_end_year_val[]" class="form-select">
+                                            <option value="">Year</option>
+                                            {% for y in years %}<option value="{{ y }}">{{ y }}</option>{% endfor %}
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label d-block mb-2">Experience / Relieving Document</label>
+                                    <div class="exp-doc-group">
+                                        <div class="doc-file-entry d-flex align-items-center gap-2 mb-2">
+                                            <input type="file" name="emp_doc_file[]" class="form-control"
+                                                accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" multiple
+                                                onchange="validateFile(this)">
+                                        </div>
+                                        <div class="exp-extra-files"></div>
+                                    </div>
+                                    <div class="d-flex justify-content-between align-items-center mt-1">
+                                        <small class="text-muted" style="font-size: 0.75rem;"><i
+                                                class="fas fa-file-alt me-1 text-primary"></i>PDF, DOC, JPG, PNG
+                                            (Multiple files allowed)</small>
+                                        <button type="button" class="btn btn-sm btn-outline-primary"
+                                            style="font-size: 0.75rem; padding: 2px 8px;"
+                                            onclick="addMoreDocInput(this, 'emp_doc_file[]', 'Experience Document')">
+                                            <i class="fas fa-plus me-1"></i> Add Document
+                                        </button>
+                                    </div>
+                                    <div class="invalid-feedback file-error">Select PDF, DOC or image formats</div>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label d-block mb-2">Payslips <span class="text-primary fw-normal"
+                                            style="font-size: 0.85rem;">(Last 6 Months)</span></label>
+                                    <div class="payslip-doc-group">
+                                        <div class="doc-file-entry d-flex align-items-center gap-2 mb-2">
+                                            <input type="file" name="emp_payslip_file[]" class="form-control"
+                                                accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" multiple
+                                                onchange="validateFile(this)">
+                                        </div>
+                                        <div class="payslip-extra-files"></div>
+                                    </div>
+                                    <div class="d-flex justify-content-between align-items-center mt-1">
+                                        <small class="text-muted" style="font-size: 0.75rem;"><i
+                                                class="fas fa-file-alt me-1 text-primary"></i>Upload last 6 months
+                                            payslips (Bulk upload supported)</small>
+                                        <button type="button" class="btn btn-sm btn-outline-primary"
+                                            style="font-size: 0.75rem; padding: 2px 8px;"
+                                            onclick="addMoreDocInput(this, 'emp_payslip_file[]', 'Payslip')">
+                                            <i class="fas fa-plus me-1"></i> Add Document
+                                        </button>
+                                    </div>
+                                    <div class="invalid-feedback file-error">Select PDF, DOC or image formats</div>
+                                </div>
+                            </div>
+                            {% endif %}
+                        </div>
+                        {% if not preview_mode %}
+                        <div class="px-4 pb-4 text-end">
+                            <button type="button" class="btn btn-add"
+                                onclick="addDynamicRow('employment-container', 'employment-template')">
+                                <i class="fas fa-plus me-1"></i> Add Experience
+                            </button>
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Bank Details -->
+                    <div class="card section-card" id="bank-info">
+                        <div class="section-header">
+                            <h3><i class="fas fa-university"></i> Bank Details</h3>
+                        </div>
+                        <div class="section-body" id="bank-container">
+                            {% if preview_data.bank %}
+                            {% for holder, bank, acc, cntry, atyp, ifsc, brnch in preview_data.bank %}
+                            <div class="dynamic-row row">
+                                {% if not preview_mode %}
+                                <button type="button" class="remove-btn" onclick="this.parentElement.remove()"
+                                    title="Remove">
+                                    <i class="fas fa-times"></i>
+                                </button>
+                                {% endif %}
+                                <div class="col-md-4 mb-3">
+                                    <label>Account Holder Name *</label>
+                                    <input type="text" name="bnk_account_holder_name[]" class="form-control" required
+                                        value="{{ holder }}">
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label>Bank Name *</label>
+                                    <input type="text" name="bnk_bank_name[]" class="form-control" required
+                                        value="{{ bank }}">
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label>Account Number *</label>
+                                    <input type="text" name="bnk_account_number[]" class="form-control" required
+                                        value="{{ acc }}">
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label>Country *</label>
+                                    <select name="bnk_country[]" class="form-control" required>
+                                        <option value="">-- Select Country --</option>
+                                        <option value="AF" {% if cntry == 'AF' %}selected{% endif %}>Afghanistan</option>
+                                        <option value="AL" {% if cntry == 'AL' %}selected{% endif %}>Albania</option>
+                                        <option value="DZ" {% if cntry == 'DZ' %}selected{% endif %}>Algeria</option>
+                                        <option value="AR" {% if cntry == 'AR' %}selected{% endif %}>Argentina</option>
+                                        <option value="AU" {% if cntry == 'AU' %}selected{% endif %}>Australia</option>
+                                        <option value="AT" {% if cntry == 'AT' %}selected{% endif %}>Austria</option>
+                                        <option value="AZ" {% if cntry == 'AZ' %}selected{% endif %}>Azerbaijan</option>
+                                        <option value="BH" {% if cntry == 'BH' %}selected{% endif %}>Bahrain</option>
+                                        <option value="BD" {% if cntry == 'BD' %}selected{% endif %}>Bangladesh</option>
+                                        <option value="BE" {% if cntry == 'BE' %}selected{% endif %}>Belgium</option>
+                                        <option value="BR" {% if cntry == 'BR' %}selected{% endif %}>Brazil</option>
+                                        <option value="BG" {% if cntry == 'BG' %}selected{% endif %}>Bulgaria</option>
+                                        <option value="CA" {% if cntry == 'CA' %}selected{% endif %}>Canada</option>
+                                        <option value="CL" {% if cntry == 'CL' %}selected{% endif %}>Chile</option>
+                                        <option value="CN" {% if cntry == 'CN' %}selected{% endif %}>China</option>
+                                        <option value="CO" {% if cntry == 'CO' %}selected{% endif %}>Colombia</option>
+                                        <option value="HR" {% if cntry == 'HR' %}selected{% endif %}>Croatia</option>
+                                        <option value="CY" {% if cntry == 'CY' %}selected{% endif %}>Cyprus</option>
+                                        <option value="CZ" {% if cntry == 'CZ' %}selected{% endif %}>Czech Republic
+                                        </option>
+                                        <option value="DK" {% if cntry == 'DK' %}selected{% endif %}>Denmark</option>
+                                        <option value="EG" {% if cntry == 'EG' %}selected{% endif %}>Egypt</option>
+                                        <option value="EE" {% if cntry == 'EE' %}selected{% endif %}>Estonia</option>
+                                        <option value="ET" {% if cntry == 'ET' %}selected{% endif %}>Ethiopia</option>
+                                        <option value="FI" {% if cntry == 'FI' %}selected{% endif %}>Finland</option>
+                                        <option value="FR" {% if cntry == 'FR' %}selected{% endif %}>France</option>
+                                        <option value="GE" {% if cntry == 'GE' %}selected{% endif %}>Georgia</option>
+                                        <option value="DE" {% if cntry == 'DE' %}selected{% endif %}>Germany</option>
+                                        <option value="GH" {% if cntry == 'GH' %}selected{% endif %}>Ghana</option>
+                                        <option value="GR" {% if cntry == 'GR' %}selected{% endif %}>Greece</option>
+                                        <option value="HK" {% if cntry == 'HK' %}selected{% endif %}>Hong Kong</option>
+                                        <option value="HU" {% if cntry == 'HU' %}selected{% endif %}>Hungary</option>
+                                        <option value="IS" {% if cntry == 'IS' %}selected{% endif %}>Iceland</option>
+                                        <option value="IN" {% if cntry == 'IN' %}selected{% endif %}>India</option>
+                                        <option value="ID" {% if cntry == 'ID' %}selected{% endif %}>Indonesia</option>
+                                        <option value="IR" {% if cntry == 'IR' %}selected{% endif %}>Iran</option>
+                                        <option value="IQ" {% if cntry == 'IQ' %}selected{% endif %}>Iraq</option>
+                                        <option value="IE" {% if cntry == 'IE' %}selected{% endif %}>Ireland</option>
+                                        <option value="IL" {% if cntry == 'IL' %}selected{% endif %}>Israel</option>
+                                        <option value="IT" {% if cntry == 'IT' %}selected{% endif %}>Italy</option>
+                                        <option value="JP" {% if cntry == 'JP' %}selected{% endif %}>Japan</option>
+                                        <option value="JO" {% if cntry == 'JO' %}selected{% endif %}>Jordan</option>
+                                        <option value="KZ" {% if cntry == 'KZ' %}selected{% endif %}>Kazakhstan</option>
+                                        <option value="KE" {% if cntry == 'KE' %}selected{% endif %}>Kenya</option>
+                                        <option value="KR" {% if cntry == 'KR' %}selected{% endif %}>South Korea</option>
+                                        <option value="KW" {% if cntry == 'KW' %}selected{% endif %}>Kuwait</option>
+                                        <option value="LV" {% if cntry == 'LV' %}selected{% endif %}>Latvia</option>
+                                        <option value="LB" {% if cntry == 'LB' %}selected{% endif %}>Lebanon</option>
+                                        <option value="LT" {% if cntry == 'LT' %}selected{% endif %}>Lithuania</option>
+                                        <option value="LU" {% if cntry == 'LU' %}selected{% endif %}>Luxembourg</option>
+                                        <option value="MY" {% if cntry == 'MY' %}selected{% endif %}>Malaysia</option>
+                                        <option value="MV" {% if cntry == 'MV' %}selected{% endif %}>Maldives</option>
+                                        <option value="MT" {% if cntry == 'MT' %}selected{% endif %}>Malta</option>
+                                        <option value="MX" {% if cntry == 'MX' %}selected{% endif %}>Mexico</option>
+                                        <option value="MA" {% if cntry == 'MA' %}selected{% endif %}>Morocco</option>
+                                        <option value="NL" {% if cntry == 'NL' %}selected{% endif %}>Netherlands</option>
+                                        <option value="NZ" {% if cntry == 'NZ' %}selected{% endif %}>New Zealand</option>
+                                        <option value="NG" {% if cntry == 'NG' %}selected{% endif %}>Nigeria</option>
+                                        <option value="NO" {% if cntry == 'NO' %}selected{% endif %}>Norway</option>
+                                        <option value="OM" {% if cntry == 'OM' %}selected{% endif %}>Oman</option>
+                                        <option value="PK" {% if cntry == 'PK' %}selected{% endif %}>Pakistan</option>
+                                        <option value="PE" {% if cntry == 'PE' %}selected{% endif %}>Peru</option>
+                                        <option value="PH" {% if cntry == 'PH' %}selected{% endif %}>Philippines</option>
+                                        <option value="PL" {% if cntry == 'PL' %}selected{% endif %}>Poland</option>
+                                        <option value="PT" {% if cntry == 'PT' %}selected{% endif %}>Portugal</option>
+                                        <option value="QA" {% if cntry == 'QA' %}selected{% endif %}>Qatar</option>
+                                        <option value="RO" {% if cntry == 'RO' %}selected{% endif %}>Romania</option>
+                                        <option value="RU" {% if cntry == 'RU' %}selected{% endif %}>Russia</option>
+                                        <option value="SA" {% if cntry == 'SA' %}selected{% endif %}>Saudi Arabia</option>
+                                        <option value="SG" {% if cntry == 'SG' %}selected{% endif %}>Singapore</option>
+                                        <option value="SK" {% if cntry == 'SK' %}selected{% endif %}>Slovakia</option>
+                                        <option value="SI" {% if cntry == 'SI' %}selected{% endif %}>Slovenia</option>
+                                        <option value="ZA" {% if cntry == 'ZA' %}selected{% endif %}>South Africa</option>
+                                        <option value="ES" {% if cntry == 'ES' %}selected{% endif %}>Spain</option>
+                                        <option value="LK" {% if cntry == 'LK' %}selected{% endif %}>Sri Lanka</option>
+                                        <option value="SE" {% if cntry == 'SE' %}selected{% endif %}>Sweden</option>
+                                        <option value="CH" {% if cntry == 'CH' %}selected{% endif %}>Switzerland</option>
+                                        <option value="TW" {% if cntry == 'TW' %}selected{% endif %}>Taiwan</option>
+                                        <option value="TH" {% if cntry == 'TH' %}selected{% endif %}>Thailand</option>
+                                        <option value="TN" {% if cntry == 'TN' %}selected{% endif %}>Tunisia</option>
+                                        <option value="TR" {% if cntry == 'TR' %}selected{% endif %}>Turkey</option>
+                                        <option value="UA" {% if cntry == 'UA' %}selected{% endif %}>Ukraine</option>
+                                        <option value="AE" {% if cntry == 'AE' %}selected{% endif %}>United Arab Emirates
+                                        </option>
+                                        <option value="UK" {% if cntry == 'UK' %}selected{% endif %}>United Kingdom
+                                        </option>
+                                        <option value="US" {% if cntry == 'US' %}selected{% endif %}>United States
+                                        </option>
+                                        <option value="UY" {% if cntry == 'UY' %}selected{% endif %}>Uruguay</option>
+                                        <option value="UZ" {% if cntry == 'UZ' %}selected{% endif %}>Uzbekistan</option>
+                                        <option value="VE" {% if cntry == 'VE' %}selected{% endif %}>Venezuela</option>
+                                        <option value="VN" {% if cntry == 'VN' %}selected{% endif %}>Vietnam</option>
+                                        <option value="YE" {% if cntry == 'YE' %}selected{% endif %}>Yemen</option>
+                                        <option value="ZM" {% if cntry == 'ZM' %}selected{% endif %}>Zambia</option>
+                                        <option value="ZW" {% if cntry == 'ZW' %}selected{% endif %}>Zimbabwe</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label>Account Type *</label>
+                                    <select name="bnk_account_type[]" class="form-control" required>
+                                        <option value="{{ atyp }}">{{ atyp }}</option>
+                                        <option value="Savings">Savings</option>
+                                        <option value="Current">Current</option>
+                                        <option value="Checking">Checking</option>
+                                        <option value="Salary">Salary</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label>IFSC Code *</label>
+                                    <input type="text" name="bnk_ifsc_code[]" class="form-control" required
+                                        value="{{ ifsc }}">
+                                </div>
+                                <div class="col-md-12 mb-3">
+                                    <label>Branch Address</label>
+                                    <textarea name="bnk_branch_address[]" class="form-control"
+                                        rows="2">{{ brnch }}</textarea>
+                                </div>
+                                <div class="col-md-12 mb-3">
+                                    <label class="form-label d-block mb-2">Cancelled Cheque / Passbook Photo <span
+                                            class="text-danger">*</span></label>
+                                    {% if doc_previews.bank %}
+                                    <div class="input-group mb-2">
+                                        <span class="input-group-text bg-success text-white"><i
+                                                class="fas fa-check-circle"></i></span>
+                                        <input type="text" class="form-control" readonly value="Bank Document Uploaded"
+                                            style="background:#f8fafc; font-size:0.88rem;">
+                                        <input type="hidden" name="existing_bank_base64"
+                                            value="{{ doc_previews.bank }}">
+                                    </div>
+                                    {% endif %}
+                                    {% if not preview_mode %}
+                                    <input type="file" name="doc_bank_file" class="form-control"
+                                        accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" onchange="validateFile(this)" {% if not doc_previews.bank %}required{% endif %}>
+                                    <small class="text-muted d-block mt-1" style="font-size: 0.75rem;"><i
+                                            class="fas fa-file-alt me-1 text-primary"></i>Supported: PDF, DOC, JPG,
+                                        PNG</small>
+                                    <div class="invalid-feedback file-error">Select PDF, DOC or image formats</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            {% endfor %}
+                            {% else %}
+                            <div class="dynamic-row row">
+                                <div class="col-md-4 mb-3">
+                                    <label>Account Holder Name *</label>
+                                    <input type="text" name="bnk_account_holder_name[]" class="form-control" required>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label>Bank Name *</label>
+                                    <input type="text" name="bnk_bank_name[]" class="form-control" required>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label>Account Number *</label>
+                                    <input type="text" name="bnk_account_number[]" class="form-control" required>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label>Country *</label>
+                                    <select name="bnk_country[]" class="form-control" required>
+                                        <option value="">-- Select Country --</option>
+                                        <option value="AF">Afghanistan</option>
+                                        <option value="AL">Albania</option>
+                                        <option value="DZ">Algeria</option>
+                                        <option value="AR">Argentina</option>
+                                        <option value="AU">Australia</option>
+                                        <option value="AT">Austria</option>
+                                        <option value="AZ">Azerbaijan</option>
+                                        <option value="BH">Bahrain</option>
+                                        <option value="BD">Bangladesh</option>
+                                        <option value="BE">Belgium</option>
+                                        <option value="BR">Brazil</option>
+                                        <option value="BG">Bulgaria</option>
+                                        <option value="CA">Canada</option>
+                                        <option value="CL">Chile</option>
+                                        <option value="CN">China</option>
+                                        <option value="CO">Colombia</option>
+                                        <option value="HR">Croatia</option>
+                                        <option value="CY">Cyprus</option>
+                                        <option value="CZ">Czech Republic</option>
+                                        <option value="DK">Denmark</option>
+                                        <option value="EG">Egypt</option>
+                                        <option value="EE">Estonia</option>
+                                        <option value="ET">Ethiopia</option>
+                                        <option value="FI">Finland</option>
+                                        <option value="FR">France</option>
+                                        <option value="GE">Georgia</option>
+                                        <option value="DE">Germany</option>
+                                        <option value="GH">Ghana</option>
+                                        <option value="GR">Greece</option>
+                                        <option value="HK">Hong Kong</option>
+                                        <option value="HU">Hungary</option>
+                                        <option value="IS">Iceland</option>
+                                        <option value="IN" selected>India</option>
+                                        <option value="ID">Indonesia</option>
+                                        <option value="IR">Iran</option>
+                                        <option value="IQ">Iraq</option>
+                                        <option value="IE">Ireland</option>
+                                        <option value="IL">Israel</option>
+                                        <option value="IT">Italy</option>
+                                        <option value="JP">Japan</option>
+                                        <option value="JO">Jordan</option>
+                                        <option value="KZ">Kazakhstan</option>
+                                        <option value="KE">Kenya</option>
+                                        <option value="KR">South Korea</option>
+                                        <option value="KW">Kuwait</option>
+                                        <option value="LV">Latvia</option>
+                                        <option value="LB">Lebanon</option>
+                                        <option value="LT">Lithuania</option>
+                                        <option value="LU">Luxembourg</option>
+                                        <option value="MY">Malaysia</option>
+                                        <option value="MV">Maldives</option>
+                                        <option value="MT">Malta</option>
+                                        <option value="MX">Mexico</option>
+                                        <option value="MA">Morocco</option>
+                                        <option value="NL">Netherlands</option>
+                                        <option value="NZ">New Zealand</option>
+                                        <option value="NG">Nigeria</option>
+                                        <option value="NO">Norway</option>
+                                        <option value="OM">Oman</option>
+                                        <option value="PK">Pakistan</option>
+                                        <option value="PE">Peru</option>
+                                        <option value="PH">Philippines</option>
+                                        <option value="PL">Poland</option>
+                                        <option value="PT">Portugal</option>
+                                        <option value="QA">Qatar</option>
+                                        <option value="RO">Romania</option>
+                                        <option value="RU">Russia</option>
+                                        <option value="SA">Saudi Arabia</option>
+                                        <option value="SG">Singapore</option>
+                                        <option value="SK">Slovakia</option>
+                                        <option value="SI">Slovenia</option>
+                                        <option value="ZA">South Africa</option>
+                                        <option value="ES">Spain</option>
+                                        <option value="LK">Sri Lanka</option>
+                                        <option value="SE">Sweden</option>
+                                        <option value="CH">Switzerland</option>
+                                        <option value="TW">Taiwan</option>
+                                        <option value="TH">Thailand</option>
+                                        <option value="TN">Tunisia</option>
+                                        <option value="TR">Turkey</option>
+                                        <option value="UA">Ukraine</option>
+                                        <option value="AE">United Arab Emirates</option>
+                                        <option value="UK">United Kingdom</option>
+                                        <option value="US">United States</option>
+                                        <option value="UY">Uruguay</option>
+                                        <option value="UZ">Uzbekistan</option>
+                                        <option value="VE">Venezuela</option>
+                                        <option value="VN">Vietnam</option>
+                                        <option value="YE">Yemen</option>
+                                        <option value="ZM">Zambia</option>
+                                        <option value="ZW">Zimbabwe</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label>Account Type *</label>
+                                    <select name="bnk_account_type[]" class="form-control" required>
+                                        <option value="Savings">Savings</option>
+                                        <option value="Current">Current</option>
+                                        <option value="Checking">Checking</option>
+                                        <option value="Salary">Salary</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label>IFSC Code *</label>
+                                    <input type="text" name="bnk_ifsc_code[]" class="form-control" required>
+                                </div>
+                                <div class="col-md-12 mb-3">
+                                    <label>Branch Address</label>
+                                    <textarea name="bnk_branch_address[]" class="form-control" rows="2"></textarea>
+                                </div>
+                                <div class="col-md-12 mb-3">
+                                    <label class="form-label d-block mb-2">Cancelled Cheque / Passbook Photo <span
+                                            class="text-danger">*</span></label>
+                                    {% if doc_previews.bank %}
+                                    <div class="input-group mb-2">
+                                        <span class="input-group-text bg-success text-white"><i
+                                                class="fas fa-check-circle"></i></span>
+                                        <input type="text" class="form-control" readonly value="Bank Document Uploaded"
+                                            style="background:#f8fafc; font-size:0.88rem;">
+                                        <input type="hidden" name="existing_bank_base64"
+                                            value="{{ doc_previews.bank }}">
+                                    </div>
+                                    {% endif %}
+                                    {% if not preview_mode %}
+                                    <input type="file" name="doc_bank_file" class="form-control"
+                                        accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" onchange="validateFile(this)" {% if not doc_previews.bank %}required{% endif %}>
+                                    <small class="text-muted d-block mt-1" style="font-size: 0.75rem;"><i
+                                            class="fas fa-file-alt me-1 text-primary"></i>Supported: PDF, DOC, JPG,
+                                        PNG</small>
+                                    <div class="invalid-feedback file-error">Select PDF, DOC or image formats</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            {% endif %}
+                        </div>
+                        {% if not preview_mode %}
+                        <div class="px-4 pb-4 text-end">
+                            <button type="button" class="btn btn-add"
+                                onclick="addDynamicRow('bank-container', 'bank-template')">
+                                <i class="fas fa-plus me-1"></i> Add Bank
+                            </button>
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Employee Signature -->
+                    <div class="card section-card" id="signature-info">
+                        <div class="section-header">
+                            <h3><i class="fas fa-signature"></i> Employee Signature</h3>
+                        </div>
+                        <div class="section-body">
+
+                            <!-- Declaration text -->
+                            <p class="text-muted mb-3"
+                                style="font-size:0.88rem; border-left: 3px solid #6366f1; padding: 10px 12px; border-radius:4px; background:#f8f9ff;">
+                                The above details are true and best of my knowledge. I understand that any
+                                misrepresentation of facts may be called for disciplinary action.
+                            </p>
+
+                            <div class="row g-3 align-items-end">
+
+                                <!-- Upload -->
+                                <div class="col-md-12 mb-2">
+                                    <label class="form-label fw-bold">Upload Signature Image *</label>
+                                    <p class="text-muted mb-2" style="font-size: 0.82rem;">Upload a clear image of your
+                                        handwritten signature (PNG, JPG, JPEG).</p>
+
+                                    {% if signature_preview %}
+                                    <div class="mb-3 p-3 rounded"
+                                        style="border: 1px dashed #a5b4fc; background:#f5f3ff;">
+                                        <p class="text-muted mb-1" style="font-size:0.78rem;">Current signature:</p>
+                                        <img src="{{ signature_preview }}" alt="Signature Preview"
+                                            style="max-height:80px; max-width:240px; object-fit:contain; mix-blend-mode:multiply;">
+                                        <input type="hidden" name="existing_signature_base64"
+                                            value="{{ signature_preview }}">
+                                    </div>
+                                    {% endif %}
+
+                                    {% if not preview_mode %}
+                                    <input type="file" name="signature_file" class="form-control"
+                                        id="signatureFileInput" accept="image/png, image/jpeg, image/jpg" {% if not signature_preview %}required{% endif %}
+                                        onchange="previewEmployeeSignature(this)">
+                                    <div class="invalid-feedback"><i class="fas fa-exclamation-circle"></i> Please
+                                        upload your signature image</div>
+
+                                    <div id="liveSigPreview" class="mt-3 p-3 rounded"
+                                        style="display:none; border:1px dashed #a5b4fc; background:#f5f3ff;">
+                                        <p class="text-muted mb-1" style="font-size:0.78rem;">Live preview:</p>
+                                        <img id="liveSigImg" src="" alt="Signature Preview"
+                                            style="max-height:80px; max-width:240px; object-fit:contain;">
+                                    </div>
+                                    {% endif %}
+                                </div>
+
+                                <!-- Declaration Preview (how it will appear on PDF) -->
+                                <div class="col-md-12 mt-3">
+                                    <label class="form-label fw-bold mb-2" style="font-size:0.82rem; color:#6366f1;">
+                                        <i class="fas fa-eye me-1"></i> How it will appear on the document:
+                                    </label>
+                                    <div class="p-3 rounded" style="border:1px solid #e2e8f0; background:#fff;">
+                                        <div class="d-flex align-items-end gap-4 flex-wrap">
+                                            <!-- Name -->
+                                            <div class="d-flex align-items-end gap-1">
+                                                <span style="font-size:0.9rem; white-space:nowrap;">Name</span>
+                                                <span id="declNameDisplay"
+                                                    style="display:inline-block; min-width:130px; border-bottom:1.5px solid #333; padding:2px 6px; font-size:0.9rem; color:#1e293b; font-family:'Georgia',serif;">
+                                                    {{ session.candidate_name|default:"" }}
+                                                </span>
+                                            </div>
+                                            <!-- Signature -->
+                                            <div class="d-flex align-items-end gap-1">
+                                                <span style="font-size:0.9rem; white-space:nowrap;">Signature</span>
+                                                <span id="declSigBox"
+                                                    style="display:inline-block; min-width:130px; border-bottom:1.5px solid #333; padding:0 4px 2px 4px; vertical-align:bottom; min-height:42px;">
+                                                    {% if signature_preview %}
+                                                    <img src="{{ signature_preview }}" id="declSigImg"
+                                                        style="max-height:40px; max-width:120px; object-fit:contain; vertical-align:bottom;">
+                                                    {% else %}
+                                                    <img id="declSigImg" src=""
+                                                        style="max-height:40px; max-width:120px; object-fit:contain; vertical-align:bottom; display:none;">
+                                                    {% endif %}
+                                                </span>
+                                            </div>
+                                            <!-- Date -->
+                                            <div class="d-flex align-items-end gap-1">
+                                                <span style="font-size:0.9rem; white-space:nowrap;">Date</span>
+                                                <span id="declDateDisplay"
+                                                    style="display:inline-block; min-width:110px; border-bottom:1.5px solid #333; padding:2px 6px; font-size:0.9rem; color:#1e293b;">
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="text-center mt-5 mb-5 pb-5">
+                        {% if preview_mode %}
+                        <div class="alert alert-info mb-4">
+                            <i class="fas fa-info-circle me-2"></i> Please review your details before final submission.
+                        </div>
+                        <!-- Hidden fields to preserve data for final save -->
+                        {% for key, value in form_data.items %}
+                        {% if key != 'action' %}
+                        {% if "[]" in key %}
+                        {% for item in form_data|get_list:key %}
+                        <input type="hidden" name="{{ key }}" value="{{ item }}">
+                        {% endfor %}
+                        {% else %}
+                        <input type="hidden" name="{{ key }}" value="{{ value }}">
+                        {% endif %}
+                        {% endif %}
+                        {% endfor %}
+
+                        <button type="submit" name="action" value="edit" class="btn btn-secondary px-5 py-3 me-3">
+                            <i class="fas fa-edit me-2"></i> Edit Details
+                        </button>
+                        <button type="submit" name="action" value="save" class="btn btn-submit px-5 py-3 no-validate">
+                            Confirm & Next <i class="fas fa-arrow-right ms-2"></i>
+                        </button>
+                        {% else %}
+                        <button type="submit" name="action" value="preview" class="btn btn-submit px-5 py-3">
+                            Preview Details <i class="fas fa-eye ms-2"></i>
+                        </button>
+                        {% endif %}
+                        <p class="text-muted mt-3 small">Step 1 of 3: Personal Information</p>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- TEMPLATES -->
+    <!-- TEMPLATES -->
+    <template id="employment-template">
+        <div class="dynamic-row row animate__animated animate__fadeIn">
+            <button type="button" class="remove-btn" onclick="this.parentElement.remove()" title="Remove">
+                <i class="fas fa-times"></i>
+            </button>
+            <div class="col-md-4 mb-3">
+                <label>Previous Company</label>
+                <input type="text" name="emp_previous_company[]" class="form-control">
+            </div>
+            <div class="col-md-4 mb-3">
+                <label>Designation</label>
+                <input type="text" name="emp_designation[]" class="form-control">
+            </div>
+            <div class="col-md-4 mb-3">
+                <label>Description</label>
+                <input type="text" name="emp_description[]" class="form-control">
+            </div>
+            <div class="col-md-6 mb-3">
+                <label>Start Month/Year</label>
+                <div class="input-group">
+                    <select name="emp_start_month_val[]" class="form-select">
+                        <option value="">Month</option>
+                        <option value="01">Jan</option>
+                        <option value="02">Feb</option>
+                        <option value="03">Mar</option>
+                        <option value="04">Apr</option>
+                        <option value="05">May</option>
+                        <option value="06">Jun</option>
+                        <option value="07">Jul</option>
+                        <option value="08">Aug</option>
+                        <option value="09">Sep</option>
+                        <option value="10">Oct</option>
+                        <option value="11">Nov</option>
+                        <option value="12">Dec</option>
+                    </select>
+                    <select name="emp_start_year_val[]" class="form-select">
+                        <option value="">Year</option>
+                        {% for y in years %}<option value="{{ y }}">{{ y }}</option>{% endfor %}
+                    </select>
+                </div>
+            </div>
+            <div class="col-md-6 mb-3">
+                <label>End Month/Year</label>
+                <div class="input-group">
+                    <select name="emp_end_month_val[]" class="form-select">
+                        <option value="">Month</option>
+                        <option value="01">Jan</option>
+                        <option value="02">Feb</option>
+                        <option value="03">Mar</option>
+                        <option value="04">Apr</option>
+                        <option value="05">May</option>
+                        <option value="06">Jun</option>
+                        <option value="07">Jul</option>
+                        <option value="08">Aug</option>
+                        <option value="09">Sep</option>
+                        <option value="10">Oct</option>
+                        <option value="11">Nov</option>
+                        <option value="12">Dec</option>
+                    </select>
+                    <select name="emp_end_year_val[]" class="form-select">
+                        <option value="">Year</option>
+                        {% for y in years %}<option value="{{ y }}">{{ y }}</option>{% endfor %}
+                    </select>
+                </div>
+            </div>
+            <div class="col-md-6 mb-3">
+                <label class="form-label d-block mb-2">Experience / Relieving Document</label>
+                <div class="exp-doc-group">
+                    <div class="doc-file-entry d-flex align-items-center gap-2 mb-2">
+                        <input type="file" name="emp_doc_file[]" class="form-control"
+                            accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" multiple onchange="validateFile(this)">
+                    </div>
+                    <div class="exp-extra-files"></div>
+                </div>
+                <div class="d-flex justify-content-between align-items-center mt-1">
+                    <small class="text-muted" style="font-size: 0.75rem;"><i
+                            class="fas fa-file-alt me-1 text-primary"></i>PDF, DOC, JPG, PNG (Multiple files
+                        allowed)</small>
+                    <button type="button" class="btn btn-sm btn-outline-primary"
+                        style="font-size: 0.75rem; padding: 2px 8px;"
+                        onclick="addMoreDocInput(this, 'emp_doc_file[]', 'Experience Document')">
+                        <i class="fas fa-plus me-1"></i> Add Document
+                    </button>
+                </div>
+                <div class="invalid-feedback file-error">Select PDF, DOC or image formats</div>
+            </div>
+            <div class="col-md-6 mb-3">
+                <label class="form-label d-block mb-2">Payslips <span class="text-muted fw-normal"
+                        style="font-size: 0.8rem;">(Optional)</span></label>
+                <div class="payslip-doc-group">
+                    <div class="doc-file-entry d-flex align-items-center gap-2 mb-2">
+                        <input type="file" name="emp_payslip_file[]" class="form-control"
+                            accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" multiple onchange="validateFile(this)">
+                    </div>
+                    <div class="payslip-extra-files"></div>
+                </div>
+                <div class="d-flex justify-content-between align-items-center mt-1">
+                    <small class="text-muted" style="font-size: 0.75rem;"><i
+                            class="fas fa-file-alt me-1 text-primary"></i>Upload payslips if available (Bulk upload
+                        supported)</small>
+                    <button type="button" class="btn btn-sm btn-outline-primary"
+                        style="font-size: 0.75rem; padding: 2px 8px;"
+                        onclick="addMoreDocInput(this, 'emp_payslip_file[]', 'Payslip')">
+                        <i class="fas fa-plus me-1"></i> Add Document
+                    </button>
+                </div>
+                <div class="invalid-feedback file-error">Select PDF, DOC or image formats</div>
+            </div>
+        </div>
+    </template>
+
+    <template id="family-template">
+        <div class="dynamic-row row animate__animated animate__fadeIn">
+            <button type="button" class="remove-btn" onclick="this.parentElement.remove()" title="Remove">
+                <i class="fas fa-times"></i>
+            </button>
+            <div class="col-md-4 mb-3">
+                <label>Member Name *</label>
+                <input type="text" name="fam_member_name[]" class="form-control" required>
+            </div>
+            <div class="col-md-4 mb-3">
+                <label>Relationship *</label>
+                <input type="text" name="fam_relationship[]" class="form-control" required>
+            </div>
+            <div class="col-md-4 mb-3">
+                <label>Contact Number *</label>
+                <input type="text" name="fam_contact[]" class="form-control" required placeholder="10-digit number"
+                    maxlength="10" oninput="this.value = this.value.replace(/[^0-9]/g, '')">
+            </div>
+        </div>
+    </template>
+
+    <template id="education-template">
+        <div class="dynamic-row row animate__animated animate__fadeIn">
+            <button type="button" class="remove-btn" onclick="this.parentElement.remove()" title="Remove">
+                <i class="fas fa-times"></i>
+            </button>
+            <div class="col-md-4 mb-3">
+                <label>Institution / University *</label>
+                <input type="text" name="edu_institution[]" class="form-control" required>
+            </div>
+            <div class="col-md-4 mb-3">
+                <label>Degree *</label>
+                <input type="text" name="edu_degree[]" class="form-control" required>
+            </div>
+            <div class="col-md-4 mb-3">
+                <label>Major *</label>
+                <input type="text" name="edu_major[]" class="form-control" required>
+            </div>
+            <div class="col-md-6 mb-3">
+                <label>Start Date</label>
+                <div class="input-group">
+                    <input type="text" name="edu_start_date[]" class="form-control edu-date" placeholder="DD/MM/YYYY"
+                        pattern="\d{2}/\d{2}/\d{4}" title="Enter date as DD/MM/YYYY">
+                    <span class="input-group-text"><i class="fas fa-calendar-alt"></i></span>
+                </div>
+            </div>
+            <div class="col-md-6 mb-3">
+                <label>Graduation Date *</label>
+                <div class="input-group">
+                    <input type="text" name="edu_graduation_date[]" class="form-control edu-date"
+                        placeholder="DD/MM/YYYY" pattern="\d{2}/\d{2}/\d{4}" title="Enter date as DD/MM/YYYY" required>
+                    <span class="input-group-text"><i class="fas fa-calendar-alt"></i></span>
+                </div>
+            </div>
+            <div class="col-md-12 mb-3">
+                <label class="form-label d-block mb-2">Education Document / Certificate</label>
+                <input type="hidden" name="existing_edu_doc_base64[]" value="">
+                <input type="file" name="edu_doc_file[]" class="form-control" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png"
+                    onchange="validateFile(this)">
+                <small class="text-muted d-block mt-1" style="font-size: 0.75rem;"><i
+                        class="fas fa-file-alt me-1 text-primary"></i>Supported: PDF, DOC, JPG, PNG</small>
+                <div class="invalid-feedback file-error">Select PDF, DOC or image formats</div>
+            </div>
+        </div>
+    </template>
+
+    <template id="emergency-template">
+        <div class="dynamic-row row animate__animated animate__fadeIn">
+            <button type="button" class="remove-btn" onclick="this.parentElement.remove()" title="Remove">
+                <i class="fas fa-times"></i>
+            </button>
+            <div class="col-md-3 mb-3">
+                <label>Contact Name *</label>
+                <input type="text" name="emg_contact_name[]" class="form-control" required>
+            </div>
+            <div class="col-md-3 mb-3">
+                <label>Relationship *</label>
+                <input type="text" name="emg_relationship[]" class="form-control" required>
+            </div>
+            <div class="col-md-3 mb-3">
+                <label>Contact Number *</label>
+                <input type="text" name="emg_contact_number[]" class="form-control" required
+                    placeholder="10-digit number" maxlength="10"
+                    oninput="this.value = this.value.replace(/[^0-9]/g, '')">
+            </div>
+            <div class="col-md-3 mb-3">
+                <label>Email Address</label>
+                <input type="email" name="emg_email[]" class="form-control">
+            </div>
+        </div>
+    </template>
+
+    <template id="bank-template">
+        <div class="dynamic-row row animate__animated animate__fadeIn">
+            <button type="button" class="remove-btn" onclick="this.parentElement.remove()" title="Remove">
+                <i class="fas fa-times"></i>
+            </button>
+            <div class="col-md-4 mb-3">
+                <label>Account Holder Name *</label>
+                <input type="text" name="bnk_account_holder_name[]" class="form-control" required>
+            </div>
+            <div class="col-md-4 mb-3">
+                <label>Bank Name *</label>
+                <input type="text" name="bnk_bank_name[]" class="form-control" required>
+            </div>
+            <div class="col-md-4 mb-3">
+                <label>Account Number *</label>
+                <input type="text" name="bnk_account_number[]" class="form-control" required>
+            </div>
+            <div class="col-md-3 mb-3">
+                <label>Country *</label>
+                <select name="bnk_country[]" class="form-control" required>
+                    <option value="">-- Select Country --</option>
+                    <option value="AF">Afghanistan</option>
+                    <option value="AL">Albania</option>
+                    <option value="DZ">Algeria</option>
+                    <option value="AR">Argentina</option>
+                    <option value="AU">Australia</option>
+                    <option value="AT">Austria</option>
+                    <option value="AZ">Azerbaijan</option>
+                    <option value="BH">Bahrain</option>
+                    <option value="BD">Bangladesh</option>
+                    <option value="BE">Belgium</option>
+                    <option value="BR">Brazil</option>
+                    <option value="BG">Bulgaria</option>
+                    <option value="CA">Canada</option>
+                    <option value="CL">Chile</option>
+                    <option value="CN">China</option>
+                    <option value="CO">Colombia</option>
+                    <option value="HR">Croatia</option>
+                    <option value="CY">Cyprus</option>
+                    <option value="CZ">Czech Republic</option>
+                    <option value="DK">Denmark</option>
+                    <option value="EG">Egypt</option>
+                    <option value="EE">Estonia</option>
+                    <option value="ET">Ethiopia</option>
+                    <option value="FI">Finland</option>
+                    <option value="FR">France</option>
+                    <option value="GE">Georgia</option>
+                    <option value="DE">Germany</option>
+                    <option value="GH">Ghana</option>
+                    <option value="GR">Greece</option>
+                    <option value="HK">Hong Kong</option>
+                    <option value="HU">Hungary</option>
+                    <option value="IS">Iceland</option>
+                    <option value="IN" selected>India</option>
+                    <option value="ID">Indonesia</option>
+                    <option value="IR">Iran</option>
+                    <option value="IQ">Iraq</option>
+                    <option value="IE">Ireland</option>
+                    <option value="IL">Israel</option>
+                    <option value="IT">Italy</option>
+                    <option value="JP">Japan</option>
+                    <option value="JO">Jordan</option>
+                    <option value="KZ">Kazakhstan</option>
+                    <option value="KE">Kenya</option>
+                    <option value="KR">South Korea</option>
+                    <option value="KW">Kuwait</option>
+                    <option value="LV">Latvia</option>
+                    <option value="LB">Lebanon</option>
+                    <option value="LT">Lithuania</option>
+                    <option value="LU">Luxembourg</option>
+                    <option value="MY">Malaysia</option>
+                    <option value="MV">Maldives</option>
+                    <option value="MT">Malta</option>
+                    <option value="MX">Mexico</option>
+                    <option value="MA">Morocco</option>
+                    <option value="NL">Netherlands</option>
+                    <option value="NZ">New Zealand</option>
+                    <option value="NG">Nigeria</option>
+                    <option value="NO">Norway</option>
+                    <option value="OM">Oman</option>
+                    <option value="PK">Pakistan</option>
+                    <option value="PE">Peru</option>
+                    <option value="PH">Philippines</option>
+                    <option value="PL">Poland</option>
+                    <option value="PT">Portugal</option>
+                    <option value="QA">Qatar</option>
+                    <option value="RO">Romania</option>
+                    <option value="RU">Russia</option>
+                    <option value="SA">Saudi Arabia</option>
+                    <option value="SG">Singapore</option>
+                    <option value="SK">Slovakia</option>
+                    <option value="SI">Slovenia</option>
+                    <option value="ZA">South Africa</option>
+                    <option value="ES">Spain</option>
+                    <option value="LK">Sri Lanka</option>
+                    <option value="SE">Sweden</option>
+                    <option value="CH">Switzerland</option>
+                    <option value="TW">Taiwan</option>
+                    <option value="TH">Thailand</option>
+                    <option value="TN">Tunisia</option>
+                    <option value="TR">Turkey</option>
+                    <option value="UA">Ukraine</option>
+                    <option value="AE">United Arab Emirates</option>
+                    <option value="UK">United Kingdom</option>
+                    <option value="US">United States</option>
+                    <option value="UY">Uruguay</option>
+                    <option value="UZ">Uzbekistan</option>
+                    <option value="VE">Venezuela</option>
+                    <option value="VN">Vietnam</option>
+                    <option value="YE">Yemen</option>
+                    <option value="ZM">Zambia</option>
+                    <option value="ZW">Zimbabwe</option>
+                </select>
+            </div>
+            <div class="col-md-3 mb-3">
+                <label>Account Type *</label>
+                <select name="bnk_account_type[]" class="form-control" required>
+                    <option value="Savings">Savings</option>
+                    <option value="Current">Current</option>
+                    <option value="Checking">Checking</option>
+                    <option value="Salary">Salary</option>
+                </select>
+            </div>
+            <div class="col-md-3 mb-3">
+                <label>IFSC Code *</label>
+                <input type="text" name="bnk_ifsc_code[]" class="form-control" required>
+            </div>
+            <div class="col-md-12 mb-3">
+                <label>Branch Address</label>
+                <textarea name="bnk_branch_address[]" class="form-control" rows="2"></textarea>
+            </div>
+            <div class="col-md-12 mb-3">
+                <label class="form-label d-block mb-2">Cancelled Cheque / Passbook Photo</label>
+                <input type="file" name="doc_bank_file" class="form-control" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png"
+                    onchange="validateFile(this)">
+                <small class="text-muted d-block mt-1" style="font-size: 0.75rem;"><i
+                        class="fas fa-file-alt me-1 text-primary"></i>Supported: PDF, DOC, JPG, PNG</small>
+                <div class="invalid-feedback file-error">Select PDF, DOC or image formats</div>
+            </div>
+        </div>
+    </template>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <script>
+        // Auto-format DD/MM/YYYY for date fields and Initialize Flatpickr
+        function initEduDateInputs() {
+            document.querySelectorAll('.edu-date').forEach(function (input) {
+                if (input.dataset.eduDateInit) return;
+                input.dataset.eduDateInit = '1';
+
+                // Initialize Flatpickr
+                const fp = flatpickr(input, {
+                    dateFormat: "d/m/Y",
+                    allowInput: true,
+                    disableMobile: true,
+                    monthSelectorType: "dropdown",
+                    yearSelectorType: "dropdown",
+                    animate: true,
+                    showMonths: 1,
+                    showOtherMonths: true,
+                    prevArrow: "<i class='fas fa-chevron-left'></i>",
+                    nextArrow: "<i class='fas fa-chevron-right'></i>"
+                });
+
+                // Trigger Flatpickr when clicking the calendar icon
+                const icon = input.parentElement.querySelector('.input-group-text');
+                if (icon) {
+                    icon.style.cursor = 'pointer';
+                    icon.addEventListener('click', function () {
+                        fp.open();
+                    });
+                }
+
+                input.addEventListener('input', function (e) {
+                    let v = this.value.replace(/\D/g, '').substring(0, 8);
+                    if (v.length >= 5) v = v.substring(0, 2) + '/' + v.substring(2, 4) + '/' + v.substring(4);
+                    else if (v.length >= 3) v = v.substring(0, 2) + '/' + v.substring(2);
+                    this.value = v;
+                });
+            });
+        }
+        document.addEventListener('DOMContentLoaded', initEduDateInputs);
+        // Re-init when dynamic rows are added
+        const _origAdd = window.addDynamicRow;
+        document.addEventListener('DOMContentLoaded', function () {
+            const origAdd = window.addDynamicRow;
+            if (origAdd) {
+                window.addDynamicRow = function (containerId, templateId) {
+                    origAdd(containerId, templateId);
+                    setTimeout(() => {
+                        initEduDateInputs();
+                        initRealTimeValidation();
+                    }, 50);
+                };
+            }
+        });
+
+        // Real-time Validation Function
+        function validateField(field) {
+            let isValid = true;
+            let errorMessage = "";
+
+            const val = field.value.trim();
+
+            if (field.hasAttribute('required') && !val) {
+                isValid = false;
+                errorMessage = "This field is required";
+            } else if ((field.name === 'phone_number' || field.name === 'fam_contact[]' || field.name === 'emg_contact_number[]') && val && !/^\d{10}$/.test(val)) {
+                isValid = false;
+                errorMessage = "Must be 10 digits";
+            } else if (field.name === 'pan_number' && val && !/^[A-Z]{5}[0-9]{4}[A-Z]{1}$/.test(val)) {
+                isValid = false;
+                errorMessage = "Invalid PAN format";
+            } else if (field.name === 'aadhar_number' && val && !/^\d{12}$/.test(val)) {
+                isValid = false;
+                errorMessage = "Must be 12 digits";
+            } else if (field.name === 'uan_number' && val && !/^\d{12}$/.test(val)) {
+                isValid = false;
+                errorMessage = "Must be 12 digits";
+            }
+
+            // Find feedback element (handle input-group case)
+            let container = field.parentElement;
+            if (container.classList.contains('input-group')) {
+                container = container.parentElement;
+            }
+
+            let feedback = container.querySelector('.invalid-feedback');
+            if (!feedback) {
+                feedback = document.createElement('div');
+                feedback.className = 'invalid-feedback';
+                container.appendChild(feedback);
+            }
+
+            if (!isValid) {
+                field.classList.add('is-invalid');
+                feedback.innerHTML = `<i class="fas fa-exclamation-circle"></i> ${errorMessage}`;
+                feedback.style.display = 'flex';
+            } else {
+                field.classList.remove('is-invalid');
+                feedback.style.display = 'none';
+            }
+            return isValid;
+        }
+
+        // Attach listeners to a single field
+        function attachValidationListeners(field) {
+            if (field.dataset.validationInit) return;
+            field.dataset.validationInit = '1';
+
+            field.addEventListener('blur', function () {
+                validateField(this);
+            });
+            field.addEventListener('input', function () {
+                if (this.classList.contains('is-invalid')) {
+                    validateField(this);
+                }
+            });
+        }
+
+        // Attach to all current fields
+        function initRealTimeValidation() {
+            document.querySelectorAll('.form-control, .form-select').forEach(attachValidationListeners);
+        }
+
+        document.addEventListener('DOMContentLoaded', initRealTimeValidation);
+
+        {% if preview_mode %}
+        // Disable all inputs in preview mode except the action/save buttons
+        document.addEventListener('DOMContentLoaded', function () {
+            document.querySelectorAll('#onboardingForm input:not([type="hidden"]), #onboardingForm textarea, #onboardingForm select').forEach(el => {
+                el.readOnly = true;
+                el.disabled = true;
+                // Add a visual cue
+                el.style.backgroundColor = '#f8fafc';
+                el.style.cursor = 'not-allowed';
+            });
+
+            // Hide the "Add Row" buttons in preview mode
+            document.querySelectorAll('.btn-add, .remove-btn').forEach(btn => {
+                btn.style.display = 'none';
+            });
+
+            // Scroll to top when entering preview mode
+            setTimeout(() => {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }, 100);
+        });
+        {% endif %}
+
+        function addDynamicRow(containerId, templateId) {
+            const container = document.getElementById(containerId);
+            const template = document.getElementById(templateId);
+            const clone = template.content.cloneNode(true);
+            container.appendChild(clone);
+        }
+
+        function addMoreDocInput(btn, inputName, docLabel) {
+            const parentCol = btn.closest('.col-md-6');
+            if (!parentCol) return;
+            const extraContainer = parentCol.querySelector('.exp-extra-files, .payslip-extra-files');
+            if (!extraContainer) return;
+
+            const row = document.createElement('div');
+            row.className = 'doc-file-entry d-flex align-items-center gap-2 mb-2 animate__animated animate__fadeIn';
+            row.innerHTML = `
+                <input type="file" name="${inputName}" class="form-control" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" multiple onchange="validateFile(this)">
+                <button type="button" class="btn btn-sm btn-outline-danger flex-shrink-0" onclick="this.parentElement.remove()" title="Remove file field">
+                    <i class="fas fa-times"></i>
+                </button>
+            `;
+            extraContainer.appendChild(row);
+        }
+
+
+        function copyAddress() {
+            const checkbox = document.getElementById('same_as_current');
+            const fields = [
+                { src: 'address', dest: 'permanent_address' },
+                { src: 'city', dest: 'permanent_city' },
+                { src: 'state', dest: 'permanent_state' }
+            ];
+
+            if (checkbox.checked) {
+                fields.forEach(f => {
+                    const srcEl = document.querySelector(`[name="${f.src}"]`);
+                    const destEl = document.querySelector(`[name="${f.dest}"]`);
+                    if (srcEl && destEl) {
+                        destEl.value = srcEl.value;
+                        validateField(destEl); // Clear validation error if any
+                    }
+                });
+            }
+        }
+
+        function copyFamilyToEmergency() {
+            const checkbox = document.getElementById('same_as_family');
+            if (checkbox.checked) {
+                const famNames = document.querySelectorAll('[name="fam_member_name[]"]');
+                const famRels = document.querySelectorAll('[name="fam_relationship[]"]');
+                const famContacts = document.querySelectorAll('[name="fam_contact[]"]');
+
+                if (famNames.length > 0) {
+                    let emgNames = document.querySelectorAll('[name="emg_contact_name[]"]');
+                    while (emgNames.length < famNames.length) {
+                        addDynamicRow('emergency-container', 'emergency-template');
+                        emgNames = document.querySelectorAll('[name="emg_contact_name[]"]');
+                    }
+
+                    const emgRels = document.querySelectorAll('[name="emg_relationship[]"]');
+                    const emgContacts = document.querySelectorAll('[name="emg_contact_number[]"]');
+
+                    for (let i = 0; i < famNames.length; i++) {
+                        emgNames[i].value = famNames[i].value;
+                        emgRels[i].value = famRels[i].value;
+                        emgContacts[i].value = famContacts[i].value;
+
+                        validateField(emgNames[i]);
+                        validateField(emgRels[i]);
+                        validateField(emgContacts[i]);
+                    }
+                }
+            }
+        }
+
+        // Add real-time listeners for copy functionality
+        document.addEventListener('DOMContentLoaded', function () {
+            ['address', 'city', 'state'].forEach(name => {
+                const el = document.querySelector(`[name="${name}"]`);
+                if (el) el.addEventListener('input', copyAddress);
+            });
+
+            // For family details, we use delegation since rows are dynamic
+            document.getElementById('family-container').addEventListener('input', copyFamilyToEmergency);
+        });
+
+        function validateFile(input) {
+            const files = input.files;
+            if (!files || files.length === 0) return;
+
+            const container = input.closest('.input-group') || input.parentElement;
+            let feedback = container.querySelector('.invalid-feedback');
+            if (!feedback) {
+                feedback = document.createElement('div');
+                feedback.className = 'invalid-feedback';
+                container.appendChild(feedback);
+            }
+
+            // Determine allowed types from the input's own accept attribute
+            const acceptAttr = (input.getAttribute('accept') || '').toLowerCase();
+            const allowsImages = acceptAttr.includes('.jpg') || acceptAttr.includes('.jpeg') || acceptAttr.includes('.png');
+            const allowedExtensions = allowsImages
+                ? /(\.(pdf|doc|docx|jpg|jpeg|png))$/i
+                : /(\.(pdf|doc|docx))$/i;
+
+            // Check extensions for all files
+            for (let i = 0; i < files.length; i++) {
+                if (!allowedExtensions.exec(files[i].name)) {
+                    input.value = '';
+                    input.classList.add('is-invalid');
+                    feedback.innerHTML = allowsImages
+                        ? '<i class="fas fa-exclamation-circle"></i> Invalid format. Please select PDF, DOC, JPG or PNG.'
+                        : '<i class="fas fa-exclamation-circle"></i> Invalid format. Please select PDF or DOC.';
+                    feedback.style.display = 'flex';
+                    return;
+                }
+            }
+
+            input.classList.remove('is-invalid');
+            feedback.style.display = 'none';
+        }
+
+        // Form Validation & Smooth Scroll
+        function markFieldError(field, message) {
+            if (!field) return;
+            field.classList.add('is-invalid');
+
+            // Find best container
+            const colContainer = field.closest('.col-md-3, .col-md-4, .col-md-6, .col-md-12, .dynamic-row, .mb-3, .mb-4') || field.parentElement;
+            let feedback = colContainer.querySelector('.invalid-feedback');
+            if (!feedback) {
+                feedback = document.createElement('div');
+                feedback.className = 'invalid-feedback d-block';
+                colContainer.appendChild(feedback);
+            } else {
+                feedback.classList.add('d-block');
+                feedback.style.display = 'block';
+            }
+            feedback.innerHTML = `<i class="fas fa-exclamation-circle me-1"></i> ${message}`;
+
+            // Auto-clear error when user modifies the input
+            const clearFn = function () {
+                field.classList.remove('is-invalid');
+                feedback.classList.remove('d-block');
+                feedback.style.display = 'none';
+                field.removeEventListener('input', clearFn);
+                field.removeEventListener('change', clearFn);
+            };
+            field.addEventListener('input', clearFn);
+            field.addEventListener('change', clearFn);
+        }
+
+        document.getElementById('onboardingForm').addEventListener('submit', function (e) {
+            // Skip validation if the clicked button has 'no-validate' class
+            const submitter = e.submitter;
+            if (submitter && submitter.classList.contains('no-validate')) {
+                return;
+            }
+
+            let isValid = true;
+            let firstError = null;
+
+            function registerError(field, message) {
+                isValid = false;
+                markFieldError(field, message);
+                if (!firstError) {
+                    firstError = field;
+                }
+            }
+
+            // Reset previous validation states
+            document.querySelectorAll('.is-invalid').forEach(el => {
+                el.classList.remove('is-invalid');
+                if (el.parentElement) el.parentElement.classList.remove('animate__animated', 'animate__headShake');
+            });
+            document.querySelectorAll('.invalid-feedback.d-block').forEach(fb => {
+                fb.classList.remove('d-block');
+                fb.style.display = 'none';
+            });
+
+            // 1. Required Fields Validation (Text, select, textarea)
+            const requiredFields = document.querySelectorAll('[required]');
+            requiredFields.forEach(field => {
+                if (field.type === 'file') return; // Handled specifically below
+                if (!field.value || !field.value.trim()) {
+                    const label = field.closest('.mb-3, .mb-4')?.querySelector('label')?.innerText?.replace('*', '').trim() || 'This field';
+                    registerError(field, `${label} is required.`);
+                }
+            });
+
+            // 2. Specific Format Validation (PAN Number)
+            const panInput = document.querySelector('[name="pan_number"]');
+            if (panInput && panInput.value && !/^[A-Z]{5}[0-9]{4}[A-Z]{1}$/.test(panInput.value.trim())) {
+                registerError(panInput, 'Invalid PAN format (e.g., ABCDE1234F).');
+            }
+
+            // 3. Specific Format Validation (All Phone/Contact Numbers - 10 digits)
+            const phoneFields = document.querySelectorAll('[name="phone_number"], [name="fam_contact[]"], [name="emg_contact_number[]"]');
+            phoneFields.forEach(field => {
+                if (field.value && !/^\d{10}$/.test(field.value.trim())) {
+                    registerError(field, 'Must be exactly 10 digits.');
+                }
+            });
+
+            // 4. Aadhar & UAN Validation
+            const aadharInput = document.querySelector('[name="aadhar_number"]');
+            if (aadharInput && aadharInput.value && !/^\d{12}$/.test(aadharInput.value.trim())) {
+                registerError(aadharInput, 'Aadhar must be a 12-digit number.');
+            }
+
+            const uanInput = document.querySelector('[name="uan_number"]');
+            if (uanInput && uanInput.value && !/^\d{12}$/.test(uanInput.value.trim())) {
+                registerError(uanInput, 'UAN must be a 12-digit number.');
+            }
+
+            // 5. Passport Size Photo
+            const profilePicInput = document.querySelector('[name="profile_picture"]');
+            const existingProfilePic = document.querySelector('[name="existing_profile_pic_base64"]');
+            const hasProfilePic = (profilePicInput && profilePicInput.files && profilePicInput.files.length > 0) || (existingProfilePic && existingProfilePic.value.trim());
+            if (!hasProfilePic && profilePicInput) {
+                registerError(profilePicInput, 'Passport size photo is required. Please upload.');
+            }
+
+            // 6. Mandatory KYC Documents
+            const aadharFileInput = document.querySelector('[name="doc_aadhar_file"]');
+            const existingAadhar = document.querySelector('[name="existing_aadhar_base64"]');
+            const hasAadhar = (aadharFileInput && aadharFileInput.files && aadharFileInput.files.length > 0) || (existingAadhar && existingAadhar.value.trim());
+            if (!hasAadhar && aadharFileInput) {
+                registerError(aadharFileInput, 'Aadhar card document is required. Please upload.');
+            }
+
+            const panFileInput = document.querySelector('[name="doc_pan_file"]');
+            const existingPan = document.querySelector('[name="existing_pan_base64"]');
+            const hasPan = (panFileInput && panFileInput.files && panFileInput.files.length > 0) || (existingPan && existingPan.value.trim());
+            if (!hasPan && panFileInput) {
+                registerError(panFileInput, 'PAN card document is required. Please upload.');
+            }
+
+            const voterFileInput = document.querySelector('[name="doc_voter_file"]');
+            const existingVoter = document.querySelector('[name="existing_voter_base64"]');
+            const hasVoter = (voterFileInput && voterFileInput.files && voterFileInput.files.length > 0) || (existingVoter && existingVoter.value.trim());
+            if (!hasVoter && voterFileInput) {
+                registerError(voterFileInput, 'Voter ID or Driving Licence document is required. Please upload.');
+            }
+
+            const bankFileInput = document.querySelector('[name="doc_bank_file"]');
+            const existingBank = document.querySelector('[name="existing_bank_base64"]');
+            const hasBank = (bankFileInput && bankFileInput.files && bankFileInput.files.length > 0) || (existingBank && existingBank.value.trim());
+            if (!hasBank && bankFileInput) {
+                registerError(bankFileInput, 'Cancelled cheque or passbook photo is required. Please upload.');
+            }
+
+            // 7. Educational Certificates
+            const eduDocInputs = document.querySelectorAll('[name="edu_doc_file[]"]');
+            const existingEduDocs = document.querySelectorAll('[name="existing_edu_doc_base64[]"]');
+            let hasEdu = false;
+            eduDocInputs.forEach(i => { if (i.files && i.files.length > 0) hasEdu = true; });
+            existingEduDocs.forEach(i => { if (i.value && i.value.trim()) hasEdu = true; });
+            if (!hasEdu && eduDocInputs.length > 0) {
+                registerError(eduDocInputs[0], 'Degree certificate / marksheet document is required. Please upload.');
+            }
+
+            // 8. UAN & PF Passbook (if UAN number entered)
+            if (uanInput && uanInput.value.trim()) {
+                const uanFileInput = document.querySelector('[name="doc_uan_file"]');
+                const existingUan = document.querySelector('[name="existing_uan_base64"]');
+                const hasUan = (uanFileInput && uanFileInput.files && uanFileInput.files.length > 0) || (existingUan && existingUan.value.trim());
+                if (!hasUan && uanFileInput) {
+                    registerError(uanFileInput, 'UAN card document is required when UAN number is provided.');
+                }
+
+                const pfFileInput = document.querySelector('[name="doc_pf_file"]');
+                const existingPf = document.querySelector('[name="existing_pf_base64"]');
+                const hasPf = (pfFileInput && pfFileInput.files && pfFileInput.files.length > 0) || (existingPf && existingPf.value.trim());
+                if (!hasPf && pfFileInput) {
+                    registerError(pfFileInput, 'PF passbook document is required when UAN number is provided.');
+                }
+            }
+
+            // 9. Past Employment Details (Experience Doc & Latest Company Payslips)
+            const companyInputs = document.querySelectorAll('[name="emp_previous_company[]"]');
+            let hasAnyCompany = false;
+            let firstCompanyFilled = false;
+            companyInputs.forEach((inp, idx) => {
+                if (inp.value && inp.value.trim()) {
+                    hasAnyCompany = true;
+                    if (idx === 0) firstCompanyFilled = true;
+                }
+            });
+
+            if (hasAnyCompany) {
+                const empDocInputs = document.querySelectorAll('[name="emp_doc_file[]"]');
+                const existingEmpDocs = document.querySelectorAll('[name="existing_emp_doc_base64[]"]');
+                let hasEmpDoc = false;
+                empDocInputs.forEach(i => { if (i.files && i.files.length > 0) hasEmpDoc = true; });
+                existingEmpDocs.forEach(i => { if (i.value && i.value.trim()) hasEmpDoc = true; });
+                if (!hasEmpDoc && empDocInputs.length > 0) {
+                    registerError(empDocInputs[0], 'Previous company experience / relieving document is required. Please upload.');
+                }
+
+                if (firstCompanyFilled) {
+                    const firstRow = companyInputs[0].closest('.dynamic-row');
+                    let hasFirstPayslip = false;
+                    if (firstRow) {
+                        const payslipInputs = firstRow.querySelectorAll('[name="emp_payslip_file[]"]');
+                        const existingPayslips = firstRow.querySelectorAll('[name="existing_emp_payslip_base64[]"]');
+                        payslipInputs.forEach(inp => { if (inp.files && inp.files.length > 0) hasFirstPayslip = true; });
+                        existingPayslips.forEach(inp => { if (inp.value && inp.value.trim()) hasFirstPayslip = true; });
+                        if (!hasFirstPayslip) {
+                            const target = firstRow.querySelector('[name="emp_payslip_file[]"]') || firstRow;
+                            registerError(target, 'Mandatory: Payslips (Last 6 Months for latest company) are required. Please upload.');
+                        }
+                    }
+                }
+            }
+
+            // 10. Employee Signature
+            const signatureInput = document.querySelector('[name="signature_file"]');
+            const existingSignature = document.querySelector('[name="existing_signature_base64"]');
+            const hasSig = (signatureInput && signatureInput.files && signatureInput.files.length > 0) || (existingSignature && existingSignature.value.trim());
+            if (!hasSig && signatureInput) {
+                registerError(signatureInput, 'Employee signature is required. Please upload your signature.');
+            }
+
+            // If invalid, stop submission and smooth-scroll to the first missing field
+            if (!isValid) {
+                e.preventDefault();
+                if (firstError) {
+                    const errorTarget = firstError.closest('.col-md-3, .col-md-4, .col-md-6, .col-md-12, .dynamic-row') || firstError.parentElement;
+                    const offset = 140;
+                    const bodyRect = document.body.getBoundingClientRect().top;
+                    const elementRect = errorTarget.getBoundingClientRect().top;
+                    const offsetPosition = (elementRect - bodyRect) - offset;
+
+                    window.scrollTo({
+                        top: offsetPosition,
+                        behavior: 'smooth'
+                    });
+
+                    // Highlight all invalid field containers with an attention shake animation
+                    document.querySelectorAll('.is-invalid').forEach(el => {
+                        const container = el.closest('.col-md-3, .col-md-4, .col-md-6, .col-md-12, .dynamic-row') || el.parentElement;
+                        container.classList.add('animate__animated', 'animate__headShake');
+                        setTimeout(() => {
+                            container.classList.remove('animate__animated', 'animate__headShake');
+                        }, 1200);
+                    });
+
+                    // Focus the first error field
+                    setTimeout(() => {
+                        try { firstError.focus(); } catch (err) {}
+                    }, 600);
+                }
+                return false;
+            }
+        });
+
+        // Server-returned missing documents handler (Fallback)
+        {% if missing_docs %}
+        document.addEventListener('DOMContentLoaded', function () {
+            const serverMissingDocs = {{ missing_docs|safe }};
+            const docMap = {
+                'Passport Size Photo': '[name="profile_picture"]',
+                'Aadhar Card': '[name="doc_aadhar_file"]',
+                'PAN Card': '[name="doc_pan_file"]',
+                'Voter ID / License': '[name="doc_voter_file"]',
+                'Cancelled Check / Passbook Photo': '[name="doc_bank_file"]',
+                'Educational Certificates': '[name="edu_doc_file[]"]',
+                'UAN Card': '[name="doc_uan_file"]',
+                'PF PASSBOOK': '[name="doc_pf_file"]',
+                'Previous Company Docs': '[name="emp_doc_file[]"]',
+                'Payslips (Last 6 Months for latest company)': '[name="emp_payslip_file[]"]',
+                'Employee Signature': '[name="signature_file"]'
+            };
+
+            let firstElem = null;
+            serverMissingDocs.forEach(function (docName) {
+                const selector = docMap[docName];
+                if (selector) {
+                    const el = document.querySelector(selector);
+                    if (el) {
+                        markFieldError(el, `Mandatory document missing: ${docName}. Please upload to proceed.`);
+                        if (!firstElem) firstElem = el;
+                    }
+                }
+            });
+
+            if (firstElem) {
+                setTimeout(function () {
+                    const errorTarget = firstElem.closest('.col-md-3, .col-md-4, .col-md-6, .col-md-12, .dynamic-row') || firstElem.parentElement;
+                    const offset = 140;
+                    const bodyRect = document.body.getBoundingClientRect().top;
+                    const elementRect = errorTarget.getBoundingClientRect().top;
+                    const offsetPosition = (elementRect - bodyRect) - offset;
+
+                    window.scrollTo({
+                        top: offsetPosition,
+                        behavior: 'smooth'
+                    });
+
+                    errorTarget.classList.add('animate__animated', 'animate__headShake');
+                    setTimeout(() => {
+                        errorTarget.classList.remove('animate__animated', 'animate__headShake');
+                    }, 1200);
+
+                    try { firstElem.focus(); } catch (err) {}
+                }, 300);
+            }
+        });
+        {% endif %}
+
+        function previewEmployeeSignature(input) {
+            const previewContainer = document.getElementById('liveSigPreview');
+            const previewImg = document.getElementById('liveSigImg');
+            if (input.files && input.files[0]) {
+                const file = input.files[0];
+                if (!file.type.startsWith('image/')) {
+                    alert('Please select an image file (PNG, JPG, JPEG)');
+                    input.value = '';
+                    previewContainer.style.display = 'none';
+                    return;
+                }
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    previewImg.src = e.target.result;
+                    previewContainer.style.display = 'block';
+                };
+                reader.readAsDataURL(file);
+            } else {
+                previewContainer.style.display = 'none';
+            }
+        }
+
+        // ── Declaration Preview Auto-fill ──────────────────────────────────────
+        function initDeclarationPreview() {
+            // Set today's date
+            const dateEl = document.getElementById('declDateDisplay');
+            if (dateEl) {
+                const today = new Date();
+                const dd = String(today.getDate()).padStart(2, '0');
+                const mm = String(today.getMonth() + 1).padStart(2, '0');
+                const yyyy = today.getFullYear();
+                dateEl.textContent = `${dd}-${mm}-${yyyy}`;
+            }
+
+            // Set name from the candidate_name field
+            const nameInput = document.querySelector('[name="candidate_name"]');
+            const nameDisplay = document.getElementById('declNameDisplay');
+            if (nameInput && nameDisplay) {
+                // Set initial value
+                if (nameInput.value.trim()) {
+                    nameDisplay.textContent = nameInput.value.trim();
+                }
+                // Live update as user types
+                nameInput.addEventListener('input', function () {
+                    nameDisplay.textContent = this.value.trim() || '';
+                });
+            }
+        }
+
+        // Extend previewEmployeeSignature to also update declaration preview
+        const _origPreviewSig = previewEmployeeSignature;
+        previewEmployeeSignature = function (input) {
+            _origPreviewSig(input);
+            const declSigImg = document.getElementById('declSigImg');
+            if (declSigImg && input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    declSigImg.src = e.target.result;
+                    declSigImg.style.display = 'inline-block';
+                };
+                reader.readAsDataURL(input.files[0]);
+            }
+        };
+
+        document.addEventListener('DOMContentLoaded', initDeclarationPreview);
+
+        // Sidebar Active State on Scroll
+        window.addEventListener('scroll', () => {
+            const sections = ['basic-info', 'family-info', 'emergency-info', 'education-info', 'employment-info', 'bank-info', 'signature-info'];
+            const navLinks = document.querySelectorAll('.nav-step');
+
+            let current = '';
+
+            // Detect which section is most visible in the viewport
+            sections.forEach(section => {
+                const element = document.getElementById(section);
+                if (element) {
+                    const rect = element.getBoundingClientRect();
+                    // If the top of the section is within the top half of the screen
+                    if (rect.top <= 200) {
+                        current = section;
+                    }
+                }
+            });
+
+            // Fallback: if we are at the very bottom of the page, highlight the last item
+            if ((window.innerHeight + window.scrollY) >= document.body.offsetHeight - 50) {
+                current = sections[sections.length - 1];
+            }
+
+            navLinks.forEach(link => {
+                link.classList.remove('active');
+                const href = link.getAttribute('href');
+                // Highlight the merged link if either sub-section is active
+                if (href === `#${current}` || (current === 'emergency-info' && href === '#family-info')) {
+                    link.classList.add('active');
+                }
+            });
+        });
+
+        // Manual Click Handler to ensure active state updates immediately
+        document.querySelectorAll('.nav-step').forEach(link => {
+            link.addEventListener('click', function () {
+                document.querySelectorAll('.nav-step').forEach(l => l.classList.remove('active'));
+                this.classList.add('active');
+            });
+        });
+    </script>
+</body>
+
+</html>

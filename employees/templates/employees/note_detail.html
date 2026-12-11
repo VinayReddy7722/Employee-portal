@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="card detail-card">
+        <div class="card-header detail-card-header d-flex justify-content-between align-items-center">
+            <h2 class="mb-0">Note Details</h2>
+            <div>
+                <a href="{% url 'employee_dashboard' note.employee.pk %}#more" class="btn btn-outline-light btn-sm">Back</a>
+                {% if is_admin %}
+                <a href="{% url 'note_update' note.pk %}" class="btn btn-warning btn-sm">Edit</a>
+                <a href="{% url 'note_delete' note.pk %}" class="btn btn-danger btn-sm">Delete</a>
+                {% endif %}
+            </div>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table detail-table">
+                    <tbody>
+                        <tr>
+                            <th>Employee</th>
+                            <td>{{ note.employee.first_name }} {{ note.employee.last_name }}</td>
+                        </tr>
+                        <tr>
+                            <th>Note Heading</th>
+                            <td>{{ note.note_heading }}</td>
+                        </tr>
+                        <tr>
+                            <th>Note Body</th>
+                            <td>{{ note.note_body|linebreaks }}</td>
+                        </tr>
+                        <tr>
+                            <th>Created</th>
+                            <td>{{ note.insert_date_time|date:"M d, Y H:i" }}</td>
+                        </tr>
+                        <tr>
+                            <th>Last Updated</th>
+                            <td>{{ note.update_date_time|date:"M d, Y H:i" }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

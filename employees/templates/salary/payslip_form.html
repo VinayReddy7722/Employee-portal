@@ -1,0 +1,938 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container mt-4">
+    <div class="card shadow-sm" style="background:rgba(10, 42, 102, 0.04);border-radius:18px;">
+        <div class="card-body p-4">
+            <h2 class="mb-4" style="font-weight:600;">Generate Payslip</h2>
+            {% if form.errors %}
+            <div class="alert alert-danger">
+                <strong>Please correct the following errors:</strong>
+                <ul>
+                    {% for field in form %}
+                    {% for error in field.errors %}
+                    <li><strong>{{ field.label }}:</strong> {{ error }}</li>
+                    {% endfor %}
+                    {% endfor %}
+                    {% for error in form.non_field_errors %}
+                    <li>{{ error }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+            {% endif %}
+            <form method="post" id="payslip-form" action="{% url 'payslip_create' %}" enctype="multipart/form-data">
+                {% csrf_token %}
+                <input type="hidden" name="employee" value="{{ employee.pk }}">
+
+                <div class="row g-4 mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label">Employee Name</label>
+                        <input type="text" class="form-control form-control-lg"
+                            value="{% if employee.full_name %}{{ employee.full_name }}{% elif employee.get_full_name %}{{ employee.get_full_name }}{% else %}{{ employee.first_name }} {{ employee.last_name }}{% endif %}"
+                            readonly>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Employee ID</label>
+                        <input type="text" class="form-control form-control-lg" value="{{ employee.employee_id }}"
+                            readonly>
+                    </div>
+                </div>
+
+                <div class="row g-4 mb-3">
+                    <!-- Removed UAN, ESIC, PAN fields -->
+
+                </div>
+
+                <style>
+                    /* Toggle Switch CSS */
+                    .toggle-switch {
+                        display: inline-flex;
+                        border: 1px solid #0a2a66;
+                        border-radius: 6px;
+                        overflow: hidden;
+                    }
+
+                    .toggle-switch input[type="radio"] {
+                        display: none;
+                    }
+
+                    .toggle-switch label {
+                        padding: 10px 30px;
+                        cursor: pointer;
+                        transition: all 0.2s ease;
+                        margin: 0;
+                        font-weight: 500;
+                        font-size: 1rem;
+                        background: #fff;
+                        color: #0a2a66;
+                    }
+
+                    .toggle-switch input[type="radio"]:checked+label {
+                        background-color: #0a2a66;
+                        color: white;
+                    }
+
+                    /* Add border between items */
+                    .toggle-switch input[type="radio"]+label {
+                        border-right: 1px solid #0a2a66;
+                    }
+
+                    .toggle-switch input[type="radio"]:last-of-type+label {
+                        border-right: none;
+                    }
+                </style>
+                <div class="row g-4 mb-3">
+                    <div class="col-12">
+                        <label class="form-label d-block fw-bold mb-2">Generation Method</label>
+                        <div class="toggle-switch">
+                            <input type="radio" name="generation_method" id="method_manual" value="manual" checked>
+                            <label for="method_manual">Manual Entry</label>
+
+
+
+                            <input type="radio" name="generation_method" id="method_saved_timesheet"
+                                value="saved_timesheet">
+                            <label for="method_saved_timesheet">From Timesheet</label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Saved Timesheet Section -->
+                <div id="saved-timesheet-section" style="display:none;">
+                    <div class="row g-4 mb-3">
+                        <div class="col-12">
+                            <label class="form-label d-flex align-items-center gap-2">
+                                <i class="fas fa-history text-primary"></i> Select Saved Timesheet
+                            </label>
+                            <select id="saved-timesheet-select" class="form-select form-select-lg">
+                                <option value="">-- Select a Month --</option>
+                                {% for period in timesheet_periods %}
+                                <option value="{{ period.year }}-{{ period.month }}" data-year="{{ period.year }}"
+                                    data-month="{{ period.month }}" data-leaves="{{ period.leave_days }}"
+                                    data-payroll-days="{{ period.payroll_days }}">
+                                    {{ period.month_name }} {{ period.year }} &nbsp;
+                                    ({{ period.payroll_days }} days worked, {{ period.leave_days }} leaves)
+                                </option>
+                                {% endfor %}
+                            </select>
+                            <div class="form-text mt-2">Pick a month from the employee's saved timesheets to auto-fill
+                                leaves and working days.</div>
+                        </div>
+                    </div>
+                </div>
+
+
+
+                <!-- Manual Entry Section -->
+                <div id="manual-section">
+                    <div class="row g-4 mb-3">
+                        <div class="col-md-6">
+                            {{ form.year.label_tag }}
+                            {{ form.year }}
+                            {% if form.year.errors %}
+                            <div class="text-danger mt-1">
+                                {% for error in form.year.errors %}
+                                <small>{{ error }}</small>
+                                {% endfor %}
+                            </div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            {{ form.month.label_tag }}
+                            {{ form.month }}
+                            {% if form.month.errors %}
+                            <div class="text-danger mt-1">
+                                {% for error in form.month.errors %}
+                                <small>{{ error }}</small>
+                                {% endfor %}
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="row g-4 mb-3">
+                        <div class="col-md-6">
+                            {{ form.leaves.label_tag }}
+                            {{ form.leaves }}
+                            {% if form.leaves.errors %}
+                            <div class="text-danger mt-1">
+                                {% for error in form.leaves.errors %}
+                                <small>{{ error }}</small>
+                                {% endfor %}
+                            </div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            {{ form.payroll_days.label_tag }}
+                            {{ form.payroll_days }}
+                        </div>
+                    </div>
+                </div>
+                <div class="row g-4 mb-3">
+                    <div class="col-md-6">
+                        {{ form.ctc.label_tag }}
+                        {{ form.ctc }}
+                        {% if form.ctc.errors %}
+                        <div class="text-danger mt-1">
+                            {% for error in form.ctc.errors %}
+                            <small>{{ error }}</small>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                        <div id="hike-date-section" class="alert alert-info py-2 px-3 mt-2" style="display:none; border-radius: 8px; font-size: 0.875rem;">
+                            <i class="fas fa-chart-line text-primary me-1"></i>
+                            <span id="hike-date-message"></span>
+                        </div>
+                    </div>
+                </div>
+                <!-- Additional Pay Field -->
+                <div class="row g-4 mb-3">
+                    <div class="col-md-6">
+                        {{ form.additional_pay.label_tag }}
+                        {{ form.additional_pay }}
+                        {% if form.additional_pay.errors %}
+                        <div class="text-danger mt-1">
+                            {% for error in form.additional_pay.errors %}
+                            <small>{{ error }}</small>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                        <div class="form-text text-muted">Extra pay for previous months (missed salary)</div>
+                    </div>
+                    <div class="col-md-6" id="joining-date-section" style="display:none;">
+                        <label class="form-label">Joining Date</label>
+                        <input type="text" id="joining-date-display" class="form-control" readonly>
+                        <div class="form-text text-muted">Pro-rated salary applies from joining date to end of month.
+                        </div>
+                        <div id="joining-date-message" class="alert alert-info mt-2" style="display:none;"></div>
+                    </div>
+                    <div class="col-md-6" id="relieving-date-section" style="display:none;">
+                        {{ form.relieving_date.label_tag }}
+                        {{ form.relieving_date }}
+                        {% if form.relieving_date.errors %}
+                        <div class="text-danger mt-1">
+                            {% for error in form.relieving_date.errors %}
+                            <small>{{ error }}</small>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                        <div class="form-text text-muted" id="relieving-date-help">{{ form.relieving_date.help_text }}
+                        </div>
+                        <div id="relieving-date-message" class="alert alert-info mt-2" style="display:none;"></div>
+                    </div>
+                </div>
+                <!-- Salary components (Basic, HRA, Travel, Medical, Other Allowances) are now calculated in backend and not shown for input. -->
+                <!-- Hidden calculated fields -->
+                <input type="hidden" id="id_basic_salary" name="basic_salary"
+                    value="{{ form.basic_salary.value|default:'' }}">
+                <input type="hidden" id="id_hra" name="hra" value="{{ form.hra.value|default:'' }}">
+                <input type="hidden" id="id_travel_allowance" name="travel_allowance"
+                    value="{{ form.travel_allowance.value|default:'' }}">
+                <input type="hidden" id="id_medical" name="medical" value="{{ form.medical.value|default:'' }}">
+                <input type="hidden" id="id_other_allowances" name="other_allowances"
+                    value="{{ form.other_allowances.value|default:'' }}">
+                <input type="hidden" id="id_esi" name="esi" value="{{ form.esi.value|default:'' }}">
+                <input type="hidden" id="id_health_insurance" name="health_insurance"
+                    value="{{ form.health_insurance.value|default:'' }}">
+
+                <input type="hidden" id="id_allowances" name="allowances"
+                    value="{{ form.allowances.value|default:'' }}">
+                <div class="col-md-6">
+                    {{ form.pf.label_tag }}
+                    {{ form.pf }}
+                    {% if form.pf.errors %}
+                    <div class="text-danger mt-1">
+                        {% for error in form.pf.errors %}
+                        <small>{{ error }}</small>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                    <div class="form-text text-muted">PF will be auto-calculated but can be edited if needed.</div>
+                </div>
+                <input type="hidden" id="id_pf_manually_edited" name="pf_manually_edited" value="0">
+                <input type="hidden" id="id_pt" name="pt" value="{{ form.pt.value|default:'' }}">
+                <div class="row g-4 mb-3">
+                    <div class="col-md-6">
+                        {{ form.tds.label_tag }}
+                        {{ form.tds }}
+                        {% if form.tds.errors %}
+                        <div class="text-danger mt-1">
+                            {% for error in form.tds.errors %}
+                            <small>{{ error }}</small>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                        <div class="form-text text-muted">TDS will be auto-calculated but can be edited if needed.</div>
+                    </div>
+                    <div class="col-md-6">
+                        {{ form.advance.label_tag }}
+                        {{ form.advance }}
+                        {% if form.advance.errors %}
+                        <div class="text-danger mt-1">
+                            {% for error in form.advance.errors %}
+                            <small>{{ error }}</small>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                        <div class="form-text text-muted">Advance will be auto-calculated but can be edited if needed.
+                        </div>
+                        <input type="hidden" id="id_advance_manually_edited" name="advance_manually_edited" value="0">
+                    </div>
+                </div>
+                <input type="hidden" id="id_deductions" name="deductions"
+                    value="{{ form.deductions.value|default:'' }}">
+                <input type="hidden" id="id_net_salary" name="net_salary"
+                    value="{{ form.net_salary.value|default:'' }}">
+                <div class="row g-4 mb-3">
+                    <div class="col-md-6 d-flex align-items-center">
+                        <div class="form-check">
+                            {{ form.send_email }}
+                            <label class="form-check-label" for="{{ form.send_email.id_for_label }}">
+                                Send Email to Employee
+                            </label>
+                        </div>
+                    </div>
+                </div>
+                <div class="d-flex mt-4 gap-3">
+                    <button type="submit" class="btn btn-primary btn-lg px-4">Generate</button>
+                    <a href="{% url 'employee_dashboard' employee.pk %}#more"
+                        class="btn btn-secondary btn-lg px-4">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    $(document).ready(function () {
+        // Employee joining date for calculation
+        const employeeJoiningDate = {% if employee.date_of_joining %}'{{ employee.date_of_joining|date:"Y-m-d" }}'{% else %}null{% endif %};
+    // Whether the active pay includes employer PF (set via AJAX when fetching employee details)
+    // Initialized from server context (EmployeePay.includes_employer_pf) to avoid AJAX race condition on page load
+    var includesEmployerPF = {% if includes_employer_pf %}true{% else %}false{% endif %};
+    function getGenerationMethod() {
+        return $('input[name="generation_method"]:checked').val();
+    }
+
+    // Helper to calculate days in payroll cycle (26th of prev month to 25th of current)
+    function daysInPayrollCycle(year, month) {
+        year = parseInt(year);
+        month = parseInt(month);
+        if (!year || !month) return 30;
+
+        // Use calendar days for all months (reverted from 26-25 cycle)
+        return new Date(year, month, 0).getDate();
+    }
+
+    // Helper to update leaves only for 'From Timesheet'
+    function updateLeavesFromTimesheet() {
+        if (getGenerationMethod() === 'saved_timesheet') {
+            const selected = $('#saved-timesheet-select').find('option:selected');
+            if (selected.val()) {
+                const leaves = selected.data('leaves');
+                $('#id_leaves').val(leaves);
+                $('#id_leaves').trigger('change');
+            }
+        }
+    }
+    function updateSalaryComponents() {
+        var ctc = parseFloat($('#id_ctc').val()) || 0;
+        var monthly = ctc > 0 ? ctc / 12 : 0;
+        if (monthly > 0) {
+            var basic = (monthly * 0.5).toFixed(2);
+            var hra = (monthly * 0.3).toFixed(2);
+            var travel = (monthly * 0.1).toFixed(2);
+            var other = (monthly * 0.1).toFixed(2);
+            $('#id_basic_salary').val(basic);
+            $('#id_hra').val(hra);
+            $('#id_travel_allowance').val(travel);
+            $('#id_other_allowances').val(other);
+        } else {
+            $('#id_basic_salary').val('');
+            $('#id_hra').val('');
+            $('#id_travel_allowance').val('');
+            $('#id_other_allowances').val('');
+        }
+    }
+    function updateFinalNetPay() {
+        var basic = parseFloat($('#id_basic_salary').val()) || 0;
+        var hra = parseFloat($('#id_hra').val()) || 0;
+        var travel = parseFloat($('#id_travel_allowance').val()) || 0;
+        var medical = parseFloat($('#id_medical').val()) || 0;
+        var other = parseFloat($('#id_other_allowances').val()) || 0;
+        var gross = basic + hra + travel + medical + other;
+
+        var pf = parseFloat($('#id_pf').val()) || 0;
+        var pt = parseFloat($('#id_pt').val()) || 0;
+        var esi = parseFloat($('#id_esi').val()) || 0;
+        var health = parseFloat($('#id_health_insurance').val()) || 0;
+        var tds = parseFloat($('#id_tds').val()) || 0;
+        var advance = parseFloat($('#id_advance').val()) || 0;
+        var leave_ded = parseFloat($('#id_deductions').val()) || 0;
+
+        var total_deductions = pf + pt + esi + health + tds + advance; // leave_ded is not included
+        var additional_pay = parseFloat($('#id_additional_pay').val()) || 0;
+        $('#id_net_salary').val((gross + additional_pay - total_deductions).toFixed(2));
+    }
+
+    function updateDeductionsAndNet() {
+        var ctc = parseFloat($('#id_ctc').val()) || 0;
+        var monthly = ctc > 0 ? ctc / 12 : 0;
+        var basic = parseFloat($('#id_basic_salary').val()) || 0;
+        var hra = parseFloat($('#id_hra').val()) || 0;
+        var travel = parseFloat($('#id_travel_allowance').val()) || 0;
+        var medical = parseFloat($('#id_medical').val()) || 0;
+        var other = parseFloat($('#id_other_allowances').val()) || 0;
+        var allowances = basic + hra + travel + medical + other;
+        $('#id_allowances').val(allowances.toFixed(2));
+
+        var employeeId = '{{ employee.employee_id }}';
+        var isConsultant = employeeId.startsWith('CONS-');
+        var leaves = parseFloat($('#id_leaves').val()) || 0;
+        var month = $('#id_month').val();
+        var year = $('#id_year').val();
+        var daysInMonth = daysInPayrollCycle(year, month);
+        var payrollDays = parseFloat($('#id_payroll_days').val()) || (daysInMonth - leaves);
+
+        // Calculate leave deduction first as it's needed for TDS
+        var leave_ded = 0;
+        if (leaves > 0 && daysInMonth > 0) {
+            leave_ded = ((monthly / daysInMonth) * leaves);
+        }
+        $('#id_deductions').val(leave_ded.toFixed(2));
+
+        // Fetch TDS from backend API or calculate locally
+        if (isConsultant) {
+            // Local calculation for consultants: 10% of (Pro-rated Gross - Leave Deduction)
+            if (!tdsManuallyEdited) {
+                // Determine pro-rated gross (including joining/relieving months)
+                var proRatedGross = (monthly / daysInMonth) * (payrollDays + leaves);
+                var consultantTds = (proRatedGross - leave_ded) * 0.10;
+                $('#id_tds').val(consultantTds.toFixed(2));
+                updateFinalNetPay();
+            }
+        } else {
+            $.ajax({
+                url: "{% url 'get_tds_api' %}",
+                data: {
+                    'ctc': ctc,
+                    'employee_id': '{{ employee.id }}',
+                    'leaves': leaves,
+                    'days_in_month': daysInMonth,
+                    'payroll_days': payrollDays
+                },
+                success: function (data) {
+                    if (data.monthly_tds !== undefined && !tdsManuallyEdited) {
+                        $('#id_tds').val(parseFloat(data.monthly_tds).toFixed(2));
+                        updateFinalNetPay();
+                    }
+                }
+            });
+        }
+
+        // ESI: 0.75% of (Monthly - Leave Deduction) if below 21000
+        var leave_ded = parseFloat($('#id_deductions').val()) || 0;
+        var actual_gross_for_esi = monthly - leave_ded;
+        var base_esi = 0;
+
+        if (!isConsultant && actual_gross_for_esi < 21000) {
+            base_esi = (actual_gross_for_esi * 0.0075);
+        }
+
+        var month = $('#id_month').val();
+        var year = $('#id_year').val();
+        var employee_id = '{{ employee.id }}';
+
+        if (!month || !year || !employee_id) {
+            return;
+        }
+
+        $.ajax({
+            url: "{% url 'get_insurance_api' %}",
+            data: {
+                'employee_id': employee_id,
+                'month': month,
+                'year': year
+            },
+            success: function (data) {
+                var insurance = data.monthly_insurance || 0;
+                $('#id_esi').val(base_esi.toFixed(2));
+                $('#id_health_insurance').val(insurance.toFixed(2));
+                updateFinalNetPay();
+            }
+        });
+
+        // Advance: fetch from API if not manually edited
+        $.ajax({
+            url: "{% url 'get_salary_advance_api' %}",
+            data: {
+                'employee_id': employee_id,
+                'month': $('#id_month').val() || $('[name="month"]').val(),
+                'year': $('#id_year').val() || $('[name="year"]').val()
+            },
+
+            success: function (data) {
+                if (data.advance !== undefined && !advanceManuallyEdited) {
+                    var currentAdvVal = $('#id_advance').val();
+                    if (!currentAdvVal || String(currentAdvVal).trim() === '' || parseFloat(currentAdvVal) === 0) {
+                    if (!currentAdvVal || String(currentAdvVal).trim() === '') {
+                        $('#id_advance').val(parseFloat(data.advance).toFixed(2));
+                        updateFinalNetPay();
+                    }
+                }
+            }
+        });
+
+
+        // PF: 12% of pro-rated basic (Safe Direct DOM Extraction)
+        var pfComputed = 0;
+        if (!isConsultant) {
+            var current_full_basic = parseFloat($('#id_basic_salary').val()) || 0;
+            var input_leaves = parseFloat($('#id_leaves').val()) || 0;
+
+            // Use days-in-month as denominator, actual payroll_days as numerator
+            var selected_month = parseInt($('#id_month').val()) || 1;
+            var selected_year = parseInt($('#id_year').val()) || new Date().getFullYear();
+            var days_in_month = new Date(selected_year, selected_month, 0).getDate();
+            var actual_payroll_days = parseFloat($('#id_payroll_days').val()) || (days_in_month - input_leaves);
+
+            // Pro-rate the full-month basic down to actual days worked
+            var pro_rated_basic = (days_in_month > 0)
+                ? current_full_basic * actual_payroll_days / days_in_month
+                : current_full_basic;
+
+            // PF = 12% of pro-rated basic
+            var base_share = 0;
+            if (selected_year === 2026 && selected_month === 9) {
+                var p1_basic = pro_rated_basic * (16 / 30);
+                var p1_pf = Math.min(p1_basic * 0.12, 1800 * (16 / 30));
+                
+                var p2_basic = pro_rated_basic * (14 / 30);
+                var p2_pf = Math.min(p2_basic * 0.12, 3000 * (14 / 30));
+                
+                base_share = p1_pf + p2_pf;
+            } else {
+                base_share = pro_rated_basic * 0.12;
+                var pf_cap = (selected_year > 2026 || (selected_year === 2026 && selected_month > 9)) ? 3000 : 1800;
+                if (base_share > pf_cap) {
+                    base_share = pf_cap; 
+                }
+            }
+
+            // Fallback: forcefully read flag from data attribute if global variable lags out
+            var is_pf_double = includesEmployerPF || $('#id_employee').data('includes-pf') === true;
+
+            if (is_pf_double) {
+                pfComputed = base_share * 2; // Employee + Employer share
+            } else {
+                pfComputed = base_share;
+            }
+
+            pfComputed = pfComputed.toFixed(2);
+        }
+
+        // Prefer a user-entered PF value when present; otherwise set computed PF
+        var currentPfVal = $('#id_pf').val();
+        if (!currentPfVal || String(currentPfVal).trim() === '') {
+            console.debug('Setting computed PF because PF input empty:', pfComputed);
+            $('#id_pf').val(pfComputed);
+        } else {
+            console.debug('Keeping user-entered PF:', currentPfVal);
+        }
+
+        // PT: slabs (not applicable for consultants)
+        var pt = 0;
+        if (!isConsultant) {
+            if (monthly > 20000) pt = 200;
+            else if (monthly > 15000) pt = 150;
+            else pt = 0;
+        }
+        $('#id_pt').val(pt);
+
+        updateFinalNetPay();
+    }
+
+
+
+    function updatePayrollDays() {
+        if (getGenerationMethod() === 'saved_timesheet') {
+            const selected = $('#saved-timesheet-select').find('option:selected');
+            if (selected.val()) {
+                const savedPayrollDays = selected.data('payroll-days');
+                if (savedPayrollDays !== undefined && savedPayrollDays !== null && savedPayrollDays !== '') {
+                    $('#id_payroll_days').val(savedPayrollDays);
+                    return;
+                }
+            }
+        }
+
+        var month = $('#id_month').val();
+        var year = $('#id_year').val();
+        var leaves = parseFloat($('#id_leaves').val()) || 0;
+        var relievingDate = $('#id_relieving_date').val();
+        var daysInMonth = 0;
+        var payrollDays = 0;
+
+        if (month && year) {
+            daysInMonth = daysInPayrollCycle(year, month);
+        }
+
+        // If relieving_date is set, calculate from 1st to relieving_date
+        if (relievingDate) {
+            try {
+                var parts = relievingDate.split('-');
+                var relievingDay = parseInt(parts[2] || 0);
+                payrollDays = relievingDay - leaves;
+            } catch (e) {
+                payrollDays = daysInMonth - leaves;
+            }
+        } else if (employeeJoiningDate && month && year) {
+            // Check if this is the joining month
+            var joiningParts = employeeJoiningDate.split('-');
+            var joiningYear = parseInt(joiningParts[0]);
+            var joiningMonth = parseInt(joiningParts[1]);
+            var joiningDay = parseInt(joiningParts[2]);
+
+            if (parseInt(year) === joiningYear && parseInt(month) === joiningMonth) {
+                // Joining month: calculate from joining date to end of month
+                var daysFromJoining = daysInMonth - joiningDay + 1;
+                payrollDays = daysFromJoining - leaves;
+            } else {
+                // Normal month
+                payrollDays = daysInMonth - leaves;
+            }
+        } else {
+            payrollDays = daysInMonth - leaves;
+        }
+
+        if (payrollDays < 0) payrollDays = 0;
+        $('#id_payroll_days').val(payrollDays);
+    }
+
+    function fetchLopDays() {
+        const employeeId = $('input[name="employee"]').val();
+        const month = $('#id_month').val();
+        const year = $('#id_year').val();
+        const generationMethod = getGenerationMethod();
+
+        if (generationMethod === 'saved_timesheet') {
+            updatePayrollDays();
+            updateDeductionsAndNet();
+            return;
+        }
+
+        if (employeeId && month && year && $('#method_manual').is(':checked')) {
+            $.ajax({
+                url: "{% url 'get_lop_days_api' %}",
+                data: {
+                    'employee_id': employeeId,
+                    'month': month,
+                    'year': year
+                },
+                success: function (data) {
+                    if (data.lop_days !== undefined) {
+                        $('#id_leaves').val(data.lop_days);
+                        updatePayrollDays();
+                        updateDeductionsAndNet();
+                    }
+                }
+            });
+        } else {
+            $('#id_leaves').val(0);
+            updatePayrollDays();
+            updateDeductionsAndNet();
+        }
+    }
+
+    function filterMonthsByYear() {
+        var year = $('#id_year').val();
+        var month = $('#id_month').val();
+        var now = new Date();
+        var currentYear = now.getFullYear().toString();
+        var currentMonth = now.getMonth() + 1;
+        $('#id_month option').each(function () {
+            var val = $(this).val();
+            if (val === '' || year !== currentYear) {
+                $(this).show();
+            } else {
+                var m = parseInt(val, 10);
+                if (m > currentMonth) {
+                    $(this).hide();
+                } else {
+                    $(this).show();
+                }
+            }
+        });
+        if (year === currentYear && month && parseInt(month, 10) > currentMonth) {
+            $('#id_month').val('');
+        }
+    }
+    function fetchEmployeeSalary() {
+        const employeeId = $('input[name="employee"]').val() || '{{ employee.id }}';
+        const month = $('#id_month').val();
+        const year = $('#id_year').val();
+
+        if (employeeId && month && year) {
+            $.ajax({
+                url: "{% url 'get_employee_details' %}",
+                data: {
+                    'employee_id': employeeId,
+                    'month': month,
+                    'year': year
+                },
+                success: function (data) {
+                    if (data.salary !== undefined) {
+                        $('#id_ctc').val(data.salary);
+                        // capture includes_employer_pf flag for PF calculation
+                        includesEmployerPF = data.includes_employer_pf === true || data.includes_employer_pf === 'True' || data.includes_employer_pf === 'true' || false;
+                        updateSalaryComponents();
+                        updateDeductionsAndNet();
+                    }
+
+                    if (data.is_mid_month_hike) {
+                        const cur = data.currency || 'INR';
+                        const prevMonthly = formatCurr(data.prev_monthly);
+                        const hikeMonthly = formatCurr(data.hike_monthly);
+                        const prevAnnual = formatCurr(data.prev_salary);
+                        const hikeAnnual = formatCurr(data.hike_salary);
+                        const blendedMonthly = formatCurr(data.blended_monthly);
+                        const blendedCtc = formatCurr(data.salary);
+                        
+                        $('#hike-date-message').html(
+                            `<strong>Mid-Month Hike Detected:</strong> Effective from <strong>${data.hike_effective_date}</strong>.<br>` +
+                            `Previous CTC: <strong>₹${prevAnnual}</strong> (₹${prevMonthly}/mo for ${data.days_before} days) &nbsp;|&nbsp; ` +
+                            `Hike CTC: <strong>₹${hikeAnnual}</strong> (₹${hikeMonthly}/mo for ${data.days_after} days) &rarr; ` +
+                            `Blended Gross: <strong>₹${blendedMonthly}</strong> (CTC: <strong>₹${blendedCtc}</strong>)`
+                        );
+                        $('#hike-date-section').fadeIn();
+                    } else {
+                        $('#hike-date-section').fadeOut();
+                        $('#hike-date-message').empty();
+                    }
+                }
+            });
+        }
+    }
+
+    function checkAndShowJoiningDate() {
+        const month = $('#id_month').val();
+        const year = $('#id_year').val();
+        const joiningSection = $('#joining-date-section');
+        const joiningMessage = $('#joining-date-message');
+
+        if (employeeJoiningDate && month && year) {
+            const joiningParts = employeeJoiningDate.split('-');
+            const joiningYear = parseInt(joiningParts[0]);
+            const joiningMonth = parseInt(joiningParts[1]);
+            const joiningDay = parseInt(joiningParts[2]);
+
+            if (parseInt(year) === joiningYear && parseInt(month) === joiningMonth) {
+                // This is the joining month
+                const monthNames = ['', 'January', 'February', 'March', 'April', 'May', 'June',
+                    'July', 'August', 'September', 'October', 'November', 'December'];
+                const formattedDate = `${monthNames[joiningMonth]} ${joiningDay}, ${joiningYear}`;
+
+                $('#joining-date-display').val(formattedDate);
+                joiningMessage.html(`<strong>✓ Joining Month Detected:</strong> Salary will be pro-rated from ${formattedDate}`);
+                joiningMessage.show();
+                joiningSection.fadeIn();
+
+                console.log('Joining month detected:', formattedDate);
+            } else {
+                // Not the joining month
+                joiningSection.fadeOut();
+                joiningMessage.hide();
+            }
+        } else {
+            // No joining date or missing params
+            joiningSection.fadeOut();
+            joiningMessage.hide();
+        }
+    }
+
+    function fetchRelievingDate() {
+        const employeeId = $('input[name="employee"]').val() || '{{ employee.id }}';
+        const month = $('#id_month').val();
+        const year = $('#id_year').val();
+
+        console.log('fetchRelievingDate called:', { employeeId, month, year });
+
+        if (employeeId && month && year) {
+            $.ajax({
+                url: "{% url 'get_relieving_date_api' %}",
+                data: {
+                    'employee_id': employeeId,
+                    'month': month,
+                    'year': year
+                },
+                success: function (data) {
+                    console.log('Relieving date response:', data);
+                    const messageDiv = $('#relieving-date-message');
+                    const relievingSection = $('#relieving-date-section');
+
+                    if (data.relieving_date) {
+                        $('#id_relieving_date').val(data.relieving_date);
+
+                        // Show the relieving date section
+                        relievingSection.fadeIn();
+
+                        // Show notification with formatted date
+                        messageDiv.html(`<strong>✓ Relieving Date Found:</strong> ${data.relieving_date_formatted}`);
+                        messageDiv.show();
+                        messageDiv.removeClass('alert-danger').addClass('alert-info');
+
+                        // Recalculate payroll days
+                        updatePayrollDays();
+                        updateDeductionsAndNet();
+                    } else {
+                        $('#id_relieving_date').val('');
+
+                        // Hide the relieving date section
+                        relievingSection.fadeOut();
+                        messageDiv.hide();
+
+                        updatePayrollDays();
+                        updateDeductionsAndNet();
+                    }
+                },
+                error: function (xhr, status, error) {
+                    console.error('Error fetching relieving date:', error);
+                    const messageDiv = $('#relieving-date-message');
+                    messageDiv.html(`<strong>Error:</strong> Could not fetch relieving date. ${error}`);
+                    messageDiv.removeClass('alert-info').addClass('alert-danger');
+                    messageDiv.show();
+                }
+            });
+        } else {
+            console.log('fetchRelievingDate: Missing required params', { employeeId, month, year });
+            $('#relieving-date-message').hide();
+            $('#relieving-date-section').fadeOut();
+        }
+    }
+
+
+    // Track if user has manually edited TDS, PF or leaves fields
+    let tdsManuallyEdited = false;
+    let pfManuallyEdited = false;
+    $('#id_tds').on('input', function () {
+        tdsManuallyEdited = true;
+    });
+
+    // Track if user has manually edited PF
+    $('#id_pf').on('input change', function () {
+        pfManuallyEdited = true;
+        $('#id_pf_manually_edited').val('1');
+        console.debug('PF input edited by user, new value:', $(this).val());
+    });
+
+    // Track if user has manually edited Advance
+    let advanceManuallyEdited = false;
+    $('#id_advance').on('input change', function () {
+        advanceManuallyEdited = true;
+        $('#id_advance_manually_edited').val('1');
+    });
+
+    // Track if user has manually edited leaves field
+    let leavesManuallyEdited = false;
+    $('#id_leaves').on('input', function () {
+        leavesManuallyEdited = true;
+    });
+
+    // On month/year change, auto-fetch LOP days only if not manually edited
+    function autoFetchLopDaysIfNotManual() {
+        if (!leavesManuallyEdited) {
+            fetchLopDays();
+        }
+    }
+
+    $('#id_ctc, #id_basic_salary, #id_hra, #id_travel_allowance, #id_medical, #id_other_allowances, #id_leaves, #id_payroll_days, #id_additional_pay, #id_pf, #id_tds, #id_advance').on('input change', function () {
+        updateSalaryComponents();
+        updateDeductionsAndNet();
+    });
+    $('#id_year').on('change', function () {
+        filterMonthsByYear();
+        autoFetchLopDaysIfNotManual();
+        fetchEmployeeSalary();
+        fetchRelievingDate();
+        checkAndShowJoiningDate();
+    });
+    $('#id_month').on('change', function () {
+        autoFetchLopDaysIfNotManual();
+        fetchEmployeeSalary();
+        fetchRelievingDate();
+        checkAndShowJoiningDate();
+    });
+    $('#id_month, #id_year, #id_leaves, #id_relieving_date').on('change keyup', updatePayrollDays);
+
+    // Add a button for user to explicitly fetch LOP days if desired
+    // Auto-fill LOP button removed as per user request
+
+    // If employee dropdown exists (Admin view)
+    $('#id_employee').on('change', function () {
+        advanceManuallyEdited = false;
+        $('#id_advance_manually_edited').val('0');
+        $('#id_advance').val('');
+        fetchEmployeeSalary();
+        fetchRelievingDate();
+        checkAndShowJoiningDate();
+    });
+
+    // On page load
+    updateSalaryComponents();
+    updateDeductionsAndNet();
+    filterMonthsByYear();
+    autoFetchLopDaysIfNotManual();
+    updatePayrollDays();
+    fetchRelievingDate();
+    checkAndShowJoiningDate();
+    // Always update all calculated fields before submit
+    $('#payslip-form').on('submit', function (e) {
+        updateSalaryComponents();
+        updateDeductionsAndNet();
+    });
+    // Trigger change on page load if value is pre-selected
+    $('#id_employee').trigger('change');
+
+    // Handle Generation Method Toggle
+    $('input[name="generation_method"]').change(function () {
+        const method = $(this).val();
+
+        // Hide all sections first
+        $('#manual-section').hide();
+        $('#timesheet-section').hide();
+        $('#saved-timesheet-section').hide();
+
+        if (method === 'timesheet') {
+            $('#timesheet-section').fadeIn();
+        } else if (method === 'saved_timesheet') {
+            $('#saved-timesheet-section').fadeIn();
+            $('#manual-section').fadeIn(); // Keep manual fields visible for verification
+            updateLeavesFromTimesheet();
+            updatePayrollDays();
+            updateDeductionsAndNet();
+        } else {
+            $('#manual-section').fadeIn();
+        }
+    });
+
+    // Handle Saved Timesheet Selection
+    $('#saved-timesheet-select').change(function () {
+        const selected = $(this).find('option:selected');
+        if (selected.val() && $('input[name="generation_method"]:checked').val() === 'saved_timesheet') {
+            const year = selected.data('year');
+            const month = selected.data('month');
+            const leaves = selected.data('leaves');
+            const payrollDays = selected.data('payroll-days');
+            leavesManuallyEdited = false;
+            $('#id_leaves').val(leaves);
+            $('#id_leaves').trigger('change');
+            $('#id_year').val(year);
+            $('#id_month').val(month);
+            $('#id_payroll_days').val(payrollDays);
+            // Trigger change to recalculate salary
+            $('#id_month, #id_year, #id_payroll_days').trigger('change');
+        }
+    });
+    });
+</script>
+{% endblock %}

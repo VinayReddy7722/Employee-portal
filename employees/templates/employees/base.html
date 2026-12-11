@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee Management System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://code.jquery.com/ui/1.12.1/themes/base/jquery-ui.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="{% static 'css/custom.css' %}?v=brand-20260415-2" rel="stylesheet">
+    <style>
+        .form-check-input {
+            cursor: pointer;
+        }
+
+        .table-hover tbody tr:hover {
+            background-color: rgba(247, 67, 96, 0.06);
+        }
+
+        .nav-link {
+            transition: color 0.2s ease, background 0.2s ease, transform 0.2s ease;
+        }
+
+        .nav-link:hover {
+            transform: translateY(-1px);
+        }
+
+        .alert {
+            animation: fadeInDown 0.7s;
+        }
+
+        .main-content-animated {
+            animation: fadeIn 1s cubic-bezier(.4, 2, .3, 1);
+        }
+
+        .history-table-tight th,
+        .history-table-tight td {
+            padding: 0 !important;
+            font-size: 0.5rem !important;
+            line-height: 0.9 !important;
+            height: 0.9em !important;
+            min-height: 0 !important;
+            vertical-align: middle !important;
+            border-top-width: 1px !important;
+            border-bottom-width: 1px !important;
+            box-sizing: border-box !important;
+        }
+
+        .history-table-tight tr {
+            height: 0.9em !important;
+            min-height: 0 !important;
+        }
+
+        .history-table-tight {
+            border-spacing: 0 !important;
+            border-collapse: collapse !important;
+        }
+
+        .msg-success {
+            color: #d83550 !important;
+        }
+
+        .msg-error {
+            color: #d43752 !important;
+        }
+    </style>
+</head>
+<body>
+    {% block navbar %}
+    {% include 'includes/navbar.html' %}
+    {% endblock %}
+
+    <div class="container-fluid mt-4 main-content-animated">
+        {% if messages %}
+        <div class="messages d-flex justify-content-center align-items-center" style="width: 100%;">
+            <div style="width: 100%; display: flex; justify-content: center;">
+                {% for message in messages %}
+                <div class="text-center {% if 'success' in message.tags %}msg-success{% else %}msg-error{% endif %}"
+                    style="font-size:1.05rem; font-weight:600; width: 100%;">
+                    {{ message }}
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        {% block content %}
+        {% endblock %}
+    </div>
+
+    <style>
+        .card-header-custom,
+        .card-header,
+        .modal-header,
+        .table thead th,
+        .table th,
+        .custom-tab-item.active,
+        .nav-tabs .nav-link.active,
+        .btn-primary,
+        .btn-success,
+        .bg-primary,
+        .badge-primary {
+            color: #fff !important;
+        }
+
+        .card-header-custom,
+        .card-header,
+        .modal-header,
+        .nav-tabs .nav-link.active,
+        .custom-tab-item.active,
+        .btn-primary,
+        .btn-success,
+        .bg-primary,
+        .badge-primary {
+            background: linear-gradient(135deg, #071c45 0%, #0a2a66 58%, #f74360 100%) !important;
+            border-color: transparent !important;
+        }
+
+        .table thead th,
+        .table th {
+            background: linear-gradient(135deg, #071c45 0%, #123b83 100%) !important;
+            color: #fff !important;
+            border-color: rgba(10, 42, 102, 0.08) !important;
+        }
+
+        .section-title,
+        .nav-tabs .nav-link i,
+        .custom-tab-item,
+        .custom-tab-item i,
+        .text-primary {
+            color: #0a2a66 !important;
+        }
+
+        .nav-tabs .nav-link:hover,
+        .custom-tab-item:hover:not(.active),
+        .btn-info:hover,
+        .btn-warning:hover {
+            background: rgba(247, 67, 96, 0.08) !important;
+            color: #f74360 !important;
+        }
+
+        .btn-info,
+        .btn-warning,
+        .btn-outline-secondary,
+        .btn-outline-primary {
+            background: rgba(10, 42, 102, 0.06) !important;
+            color: #0a2a66 !important;
+            border-color: rgba(10, 42, 102, 0.16) !important;
+        }
+
+        .employee-stat-card.total,
+        .employee-stat-card.active,
+        .employee-stat-card.inactive {
+            border-color: rgba(10, 42, 102, 0.12) !important;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.95), rgba(239, 243, 251, 0.96)) !important;
+        }
+
+        .employee-stat-card.selected {
+            box-shadow: 0 0 0 2px rgba(247, 67, 96, 0.22) !important;
+        }
+    </style>
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://code.jquery.com/ui/1.12.1/jquery-ui.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    {% block extra_js %}
+    {% endblock %}
+</body>
+</html>

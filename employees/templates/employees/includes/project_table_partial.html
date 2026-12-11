@@ -1,0 +1,83 @@
+{% if search_query and not projects %}
+<div class="alert alert-info" role="alert">
+    No projects found matching your search criteria.
+</div>
+{% endif %}
+
+<div class="table-responsive">
+    <table class="table table-hover mb-0">
+        <thead>
+            <tr>
+                <th style="text-align: left !important;"><b>Project Name</b></th>
+                <th style="text-align: left !important;"><b>Status</b></th>
+                <th style="text-align: left !important;"><b>Company</b></th>
+                <th style="text-align: center !important;"><b>Actions</b></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for project in projects %}
+            <tr>
+                <td>{{ project.project_name }}</td>
+                <td>{{ project.get_status_display }}</td>
+                <td>{{ project.company.company_name|default:"-" }}</td>
+                <td style="text-align: center;">
+                    <div class="btn-group" role="group">
+                        <a href="{% url 'project_detail' project.pk %}?page={{ projects.number }}"
+                            class="btn btn-primary btn-sm">View</a>
+                        {% if perms.employees.change_project %}
+                        <a href="{% url 'project_update' project.pk %}" class="btn btn-warning btn-sm">Edit</a>
+                        {% endif %}
+                        {% if perms.employees.delete_project %}
+                        <a href="{% url 'project_delete' project.pk %}" class="btn btn-danger btn-sm">Delete</a>
+                        {% endif %}
+                    </div>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="4" class="text-center">No projects found.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- Pagination -->
+{% if projects.has_other_pages %}
+<nav aria-label="Page navigation" class="mt-4 mb-3">
+    <ul class="pagination pagination-custom d-flex justify-content-center align-items-center gap-2 mb-0 list-unstyled">
+        <li>
+            <a class="page-btn {% if projects.number == 1 %}disabled{% endif %}" 
+               href="?page=1{% if search_query %}&search={{ search_query }}{% endif %}" aria-label="First">
+                <i class="fas fa-angle-double-left"></i>
+            </a>
+        </li>
+        <li>
+            <a class="page-btn {% if not projects.has_previous %}disabled{% endif %}" 
+               href="?page={% if projects.has_previous %}{{ projects.previous_page_number }}{% else %}1{% endif %}{% if search_query %}&search={{ search_query }}{% endif %}" aria-label="Previous">
+                <i class="fas fa-angle-left"></i>
+            </a>
+        </li>
+
+        <li class="d-flex align-items-center mx-2">
+            <div class="current-page-box">
+                <input type="number" class="current-page-number" value="{{ projects.number }}" min="1" max="{{ projects.paginator.num_pages }}" data-url="?{% if search_query %}search={{ search_query }}&{% endif %}page=" aria-label="Current Page" title="Enter page number and hit Enter">
+            </div>
+            <span class="total-pages-text ms-2">of {{ projects.paginator.num_pages }}</span>
+        </li>
+
+        <li>
+            <a class="page-btn {% if not projects.has_next %}disabled{% endif %}" 
+               href="?page={% if projects.has_next %}{{ projects.next_page_number }}{% else %}{{ projects.paginator.num_pages }}{% endif %}{% if search_query %}&search={{ search_query }}{% endif %}" aria-label="Next">
+                <i class="fas fa-angle-right"></i>
+            </a>
+        </li>
+        <li>
+            <a class="page-btn {% if projects.number == projects.paginator.num_pages %}disabled{% endif %}" 
+               href="?page={{ projects.paginator.num_pages }}{% if search_query %}&search={{ search_query }}{% endif %}" aria-label="Last">
+                <i class="fas fa-angle-double-right"></i>
+            </a>
+        </li>
+    </ul>
+</nav>
+{% endif %}

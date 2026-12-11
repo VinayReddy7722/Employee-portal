@@ -1,0 +1,326 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Expense Details - ERMS{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    {% include 'employees/includes/main_tabs.html' %}
+
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h2 class="mb-0">
+                        <i class="fas fa-shopping-cart text-info me-2"></i>
+                        Expense Details
+                    </h2>
+                    <p class="text-muted mt-1">Expense #{{ expense.id }}</p>
+                </div>
+                <div>
+                    {% if expense.status == 'pending' and perms.employees.change_expense %}
+                    <a href="{% url 'expense_edit' expense.id %}" class="btn btn-primary me-2">
+                        <i class="fas fa-edit me-1"></i>Edit
+                    </a>
+                    {% endif %}
+                    <a href="{% url 'expense_list' %}" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left me-1"></i>Back to Expenses
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Finance Sub-navigation -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <div class="d-flex justify-content-center flex-wrap">
+                        <a href="{% url 'finance_dashboard' %}" class="btn btn-outline-primary me-2 mb-2">
+                            <i class="fas fa-tachometer-alt me-1"></i>Dashboard
+                        </a>
+                        <a href="{% url 'invoice_list' %}" class="btn btn-outline-success me-2 mb-2">
+                            <i class="fas fa-file-invoice me-1"></i>Invoices
+                        </a>
+                        <a href="{% url 'expense_list' %}" class="btn btn-outline-info active me-2 mb-2">
+                            <i class="fas fa-shopping-cart me-1"></i>Expenses
+                        </a>
+                        <a href="{% url 'compliance_list' %}" class="btn btn-outline-warning me-2 mb-2">
+                            <i class="fas fa-gavel me-1"></i>Compliance
+                        </a>
+                        <a href="{% url 'finance_reports' %}" class="btn btn-outline-secondary me-2 mb-2">
+                            <i class="fas fa-chart-bar me-1"></i>Reports
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Expense Details -->
+        <div class="col-lg-8">
+            <div class="card shadow mb-4">
+                <div class="card-header">
+                    <h6 class="m-0 font-weight-bold text-info">
+                        <i class="fas fa-info-circle me-2"></i>
+                        Expense Information
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Employee</label>
+                                <p class="mb-0">{{ expense.employee.full_name }}</p>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Category</label>
+                                <p class="mb-0">{{ expense.category.name }}</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Amount</label>
+                                <p class="mb-0 h5 text-primary">₹{{ expense.amount|floatformat:2 }}</p>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Expense Date</label>
+                                <p class="mb-0">{{ expense.expense_date|date:"d M Y" }}</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Description</label>
+                        <p class="mb-0">{{ expense.description }}</p>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Status</label>
+                                <p class="mb-0">
+                                    <span
+                                        class="badge badge-{% if expense.status == 'reimbursed' %}success{% elif expense.status == 'paid' %}primary{% elif expense.status == 'approved' %}info{% elif expense.status == 'rejected' %}danger{% else %}secondary{% endif %} fs-6">
+                                        {{ expense.get_status_display }}
+                                    </span>
+                                </p>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Submitted Date</label>
+                                <p class="mb-0">{{ expense.created_at|date:"d M Y, H:i" }}</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    {% if expense.receipt %}
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Receipt</label>
+                        <div>
+                            <a href="{{ expense.receipt.url }}" target="_blank" class="btn btn-outline-info">
+                                <i class="fas fa-file me-1"></i>View Receipt
+                            </a>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Approval History -->
+            {% if expense.status != 'pending' %}
+            <div class="card shadow">
+                <div class="card-header">
+                    <h6 class="m-0 font-weight-bold text-warning">
+                        <i class="fas fa-history me-2"></i>
+                        Approval History
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="timeline">
+                        <div class="timeline-item">
+                            <div class="timeline-marker bg-secondary"></div>
+                            <div class="timeline-content">
+                                <h6 class="timeline-title">Submitted</h6>
+                                <p class="timeline-text">{{ expense.created_at|date:"d M Y, H:i" }}</p>
+                            </div>
+                        </div>
+
+                        {% if expense.approved_at %}
+                        <div class="timeline-item">
+                            <div class="timeline-marker bg-info"></div>
+                            <div class="timeline-content">
+                                <h6 class="timeline-title">Approved</h6>
+                                <p class="timeline-text">{{ expense.approved_at|date:"d M Y, H:i" }}</p>
+                                {% if expense.approved_by %}
+                                <small class="text-muted">by {{ expense.approved_by.full_name }}</small>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% endif %}
+
+                        {% if expense.reimbursed_at %}
+                        <div class="timeline-item">
+                            <div class="timeline-marker bg-success"></div>
+                            <div class="timeline-content">
+                                <h6 class="timeline-title">Reimbursed</h6>
+                                <p class="timeline-text">{{ expense.reimbursed_at|date:"d M Y, H:i" }}</p>
+                                {% if expense.reimbursed_by %}
+                                <small class="text-muted">by {{ expense.reimbursed_by.full_name }}</small>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% endif %}
+
+                        {% if expense.status == 'rejected' %}
+                        <div class="timeline-item">
+                            <div class="timeline-marker bg-danger"></div>
+                            <div class="timeline-content">
+                                <h6 class="timeline-title">Rejected</h6>
+                                <p class="timeline-text">{{ expense.updated_at|date:"d M Y, H:i" }}</p>
+                                {% if expense.rejected_by %}
+                                <small class="text-muted">by {{ expense.rejected_by.full_name }}</small>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="col-lg-4">
+            {% if has_finance_access %}
+            <div class="card shadow mb-4">
+                <div class="card-header">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        <i class="fas fa-cogs me-2"></i>
+                        Quick Actions
+                    </h6>
+                </div>
+                <div class="card-body">
+                    {% if expense.status == 'pending' %}
+                    <form method="post" action="{% url 'expense_approve' expense.id %}" class="mb-3">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-success w-100 mb-2">
+                            <i class="fas fa-check me-1"></i>Approve Expense
+                        </button>
+                    </form>
+
+                    <form method="post" action="{% url 'expense_reject' expense.id %}">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-danger w-100">
+                            <i class="fas fa-times me-1"></i>Reject Expense
+                        </button>
+                    </form>
+                    {% comment %} Updated Reimbursed to Paid {% endcomment %}
+                    {% if expense.status == 'approved' %}
+                    <form method="post" action="{% url 'expense_mark_paid' expense.id %}">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-info w-100">
+                            <i class="fas fa-money-bill-wave me-1"></i>Mark as Paid
+                        </button>
+                    </form>
+                    {% endif %}
+                    {% endif %}
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Expense Summary -->
+            <div class="card shadow">
+                <div class="card-header">
+                    <h6 class="m-0 font-weight-bold text-info">
+                        <i class="fas fa-chart-pie me-2"></i>
+                        Summary
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Amount:</span>
+                        <strong>₹{{ expense.amount|floatformat:2 }}</strong>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Category:</span>
+                        <span>{{ expense.category.name }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <span>Status:</span>
+                        <span
+                            class="badge badge-{% if expense.status == 'reimbursed' %}success{% elif expense.status == 'paid' %}primary{% elif expense.status == 'approved' %}info{% elif expense.status == 'rejected' %}danger{% else %}secondary{% endif %}">
+                            {{ expense.get_status_display }}
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .timeline {
+        position: relative;
+        padding-left: 30px;
+    }
+
+    .timeline::before {
+        content: '';
+        position: absolute;
+        left: 15px;
+        top: 0;
+        bottom: 0;
+        width: 2px;
+        background: #e9ecef;
+    }
+
+    .timeline-item {
+        position: relative;
+        margin-bottom: 20px;
+    }
+
+    .timeline-marker {
+        position: absolute;
+        left: -22px;
+        top: 5px;
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        border: 2px solid #fff;
+    }
+
+    .timeline-content {
+        background: #f8f9fa;
+        padding: 15px;
+        border-radius: 5px;
+    }
+
+    .timeline-title {
+        margin: 0 0 5px 0;
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+    .timeline-text {
+        margin: 0;
+        font-size: 13px;
+        color: #6c757d;
+    }
+
+    .form-label {
+        font-weight: 600;
+        color: #495057;
+    }
+</style>
+{% endblock %}

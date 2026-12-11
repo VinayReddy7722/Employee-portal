@@ -1,0 +1,422 @@
+{% load static %}
+{% load custom_filters %}
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="utf-8">
+    <title>Payslip - {{employee.first_name }} {{employee.last_name }}</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            font-size: 13px;
+            position: relative;
+        }
+
+        /* Watermark Styling */
+        .watermark {
+            position: fixed;
+            top: 45%;
+            left: 50%;
+            transform: translate(-50%, -50%) rotate(0deg);
+            opacity: 0.2;
+            z-index: 1;
+            pointer-events: none;
+            width: 620px;
+            height: auto;
+        }
+
+        .header {
+            display: table;
+            width: 100%;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #333;
+        }
+
+        .header-left {
+            display: table-cell;
+            width: 25%;
+            vertical-align: top;
+        }
+
+        .header-center {
+            display: table-cell;
+            width: 50%;
+            text-align: center;
+            vertical-align: top;
+        }
+
+        .header-right {
+            display: table-cell;
+            width: 25%;
+            text-align: right;
+            vertical-align: top;
+        }
+
+        .logo {
+            max-width: 150px;
+            height: auto;
+        }
+
+        .company-name {
+            font-size: 17px;
+            font-weight: bold;
+            margin: 0 0 5px 0;
+        }
+
+        .company-address {
+            font-size: 10px;
+            line-height: 1.3;
+            margin: 0;
+        }
+
+        .payslip-month {
+            font-size: 11px;
+        }
+
+        .payslip-month-value {
+            font-size: 19px;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+
+        .section-title {
+            font-size: 12px;
+            font-weight: 900;
+            text-transform: uppercase;
+            margin: 15px 0 10px 0;
+            color: #333;
+        }
+
+        .employee-summary {
+            width: 100%;
+            margin-bottom: 15px;
+        }
+
+        .employee-summary td {
+            padding: 3px 0;
+            font-size: 12px;
+        }
+
+        .employee-summary .label {
+            font-weight: bold;
+            width: 20%;
+        }
+
+        .pf-esic {
+            margin-top: 8px;
+            font-size: 15px;
+        }
+
+        .pf-esic strong {
+            font-weight: bold;
+        }
+
+        .earnings-deductions {
+            display: table;
+            width: 100%;
+            margin-top: 15px;
+        }
+
+        .earnings-section {
+            display: table-cell;
+            width: 48%;
+            vertical-align: top;
+            padding-right: 2%;
+        }
+
+        .deductions-section {
+            display: table-cell;
+            width: 48%;
+            vertical-align: top;
+            padding-left: 2%;
+        }
+
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 10px;
+        }
+
+        .table th {
+            background-color: #f0f0f0;
+            padding: 6px 8px;
+            text-align: left;
+            font-size: 11px;
+            font-weight: bold;
+            border: 1px solid #ddd;
+        }
+
+        .table td {
+            padding: 5px 8px;
+            border: 1px solid #ddd;
+            font-size: 11px;
+        }
+
+        .table .text-end {
+            text-align: right;
+        }
+
+        .table .total-row {
+            background-color: #e7f3ff;
+            font-weight: bold;
+        }
+
+        .table .deduction-total-row {
+            background-color: #e7f3ff;
+            font-weight: bold;
+        }
+
+        .net-payable-box {
+            background-color: #d4edda;
+            border: 2px solid #28a745;
+            border-radius: 5px;
+            padding: 12px;
+            margin-top: 20px;
+        }
+
+        .net-payable-box .title {
+            font-size: 15px;
+            font-weight: bold;
+            margin: 0;
+        }
+
+        .net-payable-box .subtitle {
+            font-size: 10px;
+            color: #666;
+            margin: 2px 0 0 0;
+        }
+
+        .net-payable-box .amount {
+            font-size: 21px;
+            font-weight: bold;
+            color: #28a745;
+            text-align: right;
+            margin: 0;
+        }
+
+        .footer-note {
+            text-align: center;
+            margin-top: 25px;
+            font-size: 10px;
+            color: #666;
+        }
+
+        .clearfix::after {
+            content: "";
+            display: table;
+            clear: both;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Watermark -->
+    <img src="{% static 'img/mlopslogo.png' %}" alt="" class="watermark">
+    
+    <!-- Header -->
+    <div class="header">
+        <div class="header-left">
+            {% if company_logo_url %}
+            <img src="{{ company_logo_url }}" class="logo" alt="MLOPS Logo">
+            {% endif %}
+        </div>
+        <div class="header-center">
+            <h2 class="company-name">MLOPS Solutions Pvt. Ltd</h2>
+            <p class="mb-0" style="font-size: 0.85rem; line-height: 1.4;">
+                4th Floor, 16, Hitech City Rd, Laxmi Cyber City,
+                Whitefields, Hyderabad - 500081
+            </p>
+        </div>
+        <div class="header-right">
+            <div class="payslip-month">
+                <strong>Payslip For the Month</strong><br>
+                <span class="payslip-month-value">
+                    {{ month_name }} {{ payslip.year }}
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Employee Summary -->
+    <div class="section-title">Employee Summary</div>
+    <table class="employee-summary">
+        <tr>
+            <td class="label">Employee Name</td>
+            <td>: {{ employee.first_name }} {{ employee.last_name }}</td>
+            <td class="label">PAN</td>
+            <td>: {{ employee.pan_number|default:"-" }}</td>
+        </tr>
+        <tr>
+            <td class="label">Employee ID</td>
+            <td>: {{ employee.employee_id }}</td>
+            <td class="label">UAN</td>
+            <td>:
+                {% if employee.employeepay_set.first and employee.employeepay_set.first.uan %}
+                {{ employee.employeepay_set.first.uan }}
+                {% else %}
+                -
+                {% endif %}
+            </td>
+        </tr>
+        <tr>
+            <td class="label">Designation</td>
+            <td>: {{ employee.designation }}</td>
+            <td class="label">ESIC </td>
+            <td>:
+                {% if employee.employeepay_set.first and employee.employeepay_set.first.esic %}
+                {{ employee.employeepay_set.first.esic }}
+                {% else %}
+                -
+                {% endif %}
+            </td>
+        </tr>
+        <tr>
+            <td class="label">Date of Joining</td>
+            <td>: {{ employee.date_of_joining|date:"d-M-Y" }}</td>
+            <td class="label">Days Worked</td>
+            <td>: {{ payslip.payroll_days|floatformat }}</td>
+        </tr>
+        <tr>
+            <td class="label">Account Number</td>
+            <td>: {{ employee.employeebankdetails_set.first.account_number|mask_account|default_if_none:"-" }}</td>
+            <td class="label">LWP</td>
+            <td>: {{ payslip.leaves|default:0|floatformat }}</td>
+        </tr>
+        <tr>
+            <td class="label">Bank Name</td>
+            <td>: {{ employee.employeebankdetails_set.first.bank_name|default_if_none:"-" }}</td>
+            <td class="label">Payslip No</td>
+            <td>: {{ payslip.slip_number }}</td>
+        </tr>
+    </table>
+    <hr style="margin-top:8px; margin-bottom:8px; border:10; border-top:1px solid #757272;">
+    {% if is_partial_month %}
+    <div style="margin: 8px 0 10px 0; padding: 8px 10px; border: 1px solid rgba(10, 42, 102, 0.24); background: rgba(10, 42, 102, 0.08); font-size: 11px; border-radius: 6px; color: #12213f;">
+        <strong>{{ partial_month_reason }}:</strong> Components below show full-month CTC split; payout is calculated for worked days only.
+    </div>
+    {% endif %}
+
+    <!-- Earnings and Deductions -->
+    <div class="earnings-deductions">
+        <!-- Earnings Section -->
+        <div class="earnings-section">
+            <div class="section-title">Earnings</div>
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Component</th>
+                        <th class="text-end">Amount</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Basic Salary</td>
+                        <td class="text-end">₹{{ payslip.basic_salary|floatformat:0 }}</td>
+                    </tr>
+                    <tr>
+                        <td>HRA</td>
+                        <td class="text-end">₹{{ payslip.hra|floatformat:0 }}</td>
+                    </tr>
+                    <tr>
+                        <td>Travel Allowance</td>
+                        <td class="text-end">₹{{ payslip.travel_allowance|default:0|floatformat:0 }}</td>
+                    </tr>
+                    <tr>
+                        <td>Medical Allowance</td>
+                        <td class="text-end">₹{{ payslip.medical|default:0|floatformat:0 }}</td>
+                    </tr>
+                    <tr>
+                        <td>Other Allowances</td>
+                        <td class="text-end">₹{{ payslip.other_allowances|default:0|floatformat:0 }}</td>
+                    </tr>
+                    <tr>
+                        <td>Arrears</td>
+                        <td class="text-end">₹{{ payslip.arrears|default:0|floatformat:0 }}</td>
+                    </tr>
+                    <tr class="total-row">
+                        <td>Gross Salary</td>
+                        <td class="text-end">₹{{ gross_salary|floatformat:0 }}</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Deductions Section -->
+        <div class="deductions-section">
+            <div class="section-title">Deductions</div>
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Component</th>
+                        <th class="text-end">Amount</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>PF</td>
+                        <td class="text-end">₹{{ pf|floatformat:0 }}</td>
+                    </tr>
+                    <tr>
+                        <td>PT</td>
+                        <td class="text-end">₹{{ payslip.pt|floatformat:0 }}</td>
+                    </tr>
+                    <tr>
+                        <td>ESIC</td>
+                        <td class="text-end">₹{{ payslip.esi|default:0|floatformat:0 }}</td>
+                    </tr>
+                    <tr>
+                        <td>Health Insurance</td>
+                        <td class="text-end">₹{{ payslip.health_insurance|default:0|floatformat:0 }}</td>
+                    </tr>
+                    <tr>
+                        <td>TDS</td>
+                        <td class="text-end">₹{{ tds_monthly|floatformat:0 }}</td>
+                    </tr>
+                    <tr>
+                        <td>Leave Deduction</td>
+                        <td class="text-end">₹{{ payslip.deductions|default:0|floatformat:0 }}</td>
+                    </tr>
+                    <tr class="deduction-total-row">
+                        <td>Total Deductions</td>
+                        <td class="text-end">₹{{ total_deductions|floatformat:0 }}</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Total Net Payable -->
+    <div class="net-payable-box clearfix">
+        <div style="float: left; width: 65%;">
+            <h3 class="title">Total Net Payable</h3>
+            <p class="subtitle">Gross Earnings - Total Deductions</p>
+        </div>
+        <div style="float: right; width: 35%;">
+            <h2 class="amount">₹{{ net_pay_value|floatformat:0 }}</h2>
+        </div>
+        <div style="clear:both;"></div>
+        <div style="margin-top:8px; text-align:right;">
+            <span style="font-size:10px; color:#666666; font-weight:bold;">{{ net_pay_value_in_words }}
+            </span>
+        </div>
+    </div>
+    {% if is_partial_month %}
+    <div style="margin-top: 6px; border: 1px solid rgba(247, 67, 96, 0.24); background: rgba(247, 67, 96, 0.08); border-radius: 6px; padding: 6px 8px; font-size: 11px; color: #12213f;">
+        <strong>Paid This Month:</strong>
+        Gross ₹{{ paid_gross|floatformat:2|indian_comma }} |
+        Deductions ₹{{ paid_total_deductions|floatformat:2|indian_comma }} |
+        Net ₹{{ paid_net|floatformat:0|indian_comma }} |
+        Payroll Days {{ payslip.payroll_days|floatformat }}
+    </div>
+    {% endif %}
+
+    <!-- Footer Note -->
+    <div class="footer-note">
+        -- This is a computer generated payslip and does not require signature and stamp. --
+    </div>
+</body>
+
+</html>

@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Non-Disclosure Agreement - MLOPS Solutions Pvt. Ltd</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #0f172a;
+            --accent-color: #3b82f6;
+            --bg-gradient: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+            --card-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+
+        body {
+            background: var(--bg-gradient);
+            min-height: 100vh;
+            font-family: 'Inter', sans-serif;
+            color: #1e293b;
+        }
+
+        .nda-container {
+            max-width: 1000px;
+            margin: 40px auto;
+            background: #ffffff;
+            border-radius: 16px;
+            box-shadow: var(--card-shadow);
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .nda-header {
+            background: var(--primary-color);
+            color: #ffffff;
+            padding: 40px;
+            text-align: center;
+            border-bottom: 4px solid var(--accent-color);
+        }
+
+        .nda-header h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            letter-spacing: -0.025em;
+            margin-bottom: 8px;
+        }
+
+        .nda-header p {
+            color: #94a3b8;
+            margin-bottom: 0;
+            font-size: 1rem;
+        }
+
+        .nda-body {
+            padding: 50px;
+            line-height: 1.6;
+        }
+
+        .nda-body h2 {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin-top: 32px;
+            margin-bottom: 12px;
+            border-left: 4px solid var(--accent-color);
+            padding-left: 12px;
+        }
+
+        .nda-body p,
+        .nda-body li {
+            font-size: 0.95rem;
+            color: #334155;
+            margin-bottom: 16px;
+        }
+
+        .highlight-field {
+            background: #fef9c3;
+            padding: 0 4px;
+            border-radius: 4px;
+            color: #854d0e;
+            font-weight: 600;
+        }
+
+        .page-divider {
+            border: none;
+            border-top: 2px solid #f1f5f9;
+            margin: 40px 0;
+            position: relative;
+        }
+
+        .page-label {
+            position: absolute;
+            top: -12px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #f1f5f9;
+            padding: 2px 16px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #64748b;
+            text-transform: uppercase;
+        }
+
+        .signature-section {
+            margin-top: 40px;
+            padding: 32px;
+            background: #f8fafc;
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+            transition: all 0.3s ease;
+        }
+
+        .signature-section h4 {
+            color: var(--primary-color);
+            font-weight: 700;
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+        }
+
+        .form-control-nda {
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 12px 16px;
+            font-size: 0.95rem;
+            transition: all 0.2s ease;
+            width: 100%;
+        }
+
+        .form-control-nda:focus {
+            outline: none;
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        .preview-sig {
+            display: none;
+            text-align: right;
+            margin-top: 24px;
+            padding: 12px;
+            background: #f8fafc;
+            border-radius: 8px;
+        }
+
+        .preview-sig img {
+            max-height: 100px;
+            max-width: 250px;
+            mix-blend-mode: multiply;
+        }
+
+        .preview-mode-banner {
+            display: none;
+            position: sticky;
+            top: 20px;
+            z-index: 100;
+            background: rgba(15, 23, 42, 0.9);
+            backdrop-filter: blur(8px);
+            color: #ffffff;
+            text-align: center;
+            padding: 12px 24px;
+            font-weight: 500;
+            border-radius: 12px;
+            margin: 0 40px 32px;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .btn-preview {
+            background: var(--accent-color);
+            color: #ffffff;
+            border: none;
+            padding: 12px 32px;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 6px -1px rgba(59, 130, 246, 0.2);
+        }
+
+        .btn-preview:hover {
+            background: #2563eb;
+            transform: translateY(-1px);
+            box-shadow: 0 10px 15px -3px rgba(59, 130, 246, 0.3);
+            color: #ffffff;
+        }
+
+        .btn-submit-nda {
+            background: var(--accent-color);
+            color: #ffffff;
+            border: none;
+            padding: 14px 32px;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 6px -1px rgba(59, 130, 246, 0.2);
+        }
+
+        .btn-submit-nda:hover {
+            background: #2563eb;
+            transform: translateY(-1px);
+            box-shadow: 0 10px 15px -3px rgba(59, 130, 246, 0.3);
+        }
+
+        .btn-edit {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: #ffffff;
+            padding: 4px 12px;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            margin-left: 12px;
+            transition: background 0.2s ease;
+        }
+
+        .btn-edit:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        #signaturePreview {
+            background: #ffffff;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+            display: inline-block;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="nda-container">
+        <div class="nda-header">
+            <h1>NON-DISCLOSURE AND NON-COMPETE AGREEMENT</h1>
+            <p>MLOPS Solutions Pvt. Ltd</p>
+        </div>
+
+        <form method="POST" id="ndaForm" enctype="multipart/form-data">
+            {% csrf_token %}
+
+            <div class="nda-body">
+                {% if messages %}
+                {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+                {% endfor %}
+                {% endif %}
+
+                <!-- ==================== PAGE 1 ==================== -->
+                <div class="preview-mode-banner" id="previewBanner">
+                    <i class="fas fa-info-circle me-2 text-info"></i>PREVIEW MODE - Please review your document and
+                    click Submit at the bottom.
+                    <button type="button" class="btn-edit" onclick="exitPreview()">
+                        <i class="fas fa-pencil-alt me-1"></i>Edit Details
+                    </button>
+                </div>
+
+                <div class="page-label">Page 1</div>
+
+                <p>
+                    This Non-Disclosure Agreement (the "Agreement") is hereby made and entered into by
+                    <strong>MLOPS SOLUTIONS PVT. LTD</strong> and
+                    <span class="highlight-field">{% if session.employee %}{{ session.employee.full_name }}{% else %}{{ session.candidate_name }}{% endif %}</span>
+                    on this
+                    <span class="highlight-field">{% if session.employee %}{{ session.employee.date_of_joining|date:"d-m-Y" }}{% else %}{{ session.date_of_joining|date:"d-m-Y" }}{% endif %}</span>.
+                    WHEREAS, the Company wishes to Employee as
+                    <span class="highlight-field">{% if session.employee %}{{ session.employee.designation }}{% else %}{{ session.designation }}{% endif %}</span>
+                    in the Company and; WHEREAS, the Employee desires to accept employment from the Company and;
+                    WHEREAS, for the purposes of this agreement, the term "Client" includes any affiliates, customers
+                    and clients of the Clients. In consideration of the commencement of Employee's employment with
+                    Company, as condition of continued employment with the Company and the compensation that will
+                    be paid, Employee and Company agree as follows:
+                </p>
+
+                <h2>1. Confidential Information</h2>
+                <p>
+                    In the performance of Employee's job duties with Company, Employee will be exposed to Company's
+                    Confidential Information. "Confidential Information" means information or material that is
+                    commercially
+                    valuable to Company and not generally known or readily ascertainable in the industry. This includes,
+                    but is not limited to:
+                </p>
+                <p>
+                    (a) Technical information concerning Company's products and services, including product know-how,
+                    formulas, designs, devices, diagrams, software code, test results, processes, inventions, research
+                    projects and product development, technical memoranda and correspondence.
+                </p>
+                <p>
+                    (b) Information concerning Company's business, including cost information, profits, sales
+                    information,
+                    accounting and unpublished financial information, business plans, markets and marketing methods,
+                    Client-lists and Client information, purchasing techniques, supplier lists and supplier information
+                    and
+                    advertising strategies and details of formal & informal agreements entered into with various
+                    entities
+                    or individuals during the normal course of business operations.
+                </p>
+                <p>
+                    (c) Information concerning Company's employees, contractors and freelancers that company has engaged
+                    with, and those of Company's clients' employees and contractors, including their salaries,
+                    strengths,
+                    weaknesses, skills and contact information.
+                </p>
+                <p>
+                    (d) Information submitted by Company's Clients, suppliers, employees, consultants or co-venture
+                    partners with Company for study, evaluation or use; and
+                </p>
+                <p>
+                    (e) Any other information not generally known to the public which, if misused or disclosed, could
+                    reasonably be expected to adversely affect Company's business.
+                </p>
+
+                <h2>2. Non-disclosure</h2>
+                <p>
+                    Employee shall keep Company's Confidential Information, during the employment with the Company or
+                    at any time thereafter, whether or not prepared or developed by Employee, in the strictest
+                    confidence.
+                    Employee will not disclose such information to anyone outside Company without Company's prior
+                    written
+                    consent. Nor will Employee make use of any Confidential Information for Employee's own purposes or
+                    the benefit of anyone other than Company.
+                </p>
+                <p>
+                    Employee shall not disclose any Confidential Information, during the employment with the Company or
+                    at any time thereafter, concerning the Company or its affiliated corporations which could adversely
+                    affect the organization's image, reputation or value.
+                </p>
+                <p>However, Employee shall have no obligation to treat as confidential any information which:</p>
+                <p>
+                    (a) Was in Employee's possession or known to Employee, without an obligation to keep it
+                    confidential,
+                    before such information was disclosed to Employee by Company;
+                </p>
+                <p>
+                    (b) Is or becomes public knowledge through a source other than Employee and through no fault of
+                    Employee;
+                </p>
+
+                <h2>3. Non-solicitation of clients</h2>
+                <p>
+                    Employee agrees that from the date of termination of employment with the Company, not to directly or
+                    indirectly solicit competitive business from any Client of the organization (including any potential
+                    client of the company) that was contacted, solicited, or served by the Employee or about which
+                    Employee
+                    received confidential information while being employed by Company, nor for the same period of time,
+                    will the Employee perform services or accept any business, competitive with that of the Company
+                    directly
+                    or indirectly from any of the clients described above, which involves performing similar functions
+                    or
+                    acting in a similar capacity as when employed with the Company.
+                </p>
+
+                <div class="preview-sig">
+                    <span class="text-muted small me-2">Employee Signature:</span>
+                    <img src="" class="preview-sig-img" alt="Signature">
+                </div>
+
+                <!-- ==================== PAGE 2 ==================== -->
+                <hr class="page-divider">
+                <div class="page-label">Page 2</div>
+
+                <h2>4. Non-Compete</h2>
+                <p>
+                    Employee agrees so long as employed by the Company and after resignation or termination for any
+                    reason
+                    whatsoever, and for a period of twelve (12) months from the date of such resignation from or
+                    termination
+                    of employment with the Company, shall not
+                </p>
+                <p>
+                    Seek or accept any employment from a Client, Service Providers or Partners of the Company, if such
+                    employment with such named client or competitor or Service Provider or Partner would involve
+                    employee
+                    to work with a Client, Service Provider or Partner with whom employee had worked in the twelve (12)
+                    months immediately preceding the cessation of employee's employment with the Company.
+                </p>
+
+                <h2>5. Non-solicitation of other employees</h2>
+                <p>
+                    Employee agrees so long as employed by the Company and after termination for any reason whatsoever,
+                    not to directly or indirectly recruit, solicit, or otherwise induce or attempt to induce any
+                    employee
+                    of Company, to terminate his or her employment with the Company or otherwise to act contrary to the
+                    interests of the Company.
+                </p>
+                <p>
+                    Employee agrees so long as employed by the Company and after termination for any reason whatsoever,
+                    not to directly or indirectly recruit, solicit, or otherwise induce or attempt to induce any
+                    employee
+                    of Company's Client, Service Provider or Partner, to terminate his or her employment with his/her
+                    respective employer or otherwise to act contrary to the interests of the Company, its Client,
+                    Service
+                    Provider or its Partner.
+                </p>
+
+                <h2>6. Non-Use and Non-Disclosure</h2>
+                <p>
+                    The Receiving Party acknowledges that the Confidential Information is confidential and proprietary
+                    to
+                    the Disclosing Party and agrees to use the Confidential Information solely for the purpose of
+                    [STATE PURPOSE OF DISCLOSURE] and not to use or disclose the Confidential Information for any other
+                    purpose. The Receiving Party further agrees that it will not use the Confidential Information in any
+                    of its projects, company or open source it in GitHub or YouTube, nor mention the terminology in his
+                    company or any of the YouTube channels he maintains, nor disclose the idea to his friends.
+                </p>
+
+                <h2>7. Injunctive Relief</h2>
+                <p>
+                    You hereby acknowledge 1) that the Company will suffer irreparable harm if you breach your
+                    obligations
+                    under this Agreement; and (2) That monetary damages will be inadequate to compensate the Company for
+                    such a breach. Therefore, if you breach any of such provisions, then the Company shall be entitled
+                    to
+                    injunctive relief, in addition to any other remedies at law or equity, to enforce such provisions.
+                    And,
+                    you will be liable to pay to the company the full salary received by you from the company for the
+                    tenure
+                    of association with the company along with 24% Interest / Annum on the total amount and any other
+                    damages incurred by the company due to the breach.
+                </p>
+
+                <h2>8. Confidential Information of Others</h2>
+                <p>
+                    Employee, during the employment with the Company, will not improperly use or disclose any
+                    proprietary
+                    information of any former or concurrent employer or other person or entity and will not bring onto
+                    the
+                    premises any unpublished document or proprietary information belonging to any such employer, person
+                    or
+                    entity unless consented to in writing by such employer, person or entity.
+                </p>
+
+                <h2>9. Return of Materials</h2>
+                <p>
+                    When Employee's employment with Company ends, for whatever reason, Employee will promptly deliver to
+                    Company all originals and copies of all documents, records, software programs, media and other
+                    materials
+                    containing any Confidential Information. Employee will also return to Company all equipment, files,
+                    software programs, licenses and other personal property belonging to Company.
+                </p>
+
+                <h2>10. Confidentiality Obligation Survives Employment</h2>
+                <p>
+                    Employee's obligation to maintain the confidentiality and security of Confidential Information
+                    remains
+                    even after Employee's employment with Company ends and continues for so long as such Confidential
+                    Information remains a trade secret.
+                </p>
+
+                <div class="preview-sig">
+                    <span class="text-muted small me-2">Employee Signature:</span>
+                    <img src="" class="preview-sig-img" alt="Signature">
+                </div>
+
+                <!-- ==================== PAGE 3 ==================== -->
+                <hr class="page-divider">
+                <div class="page-label">Page 3</div>
+
+                <h2>11. General Provisions</h2>
+                <p>
+                    (a) Relationships: Nothing contained in this Agreement shall be deemed to make Employee a partner or
+                    joint venture of Company for any purpose.
+                </p>
+                <p>
+                    (b) Severability: If a court finds any provision of this Agreement invalid or unenforceable, the
+                    remainder of this Agreement shall be interpreted so as best to affect the intent of Company and
+                    Employee.
+                </p>
+                <p>
+                    (c) Integration: This Agreement expresses the complete understanding of the parties with respect to
+                    the
+                    subject matter and supersedes all prior proposals, agreements, representations and understandings.
+                    This
+                    Agreement may not be amended except in a writing signed by both Company and Employee.
+                </p>
+                <p>
+                    (d) Waiver: The failure to exercise any right provided in this Agreement shall not be a waiver of
+                    prior
+                    or subsequent rights.
+                </p>
+                <p>
+                    (e) Injunctive Relief: Any misappropriation of any of the Confidential Information in violation of
+                    this
+                    Agreement may cause Company irreparable harm, the amount of which may be difficult to ascertain, and
+                    therefore Employee agrees that Company shall have the right to apply to a court of competent
+                    jurisdiction
+                    for an order enjoining any such further misappropriation and for such other relief as Company deems
+                    appropriate. This right is to be in addition to the remedies otherwise available to Company.
+                </p>
+                <p>
+                    (f) Indemnity: Employee agrees to indemnify Company against any and all losses, damages, claims or
+                    expenses incurred or suffered by Company as a result of Employee's breach of this Agreement.
+                </p>
+                <p>
+                    (g) Attorney Fees and Expenses: In a dispute arising out of or related to this Agreement, the
+                    prevailing
+                    party shall have the right to collect from the other party its reasonable attorney fees and costs
+                    and
+                    necessary expenditures.
+                </p>
+                <p>
+                    (h) Governing Law. This Agreement shall be governed in accordance with the laws of the State of
+                    Telangana, India.
+                </p>
+                <p>
+                    (i) Jurisdiction. Employee consents to the exclusive jurisdiction of courts of law located in
+                    Hyderabad
+                    in any action arising out of or relating to this Agreement. Employee waives any other venue to which
+                    Employee might be entitled by domicile or otherwise.
+                </p>
+                <p>
+                    (j) Successors & Assigns. This Agreement shall bind each party's heirs, successors and assigns.
+                    Company
+                    may assign this Agreement to any party at any time. Employee shall not assign any of his or her
+                    rights
+                    or obligations under this Agreement without Company's prior written consent. Any assignment or
+                    transfer
+                    in violation of this section shall be void.
+                </p>
+
+                <h2>12. Signatures</h2>
+                <p>
+                    Employee has carefully read all of this Agreement and agrees that all of the restrictions set forth
+                    are
+                    fair and reasonably required to protect Company's interests. Employee has received a copy of this
+                    Agreement as signed by the parties.
+                </p>
+
+                <!-- PREVIEW MODE SIGNATURE BLOCK -->
+                <div id="previewSignatureTable" style="display: none; width: 100%; margin-top: 40px;">
+                    <div class="row">
+                        <div class="col-md-6" style="padding-right: 20px;">
+                            <div class="fw-bold mb-2 text-dark">Employee Name & Designation:</div>
+                            <div class="border-bottom pb-2 mb-4 text-dark" id="previewNameLabel"
+                                style="min-height: 30px;"></div>
+
+                            <div class="fw-bold mb-2 text-dark">Employee Permanent Address & Mobile:</div>
+                            <div class="border-bottom pb-2 text-dark" id="previewAddressLabel"
+                                style="min-height: 60px; white-space: pre-wrap;"></div>
+                        </div>
+                        <div class="col-md-6" style="padding-left: 20px;">
+                            <div class="fw-bold mb-2 text-dark">Signature of Employee:</div>
+                            <div style="min-height: 80px; margin-top: 10px;">
+                                <img src="" class="preview-sig-img" alt="Signature"
+                                    style="max-height: 80px; width: auto;">
+                            </div>
+                        </div>
+                    </div>
+                    <div style="margin-top: 80px;">
+                        <p class="mb-5 text-dark"><strong>For MLOPS Solutions Pvt. Ltd,</strong></p>
+                        <p class="text-dark"><strong>Department – HR.</strong></p>
+                    </div>
+                </div>
+
+                <!-- ==================== EMPLOYEE FILL SECTION ==================== -->
+                <div class="signature-section">
+                    <h4><i class="fas fa-pen-fancy me-2"></i>Employee Details & Signature</h4>
+                    <p class="text-muted mb-4">Please fill in your details and provide your signature below.</p>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Employee Name & Designation:</label>
+                            <input type="text" class="form-control form-control-nda" name="emp_name_designation"
+                                required value="{{ session.candidate_name|default:'' }} - {{ session.designation|default:'' }}" readonly style="background-color: #f1f5f9;">
+                        </div>
+                    </div>
+
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Employee Permanent Address & Mobile:</label>
+                            <textarea class="form-control form-control-nda" name="emp_address_mobile" rows="2" required
+                                placeholder="Your permanent address and mobile number"></textarea>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Signature of Employee:</label>
+                        <p class="text-muted" style="font-size:0.85rem;">Upload an image of your original signature
+                            (PNG, JPG)</p>
+                        <input type="file" class="form-control" name="signature_file" id="signatureFile"
+                            accept="image/png, image/jpeg, image/jpg" required onchange="previewSignature(this)">
+                        <div id="signaturePreview" class="mt-3" style="display:none;">
+                            <p class="text-muted mb-1" style="font-size:0.8rem;">Preview:</p>
+                            <img id="sigPreviewImg" src="" alt="Signature Preview"
+                                style="max-width: 250px; max-height: 100px; border: 1px solid #dee2e6; border-radius: 6px; padding: 5px; background: #fff;">
+                        </div>
+                    </div>
+
+                    <hr>
+                    <p class="text-muted mb-2" style="font-size:0.85rem;">
+                        For <strong>MLOPS Solutions Pvt. Ltd</strong>, Department – HR.
+                    </p>
+
+                    <div class="text-center mt-4">
+                        <button type="button" class="btn-preview px-4 py-2 me-2" id="previewBtn"
+                            onclick="enterPreview()">
+                            Preview NDA
+                        </button>
+                    </div>
+                </div>
+
+                <div id="finalSubmitSection"
+                    style="display: none; text-align: center; margin-top: 40px; padding: 20px; background: #e9ecef; border-radius: 8px;">
+                    <h5 class="mb-3">I have reviewed the document and agree to the terms.</h5>
+                    <button type="submit" class="btn-submit-nda" id="submitBtn" name="action" value="save">
+                        Final Submit <i class="fas fa-check-circle ms-2"></i>
+                    </button>
+                </div>
+
+            </div>
+        </form>
+    </div>
+
+    <script>
+        // Real-time Validation
+        document.querySelectorAll('.form-control-nda').forEach(input => {
+            input.addEventListener('blur', function() {
+                validateField(this);
+            });
+            input.addEventListener('input', function() {
+                if (this.classList.contains('is-invalid')) {
+                    validateField(this);
+                }
+            });
+        });
+
+        function validateField(field) {
+            let isValid = true;
+            let errorMessage = "";
+
+            if (field.hasAttribute('required') && !field.value.trim()) {
+                isValid = false;
+                errorMessage = "This field is required";
+            }
+
+            if (!isValid) {
+                field.classList.add('is-invalid');
+                let feedback = field.parentElement.querySelector('.invalid-feedback');
+                if (!feedback) {
+                    feedback = document.createElement('div');
+                    feedback.className = 'invalid-feedback';
+                    feedback.style.color = '#ef4444';
+                    feedback.style.fontSize = '0.85rem';
+                    feedback.style.marginTop = '4px';
+                    field.parentElement.appendChild(feedback);
+                }
+                feedback.innerHTML = `<i class="fas fa-exclamation-circle"></i> ${errorMessage}`;
+                feedback.style.display = 'block';
+            } else {
+                field.classList.remove('is-invalid');
+                let feedback = field.parentElement.querySelector('.invalid-feedback');
+                if (feedback) feedback.style.display = 'none';
+            }
+            return isValid;
+        }
+
+                function processSignatureClientSide(dataUrl, callback) {
+            var img = new Image();
+            img.onload = function() {
+                var canvas = document.createElement('canvas');
+                var W = img.width;
+                var H = img.height;
+                if (W > 1200) { H = Math.floor(H * 1200 / W); W = 1200; }
+                canvas.width = W; canvas.height = H;
+                var ctx = canvas.getContext('2d');
+                ctx.drawImage(img, 0, 0, W, H);
+                var imgData = ctx.getImageData(0, 0, W, H);
+                var data = imgData.data;
+                
+                // Build grayscale
+                var gray = new Float32Array(W * H);
+                for (var i = 0; i < W * H; i++) {
+                    gray[i] = 0.299*data[i*4] + 0.587*data[i*4+1] + 0.114*data[i*4+2];
+                }
+                
+                // Box blur to estimate background (multiple passes for Gaussian-like result)
+                var radius = Math.max(Math.floor(Math.min(W, H) / 6), 20);
+                var bg = new Float32Array(gray);
+                
+                // Horizontal pass
+                var temp = new Float32Array(W * H);
+                for (var j = 0; j < H; j++) {
+                    var sum = 0;
+                    var count = 0;
+                    // Initialize window
+                    for (var i = 0; i <= radius && i < W; i++) { sum += bg[j*W+i]; count++; }
+                    temp[j*W] = sum / count;
+                    for (var i = 1; i < W; i++) {
+                        if (i + radius < W) { sum += bg[j*W + i + radius]; count++; }
+                        if (i - radius - 1 >= 0) { sum -= bg[j*W + i - radius - 1]; count--; }
+                        temp[j*W+i] = sum / count;
+                    }
+                }
+                // Vertical pass
+                var bg2 = new Float32Array(W * H);
+                for (var i = 0; i < W; i++) {
+                    var sum = 0;
+                    var count = 0;
+                    for (var j = 0; j <= radius && j < H; j++) { sum += temp[j*W+i]; count++; }
+                    bg2[i] = sum / count;
+                    for (var j = 1; j < H; j++) {
+                        if (j + radius < H) { sum += temp[(j+radius)*W+i]; count++; }
+                        if (j - radius - 1 >= 0) { sum -= temp[(j-radius-1)*W+i]; count--; }
+                        bg2[j*W+i] = sum / count;
+                    }
+                }
+                
+                // Normalize: divide gray by background, scale to 0-255
+                var norm = new Float32Array(W * H);
+                for (var i = 0; i < W * H; i++) {
+                    if (bg2[i] > 1) {
+                        norm[i] = (gray[i] / bg2[i]) * 255;
+                        if (norm[i] > 255) norm[i] = 255;
+                    } else {
+                        norm[i] = 255;
+                    }
+                }
+                
+                // Global threshold on normalized image (ink is now uniformly dark)
+                var threshold = 200;
+                
+                var mX = Math.floor(W * 0.03);
+                var mY = Math.floor(H * 0.03);
+                
+                var minX = W, minY = H, maxX = 0, maxY = 0;
+                var hasPixels = false;
+                
+                for (var j = 0; j < H; j++) {
+                    for (var i = 0; i < W; i++) {
+                        var idx = j * W + i;
+                        // Small edge margin to avoid photo border artifacts
+                        if (i < mX || i >= W - mX || j < mY || j >= H - mY) {
+                            data[idx*4+3] = 0; continue;
+                        }
+                        if (norm[idx] < threshold) {
+                            data[idx*4] = 0; data[idx*4+1] = 0; data[idx*4+2] = 0; data[idx*4+3] = 255;
+                            if (i < minX) minX = i; if (i > maxX) maxX = i;
+                            if (j < minY) minY = j; if (j > maxY) maxY = j;
+                            hasPixels = true;
+                        } else {
+                            data[idx*4+3] = 0;
+                        }
+                    }
+                }
+                
+                if (!hasPixels) { callback(dataUrl); return; }
+                var padding = 10;
+                minX = Math.max(0, minX - padding); minY = Math.max(0, minY - padding);
+                maxX = Math.min(W, maxX + padding); maxY = Math.min(H, maxY + padding);
+                var cropW = maxX - minX; var cropH = maxY - minY;
+                ctx.putImageData(imgData, 0, 0);
+                var croppedCanvas = document.createElement('canvas');
+                croppedCanvas.width = cropW; croppedCanvas.height = cropH;
+                var croppedCtx = croppedCanvas.getContext('2d');
+                croppedCtx.drawImage(canvas, minX, minY, cropW, cropH, 0, 0, cropW, cropH);
+                callback(croppedCanvas.toDataURL('image/png'));
+            };
+            img.src = dataUrl;
+        }
+        let signatureDataUrl = "";
+
+        function previewSignature(input) {
+            let errorDiv = document.getElementById('sig_upload_error');
+            if (!errorDiv) {
+                errorDiv = document.createElement('div');
+                errorDiv.id = 'sig_upload_error';
+                errorDiv.style.color = '#ef4444';
+                errorDiv.style.fontSize = '0.85rem';
+                errorDiv.style.marginTop = '4px';
+                input.parentNode.insertBefore(errorDiv, input.nextSibling);
+            }
+            if (input.files && input.files[0]) {
+                var file = input.files[0];
+                var allowedTypes = ['image/png', 'image/jpeg', 'image/jpg', 'image/gif', 'image/bmp', 'image/webp'];
+                if (!allowedTypes.includes(file.type)) {
+                    errorDiv.innerHTML = '<i class="fas fa-exclamation-circle"></i> Please upload an image file format for the signature.';
+                    errorDiv.style.display = 'block';
+                    input.classList.add('is-invalid');
+                    input.value = '';
+                    return;
+                }
+                errorDiv.style.display = 'none';
+                input.classList.remove('is-invalid');
+                var reader = new FileReader();
+                reader.onload = function (e) {
+                    processSignatureClientSide(e.target.result, function(processedUrl) {
+                        signatureDataUrl = processedUrl;
+                        document.getElementById('sigPreviewImg').src = signatureDataUrl;
+                        document.getElementById('signaturePreview').style.display = 'block';
+                    });
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function enterPreview() {
+            const form = document.getElementById('ndaForm');
+            if (!form.reportValidity()) {
+                return;
+            }
+
+            const nameField = document.querySelector('input[name="emp_name_designation"]').value;
+            const addressField = document.querySelector('textarea[name="emp_address_mobile"]').value;
+            const sigFile = document.getElementById('signatureFile').files.length;
+
+            // Hide form inputs
+            document.querySelector('.signature-section').style.display = 'none';
+
+            // Show banner and final submit button
+            document.getElementById('previewBanner').style.display = 'block';
+            document.getElementById('finalSubmitSection').style.display = 'block';
+
+            // Populate and show the 3rd page signature block
+            document.getElementById('previewNameLabel').innerText = nameField;
+            document.getElementById('previewAddressLabel').innerText = addressField;
+            document.getElementById('previewSignatureTable').style.display = 'block';
+
+            // Show signature on every page and 3rd page block
+            const allSigImages = document.querySelectorAll('.preview-sig-img');
+            allSigImages.forEach(img => {
+                img.src = signatureDataUrl;
+            });
+
+            const sigSpans = document.querySelectorAll('.preview-sig');
+            sigSpans.forEach(span => {
+                span.style.display = 'block';
+            });
+
+            // Scroll to top to review
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function exitPreview() {
+            // Show form inputs
+            document.querySelector('.signature-section').style.display = 'block';
+
+            // Hide banner and final submit button
+            document.getElementById('previewBanner').style.display = 'none';
+            document.getElementById('finalSubmitSection').style.display = 'none';
+            document.getElementById('previewSignatureTable').style.display = 'none';
+
+            // Hide signature placeholders
+            const sigSpans = document.querySelectorAll('.preview-sig');
+            sigSpans.forEach(span => {
+                span.style.display = 'none';
+            });
+        }
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>

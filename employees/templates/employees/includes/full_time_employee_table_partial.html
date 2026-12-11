@@ -1,0 +1,127 @@
+{% load static %}
+<div class="table-responsive">
+    <table class="table table-hover mb-0">
+        <thead>
+            <tr>
+                <th style="text-align: left !important;">Employee ID</th>
+                <th style="text-align: left !important;">Name</th>
+                <th style="text-align: left !important;">Deployed To</th>
+                <th style="text-align: left !important;">Location</th>
+                <th style="text-align: right !important;">CTC</th>
+                <th style="text-align: left !important;">Date of Joining</th>
+                <th style="text-align: left !important;">Status</th>
+                <th style="text-align: center !important;">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for employee in employees %}
+            <tr>
+                <td style="text-align: left; font-weight: 600;">
+                    <a href="{% url 'employee_dashboard' employee.pk %}" class="text-decoration-none" style="color: #0a2a66;">
+                        {{ employee.employee_id|default:"-" }}
+                    </a>
+                </td>
+                <td style="text-align: left;">
+                    <strong>{{ employee.first_name }} {{ employee.last_name }}</strong>
+                    {% if employee.designation %}
+                    <span class="d-block small text-primary fw-semibold">{{ employee.designation }}</span>
+                    {% endif %}
+                    {% if employee.email %}
+                    <small class="text-muted d-block">{{ employee.email }}</small>
+                    {% endif %}
+                </td>
+                <td style="text-align: left;">
+                    {{ employee.deployed_to.company_name|default:"-" }}
+                </td>
+                <td style="text-align: left;">
+                    {% if employee.deployed_location %}
+                        {{ employee.deployed_location.city|default:employee.deployed_location.location_name|default:employee.deployed_location.address }}{% if employee.deployed_location.state %}, {{ employee.deployed_location.state }}{% endif %}
+                    {% else %}
+                        <span class="text-muted">-</span>
+                    {% endif %}
+                </td>
+                <td style="text-align: right; font-weight: 600; color: #0a2a66;">
+                    {% if employee.ctc %}
+                        ₹{{ employee.ctc|floatformat:2 }}
+                    {% else %}
+                        <span class="text-muted">-</span>
+                    {% endif %}
+                </td>
+                <td style="text-align: left;">
+                    {{ employee.date_of_joining|date:"d M Y"|default:"-" }}
+                </td>
+                <td style="text-align: left;">
+                    <span class="badge {% if employee.status == 'active' %}bg-success{% else %}bg-danger{% endif %}">
+                        {{ employee.status|capfirst }}
+                    </span>
+                </td>
+                <td style="text-align: center;">
+                    <div class="btn-group" role="group">
+                        <a href="{% url 'employee_dashboard' employee.pk %}"
+                            class="btn btn-primary btn-sm" title="View Dashboard">
+                            Dashboard
+                        </a>
+                        <a href="{% url 'full_time_employee_update' employee.pk %}"
+                            class="btn btn-warning btn-sm text-dark" title="Edit FT Candidate">
+                            Edit
+                        </a>
+                        {% if perms.employees.delete_employee or user.is_staff or user.is_superuser %}
+                        <button type="button" class="btn btn-danger btn-sm"
+                            onclick="confirmDeleteFullTime({{ employee.pk }})" title="Delete FT Candidate">
+                            Delete
+                        </button>
+                        {% endif %}
+                    </div>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="8" class="text-center py-4 text-muted">
+                    <i class="fas fa-user-slash fs-3 d-block mb-2 text-secondary"></i>
+                    No FT Candidates found matching your criteria.
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- Pagination -->
+{% if employees.has_other_pages %}
+<nav aria-label="Page navigation" class="mt-4 mb-3">
+    <ul class="pagination pagination-custom d-flex justify-content-center align-items-center gap-2 mb-0 list-unstyled">
+        <li>
+            <a class="page-btn {% if employees.number == 1 %}disabled{% endif %}" 
+               href="?page=1{% if search_query %}&search={{ search_query }}{% endif %}{% if company_filter %}&company={{ company_filter }}{% endif %}" aria-label="First">
+                <i class="fas fa-angle-double-left"></i>
+            </a>
+        </li>
+        <li>
+            <a class="page-btn {% if not employees.has_previous %}disabled{% endif %}" 
+               href="?page={% if employees.has_previous %}{{ employees.previous_page_number }}{% else %}1{% endif %}{% if search_query %}&search={{ search_query }}{% endif %}{% if company_filter %}&company={{ company_filter }}{% endif %}" aria-label="Previous">
+                <i class="fas fa-angle-left"></i>
+            </a>
+        </li>
+
+        <li class="d-flex align-items-center mx-2">
+            <div class="current-page-box">
+                <input type="number" class="current-page-number" value="{{ employees.number }}" min="1" max="{{ employees.paginator.num_pages }}" data-url="?{% if search_query %}search={{ search_query }}&{% endif %}{% if company_filter %}company={{ company_filter }}&{% endif %}page=" aria-label="Current Page" title="Enter page number and hit Enter">
+            </div>
+            <span class="total-pages-text ms-2">of {{ employees.paginator.num_pages }}</span>
+        </li>
+
+        <li>
+            <a class="page-btn {% if not employees.has_next %}disabled{% endif %}" 
+               href="?page={% if employees.has_next %}{{ employees.next_page_number }}{% else %}{{ employees.paginator.num_pages }}{% endif %}{% if search_query %}&search={{ search_query }}{% endif %}{% if company_filter %}&company={{ company_filter }}{% endif %}" aria-label="Next">
+                <i class="fas fa-angle-right"></i>
+            </a>
+        </li>
+        <li>
+            <a class="page-btn {% if employees.number == employees.paginator.num_pages %}disabled{% endif %}" 
+               href="?page={{ employees.paginator.num_pages }}{% if search_query %}&search={{ search_query }}{% endif %}{% if company_filter %}&company={{ company_filter }}{% endif %}" aria-label="Last">
+                <i class="fas fa-angle-double-right"></i>
+            </a>
+        </li>
+    </ul>
+</nav>
+{% endif %}

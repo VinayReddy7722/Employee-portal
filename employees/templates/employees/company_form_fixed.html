@@ -1,0 +1,750 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load widget_tweaks %}
+
+{% block content %}
+{# Add jQuery before any other scripts #}
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+<style>
+    .section-header {
+        font-size: 1.2rem;
+        font-weight: 600;
+        color: #2c3e50;
+        margin-bottom: 1.5rem;
+        padding-bottom: 0.5rem;
+        border-bottom: 2px solid #e9ecef;
+    }
+    .form-label {
+        font-weight: 500;
+        color: #12213f;
+        margin-bottom: 0.5rem;
+    }
+    .form-control, .form-select {
+        border-radius: 6px;
+        border: 1px solid rgba(10, 42, 102, 0.18);
+        padding: 0.5rem 0.75rem;
+    }
+    .form-control:focus, .form-select:focus {
+        border-color: #80bdff;
+        box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+    }
+    .card {
+        box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+        border: none;
+        border-radius: 10px;
+    }
+    .card-header {
+        background-color: rgba(10, 42, 102, 0.05);
+        border-bottom: 1px solid rgba(10, 42, 102, 0.18);
+        padding: 1rem 1.5rem;
+    }
+    .card-body {
+        padding: 1.5rem;
+    }
+    .btn-primary {
+        background-color: #0a2a66;
+        border-color: #0a2a66;
+        padding: 0.5rem 1.5rem;
+        font-weight: 500;
+    }
+    .btn-primary:hover {
+        background-color: #071c45;
+        border-color: #071c45;
+    }
+    .btn-secondary {
+        background-color: #12213f;
+        border-color: #12213f;
+        padding: 0.5rem 1.5rem;
+        font-weight: 500;
+    }
+    .btn-secondary:hover {
+        background-color: #5a6268;
+        border-color: #545b62;
+    }
+    .table {
+        width: 100%;
+        margin-bottom: 0;
+        background-color: #fff;
+        border-collapse: collapse;
+    }
+
+    .table th {
+        background-color: rgba(10, 42, 102, 0.05);
+        font-weight: 600;
+        color: #12213f;
+        border: 1px solid rgba(10, 42, 102, 0.18);
+        padding: 0.75rem;
+        text-align: left;
+        vertical-align: middle;
+        white-space: nowrap;
+    }
+
+    .table td {
+        padding: 0.75rem;
+        vertical-align: middle;
+        border: 1px solid rgba(10, 42, 102, 0.18);
+    }
+
+    .table-bordered {
+        border: 1px solid rgba(10, 42, 102, 0.18);
+    }
+
+    .table-bordered th,
+    .table-bordered td {
+        border: 1px solid rgba(10, 42, 102, 0.18);
+    }
+
+    .table-responsive {
+        display: block;
+        width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .document-upload-container {
+        position: relative;
+        width: 100%;
+    }
+
+    .current-file {
+        background-color: rgba(10, 42, 102, 0.05);
+        padding: 0.5rem;
+        border-radius: 4px;
+        border: 1px solid rgba(10, 42, 102, 0.18);
+        display: flex;
+        align-items: center;
+    }
+    
+    .current-file i {
+        font-size: 1.1rem;
+        margin-right: 0.5rem;
+    }
+    
+    .file-upload-wrapper {
+        margin-top: 0.5rem;
+    }
+    
+    .text-muted {
+        font-size: 0.75rem;
+        color: #12213f;
+    }
+    
+    .invalid-feedback {
+        font-size: 0.75rem;
+        margin-top: 0.25rem;
+    }
+</style>
+
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">{{ action }} Company</h5>
+                </div>
+                <div class="card-body">
+                    {% if messages %}
+                    <div class="messages">
+                        {% for message in messages %}
+                        <div class="alert alert-{{ message.tags }}">
+                            {{ message }}
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+
+                    <form method="post" enctype="multipart/form-data" id="companyForm" action="{% if action == 'Create' %}{% url 'company_create' %}{% else %}{% url 'company_update' company.pk %}{% endif %}">
+                        {% csrf_token %}
+
+                        {# Company Information #}
+                        <div class="section-header">Company Information</div>
+                        <div class="row mb-4">
+                            <div class="col-md-6">
+                            <div class="mb-3">
+                                    <label for="id_company_name" class="form-label">Company Name</label>
+                                {% render_field form.company_name class="form-control" placeholder="Enter company name" %}
+                            {% if form.company_name.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {{ form.company_name.errors|join:", " }}
+                                </div>
+                            {% endif %}
+                        </div>
+                            </div>
+                            <div class="col-md-6">
+                            <div class="mb-3">
+                                    <label for="id_location" class="form-label">Location</label>
+                                {% render_field form.location class="form-control" placeholder="Enter company location" %}
+                            {% if form.location.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {{ form.location.errors|join:", " }}
+                                </div>
+                            {% endif %}
+                        </div>
+                            </div>
+                        </div>
+                        <div class="mb-4">
+                            <div class="mb-3">
+                                <label for="id_description" class="form-label">Description</label>
+                                {% render_field form.description class="form-control" rows="4" placeholder="Enter company description" %}
+                            {% if form.description.errors %}
+                                <div class="invalid-feedback d-block">
+                                    {{ form.description.errors|join:", " }}
+                                </div>
+                            {% endif %}
+                        </div>
+                        </div>
+
+                        {# Management forms #}
+                        {{ formset.management_form }}
+                        {{ document_formset.management_form }}
+
+                        {# Documents #}
+                        <div class="section-header">Documents</div>
+                        <div class="d-flex justify-content-end mb-3">
+                            <button type="button" class="btn btn-success" id="add-document">
+                                <i class="fas fa-plus"></i> Add Document
+                            </button>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-bordered" id="document-forms">
+                                <thead>
+                                    <tr>
+                                        <th style="width: 10%">#</th>
+                                        <th style="width: 30%">Document File</th>
+                                        <th style="width: 25%">Document Name</th>
+                                        <th style="width: 25%">Description</th>
+                                        <th style="width: 10%">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for document_form in document_formset %}
+                                        {% if not forloop.last or document_form.instance.pk %}
+                                    <tr class="document-form">
+                                        <td class="text-center">Document #{{ forloop.counter }}</td>
+                                        <td>
+                                            <div class="document-upload-container">
+                                                {% if document_form.instance.document %}
+                                                    <div class="current-file mb-2">
+                                                        <i class="fas fa-file-alt text-primary me-2"></i>
+                                                        <span class="text-muted">{{ document_form.instance.document.name|truncatechars:30 }}</span>
+                                                    </div>
+                                                {% endif %}
+                                                <div class="file-upload-wrapper">
+                                                    {% render_field document_form.document class="form-control form-control-sm document-file" accept=".pdf,.doc,.docx,.txt" %}
+                                                    {{ document_form.id }}
+                                                </div>
+                                                {% if document_form.document.errors %}
+                                                    <div class="invalid-feedback d-block">
+                                                        {{ document_form.document.errors|join:", " }}
+                                                    </div>
+                                                {% endif %}
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <div class="document-name-wrapper">
+                                                {% render_field document_form.document_name class="form-control form-control-sm document-name" placeholder="Enter document name" %}
+                                                {% if document_form.document_name.errors %}
+                                                    <div class="invalid-feedback d-block">
+                                                        {{ document_form.document_name.errors|join:", " }}
+                                                    </div>
+                                                {% endif %}
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <div class="document-description-wrapper">
+                                                {% render_field document_form.description class="form-control form-control-sm" placeholder="Enter description (optional)" %}
+                                                {% if document_form.description.errors %}
+                                                    <div class="invalid-feedback d-block">
+                                                        {{ document_form.description.errors|join:", " }}
+                                                    </div>
+                                                {% endif %}
+                                            </div>
+                                        </td>
+                                        <td class="text-center">
+                                            {% if document_form.instance.pk %}
+                                                <button type="button" class="btn btn-danger btn-sm delete-document" data-document-id="{{ document_form.instance.pk }}">
+                                                    <i class="fas fa-trash"></i>
+                                                </button>
+                                                {{ document_form.DELETE }}
+                                            {% else %}
+                                                <button type="button" class="btn btn-danger btn-sm remove-document">
+                                                    <i class="fas fa-trash"></i>
+                                                </button>
+                                                <input type="hidden" name="companydocument_set-{{ forloop.counter0 }}-DELETE" value="off">
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                        {% endif %}
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+
+                        {# Contact Information #}
+                        <div class="section-header">Contact Information</div>
+                        <div class="d-flex justify-content-end mb-3">
+                            <button type="button" class="btn btn-success" id="add-contact">
+                                <i class="fas fa-plus"></i> Add Contact
+                            </button>
+                        </div>
+                        
+                        <div class="table-responsive">
+                            <table class="table table-bordered">
+                                <thead>
+                                    <tr>
+                                        <th style="width: 30%">Contact Name</th>
+                                        <th style="width: 30%">Email</th>
+                                        <th style="width: 25%">Phone</th>
+                                        <th style="width: 10%">Primary Contact</th>
+                                        <th style="width: 5%">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="contact-forms">
+                                    {% for contact_form in formset %}
+                                        {% if not forloop.last or contact_form.instance.pk %}
+                                    <tr>
+                                        <td>
+                                            {% render_field contact_form.contact_person class="form-control form-control-sm" placeholder="Enter contact name" %}
+                                            {% if contact_form.contact_person.errors %}
+                                                <div class="invalid-feedback d-block">
+                                                    {{ contact_form.contact_person.errors|join:", " }}
+                                                </div>
+                                            {% endif %}
+                                            {{ contact_form.id }}
+                                        </td>
+                                        <td>
+                                            {% render_field contact_form.contact_email class="form-control form-control-sm" placeholder="Enter email" %}
+                                            {% if contact_form.contact_email.errors %}
+                                                <div class="invalid-feedback d-block">
+                                                    {{ contact_form.contact_email.errors|join:", " }}
+                                                </div>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            {% render_field contact_form.contact_phone class="form-control form-control-sm" placeholder="Enter contact phone" %}
+                                            {% if contact_form.contact_phone.errors %}
+                                                <div class="invalid-feedback d-block">
+                                                    {{ contact_form.contact_phone.errors|join:", " }}
+                                                </div>
+                                            {% endif %}
+                                        </td>
+                                        <td class="text-center">
+                                                {% render_field contact_form.is_primary class="form-check-input" %}
+                                        </td>
+                                        <td class="text-center">
+                                            {% if contact_form.instance.pk %}
+                                                <button type="button" class="btn btn-danger btn-sm delete-contact" data-contact-id="{{ contact_form.instance.pk }}">
+                                                    <i class="fas fa-trash"></i>
+                                                </button>
+                                                {{ contact_form.DELETE }}
+                                            {% else %}
+                                                <button type="button" class="btn btn-danger btn-sm remove-contact">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                                <input type="hidden" name="companycontact_set-{{ forloop.counter0 }}-DELETE" value="off">
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                        {% endif %}
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="mt-4">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save"></i> Save Company
+                            </button>
+                            <a href="{% url 'company_list' %}" class="btn btn-secondary">
+                                <i class="fas fa-times"></i> Cancel
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    $(document).ready(function() {
+        // Setup CSRF token for AJAX requests
+        const csrftoken = $('input[name=csrfmiddlewaretoken]').val();
+        $.ajaxSetup({
+            beforeSend: function(xhr, settings) {
+                if (!/^(GET|HEAD|OPTIONS|TRACE)$/i.test(settings.type) && !this.crossDomain) {
+                    xhr.setRequestHeader("X-CSRFToken", csrftoken);
+                }
+            }
+        });
+
+        // Handle form submission
+        $('#companyForm').on('submit', function(e) {
+            e.preventDefault();
+            
+            // Create FormData object
+            var formData = new FormData(this);
+            
+            // Get the total number of visible document and contact forms
+            const docForms = $('.document-form:visible').length;
+            const contactForms = $('#contact-forms tr:visible').length;
+            
+            // Set management form data
+            formData.append('companydocument_set-TOTAL_FORMS', docForms.toString());
+            formData.append('companydocument_set-INITIAL_FORMS', $('#id_companydocument_set-INITIAL_FORMS').val() || '0');
+            formData.append('companydocument_set-MIN_NUM_FORMS', '0');
+            formData.append('companydocument_set-MAX_NUM_FORMS', '10');
+            
+            formData.append('companycontact_set-TOTAL_FORMS', contactForms.toString());
+            formData.append('companycontact_set-INITIAL_FORMS', $('#id_companycontact_set-INITIAL_FORMS').val() || '0');
+            formData.append('companycontact_set-MIN_NUM_FORMS', '0');
+            formData.append('companycontact_set-MAX_NUM_FORMS', '10');
+            
+            // Process document forms
+            $('.document-form:visible').each(function(index) {
+                const $row = $(this);
+                const prefix = 'companydocument_set-' + index;
+                let docName = '';  // Declare docName at the start
+                
+                // Add document ID if it exists
+                const docId = $row.find('input[name$="-id"]').val();
+                if (docId) {
+                    formData.append(`${prefix}-id`, docId);
+                    console.log(`Adding document ID to form data: ${docId}`);
+                }
+                
+                // Add DELETE status - only set to 'on' if explicitly marked for deletion
+                const deleteInput = $row.find('input[name$="-DELETE"]');
+                const isMarkedForDeletion = deleteInput.val() === 'on';
+                formData.append(`${prefix}-DELETE`, isMarkedForDeletion ? 'on' : 'off');
+                console.log(`Document ${docId || 'new'} DELETE status: ${isMarkedForDeletion ? 'on' : 'off'}`);
+                
+                // Add document file if present
+                const fileInput = $row.find('input[type="file"]')[0];
+                if (fileInput && fileInput.files[0]) {
+                    console.log(`Adding file to form data: ${fileInput.files[0].name}`);
+                    formData.append(`${prefix}-document`, fileInput.files[0]);
+                    docName = $row.find('input[name$="-document_name"]').val() || fileInput.files[0].name;
+                } else {
+                    console.log(`No file found for document form ${index}`);
+                    // For existing documents, don't clear the document field
+                    if (docId) {
+                        console.log(`Preserving existing document for ID: ${docId}`);
+                        // Add an empty file field to indicate we're keeping the existing file
+                        formData.append(`${prefix}-document`, '');
+                    }
+                    docName = $row.find('input[name$="-document_name"]').val() || '';
+                }
+                
+                formData.append(`${prefix}-document_name`, docName);
+                
+                // Add description
+                const docDesc = $row.find('textarea[name$="-description"]').val() || '';
+                formData.append(`${prefix}-description`, docDesc);
+                
+                // Log document form data for debugging
+                console.log(`Document form ${index}:`, {
+                    id: docId,
+                    delete: isMarkedForDeletion ? 'on' : 'off',
+                    file: fileInput?.files[0]?.name || (docId ? 'existing file preserved' : 'no file'),
+                    name: docName,
+                    description: docDesc
+                });
+            });
+            
+            // Process contact forms
+            $('#contact-forms tr:visible').each(function(index) {
+                const $row = $(this);
+                const prefix = 'companycontact_set-' + index;
+                
+                // Add contact ID if it exists
+                const contactId = $row.find('input[name$="-id"]').val();
+                if (contactId) {
+                    formData.append(`${prefix}-id`, contactId);
+                    console.log(`Adding contact ID to form data: ${contactId}`);
+                }
+                
+                // Add DELETE status - only set to 'on' if explicitly marked for deletion
+                const deleteInput = $row.find('input[name$="-DELETE"]');
+                const isMarkedForDeletion = deleteInput.val() === 'on';
+                formData.append(`${prefix}-DELETE`, isMarkedForDeletion ? 'on' : 'off');
+                console.log(`Contact ${contactId || 'new'} DELETE status: ${isMarkedForDeletion ? 'on' : 'off'}`);
+                
+                // Add contact details
+                const contactPerson = $row.find('input[name$="-contact_person"]').val() || '';
+                const contactEmail = $row.find('input[name$="-contact_email"]').val() || '';
+                const contactPhone = $row.find('input[name$="-contact_phone"]').val() || '';
+                const isPrimary = $row.find('input[name$="-is_primary"]').is(':checked');
+                
+                formData.append(`${prefix}-contact_person`, contactPerson);
+                formData.append(`${prefix}-contact_email`, contactEmail);
+                formData.append(`${prefix}-contact_phone`, contactPhone);
+                formData.append(`${prefix}-is_primary`, isPrimary ? 'on' : 'off');
+                
+                // Log contact form data for debugging
+                console.log(`Contact form ${index}:`, {
+                    id: contactId,
+                    delete: isMarkedForDeletion ? 'on' : 'off',
+                    person: contactPerson,
+                    email: contactEmail,
+                    phone: contactPhone,
+                    isPrimary: isPrimary
+                });
+
+                // Phone validation
+                if (!contactPhone) {
+                    $row.find('input[name$="-contact_phone"]').addClass('is-invalid');
+                    $row.find('input[name$="-contact_phone"]').after('<div class="invalid-feedback d-block">Phone number is required when any contact information is provided</div>');
+                    hasErrors = true;
+                }
+            });
+            
+            // Log form data for debugging
+            console.log('Form data before submission:');
+            for (let pair of formData.entries()) {
+                console.log(pair[0] + ': ' + pair[1]);
+            }
+            
+            // Submit form via AJAX
+            $.ajax({
+                url: this.action,
+                type: 'POST',
+                data: formData,
+                processData: false,
+                contentType: false,
+                success: function(response) {
+                    console.log('Response:', response);
+                    if (response.status === 'success') {
+                        // Redirect to the company detail view
+                        window.location.href = response.redirect_url;
+                    } else {
+                        // Handle validation errors
+                        const errors = response.errors;
+                        if (errors) {
+                            // Clear existing error messages
+                            $('.invalid-feedback').remove();
+                            
+                            // Handle company form errors
+                            if (errors.company) {
+                                for (let field in errors.company) {
+                                    const errorMsg = errors.company[field].join(', ');
+                                    const $field = $(`#id_${field}`);
+                                    $field.after(`<div class="invalid-feedback d-block">${errorMsg}</div>`);
+                                }
+                            }
+                            
+                            // Handle document formset errors
+                            if (errors.documents) {
+                                errors.documents.forEach((formErrors, index) => {
+                                    for (let field in formErrors) {
+                                        const errorMsg = formErrors[field].join(', ');
+                                        const $row = $('.document-form:visible').eq(index);
+                                        const $field = $row.find(`[name$="-${field}"]`);
+                                        $field.after(`<div class="invalid-feedback d-block">${errorMsg}</div>`);
+                                    }
+                                });
+                            }
+                            
+                            // Handle contact formset errors
+                            if (errors.contacts) {
+                                errors.contacts.forEach((formErrors, index) => {
+                                    for (let field in formErrors) {
+                                        const errorMsg = formErrors[field].join(', ');
+                                        const $row = $('#contact-forms tr:visible').eq(index);
+                                        const $field = $row.find(`[name$="-${field}"]`);
+                                        $field.after(`<div class="invalid-feedback d-block">${errorMsg}</div>`);
+                                    }
+                                });
+                            }
+                        }
+                    }
+                },
+                error: function(xhr, status, error) {
+                    console.error('Error:', error);
+                    console.error('Response:', xhr.responseText);
+                    
+                    try {
+                        const errorResponse = JSON.parse(xhr.responseText);
+                        if (errorResponse.errors) {
+                            // Display validation errors
+                            Object.keys(errorResponse.errors).forEach(function(field) {
+                                const errorDiv = $(`#${field}_error`);
+                                if (errorDiv.length) {
+                                    errorDiv.text(errorResponse.errors[field].join(', '));
+                                }
+                            });
+                        } else {
+                            alert(errorResponse.message || 'Error updating company');
+                        }
+                    } catch (e) {
+                        alert('Error updating company. Please try again.');
+                    }
+                }
+            });
+            
+            return false;
+        });
+
+        // Handle adding new document form
+        $('#add-document').on('click', function() {
+            const totalForms = $('#id_companydocument_set-TOTAL_FORMS');
+            const currentForms = $('.document-form').length;
+            const newFormIndex = currentForms;
+            
+            // Create new document form row
+            const newRow = `
+                <tr class="document-form">
+                    <td class="text-center">Document #${currentForms + 1}</td>
+                    <td>
+                        <div class="document-upload-container">
+                            <div class="file-upload-wrapper">
+                                <input type="file" name="companydocument_set-${newFormIndex}-document" class="form-control form-control-sm document-file" accept=".pdf,.doc,.docx,.txt">
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="document-name-wrapper">
+                            <input type="text" name="companydocument_set-${newFormIndex}-document_name" class="form-control form-control-sm document-name" placeholder="Enter document name">
+                        </div>
+                    </td>
+                    <td>
+                        <div class="document-description-wrapper">
+                            <textarea name="companydocument_set-${newFormIndex}-description" class="form-control form-control-sm" placeholder="Enter description (optional)" rows="2"></textarea>
+                        </div>
+                    </td>
+                    <td class="text-center">
+                        <button type="button" class="btn btn-danger btn-sm remove-document">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                        <input type="hidden" name="companydocument_set-${newFormIndex}-DELETE" value="off">
+                    </td>
+                </tr>
+            `;
+            
+            // Add new row to the table
+            $('#document-forms tbody').append(newRow);
+            
+            // Update total forms count
+            totalForms.val(currentForms + 1);
+            
+            // Add event listener for file input to auto-fill document name
+            const newFileInput = $('.document-form').last().find('.document-file');
+            newFileInput.on('change', function() {
+                const fileName = this.files[0]?.name;
+                if (fileName) {
+                    const docNameInput = $(this).closest('tr').find('.document-name');
+                    docNameInput.val(fileName.split('.').slice(0, -1).join('.'));
+                }
+            });
+        });
+        
+        // Handle adding new contact form
+        $('#add-contact').on('click', function() {
+            const totalForms = $('#id_companycontact_set-TOTAL_FORMS');
+            const currentForms = $('#contact-forms tr:visible').length;
+            const newFormIndex = currentForms;
+            
+            // Create new contact form row
+            const newRow = `
+                <tr>
+                    <td>
+                        <input type="text" name="companycontact_set-${newFormIndex}-contact_person" class="form-control form-control-sm" placeholder="Enter contact name">
+                        <input type="hidden" name="companycontact_set-${newFormIndex}-id" value="">
+                    </td>
+                    <td>
+                        <input type="email" name="companycontact_set-${newFormIndex}-contact_email" class="form-control form-control-sm" placeholder="Enter email">
+                    </td>
+                    <td>
+                        <input type="text" name="companycontact_set-${newFormIndex}-contact_phone" class="form-control form-control-sm" placeholder="Enter phone">
+                    </td>
+                    <td class="text-center">
+                        <input type="checkbox" name="companycontact_set-${newFormIndex}-is_primary" class="form-check-input">
+                    </td>
+                    <td class="text-center">
+                        <button type="button" class="btn btn-danger btn-sm remove-contact">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                        <input type="hidden" name="companycontact_set-${newFormIndex}-DELETE" value="off">
+                    </td>
+                </tr>
+            `;
+            
+            // Add new row to the table
+            $('#contact-forms').append(newRow);
+            
+            // Update total forms count
+            totalForms.val(currentForms + 1);
+        });
+        
+        // Handle removing contact form
+        $(document).on('click', '.remove-contact', function() {
+            $(this).closest('tr').remove();
+            updateContactFormNumbers();
+        });
+        
+        // Function to update contact form numbers
+        function updateContactFormNumbers() {
+            $('#contact-forms tr:visible').each(function(index) {
+                // Update all input names with the correct index
+                $(this).find('input').each(function() {
+                    const name = $(this).attr('name');
+                    if (name) {
+                        const newName = name.replace(/companycontact_set-\d+/, `companycontact_set-${index}`);
+                        $(this).attr('name', newName);
+                    }
+                });
+            });
+            $('#id_companycontact_set-TOTAL_FORMS').val($('#contact-forms tr:visible').length);
+        }
+        
+        // Handle removing document form
+        $(document).on('click', '.remove-document', function() {
+            const row = $(this).closest('tr');
+            const deleteInput = row.find('input[name$="-DELETE"]');
+            const idInput = row.find('input[name$="-id"]');
+            
+            if (idInput.val()) {
+                // If this is an existing document, mark for deletion but keep the row
+                deleteInput.val('on');
+                row.hide();
+            } else {
+                // If this is a new document form, remove it completely
+                row.remove();
+                updateDocumentFormNumbers();
+            }
+        });
+
+        // Handle deleting existing document
+        $(document).on('click', '.delete-document', function() {
+            const row = $(this).closest('tr');
+            const deleteInput = row.find('input[name$="-DELETE"]');
+            deleteInput.val('on');
+            row.hide();
+        });
+
+        // Function to update document form numbers
+        function updateDocumentFormNumbers() {
+            let visibleIndex = 0;
+            $('.document-form').each(function() {
+                const row = $(this);
+                if (!row.is(':hidden')) {
+                    row.find('td:first').text(`Document #${visibleIndex + 1}`);
+                    visibleIndex++;
+                }
+                // Update management form count only for visible forms
+                $('#id_companydocument_set-TOTAL_FORMS').val($('.document-form:visible').length);
+            });
+        }
+
+        // Add event listener for file inputs to auto-fill document names
+        $('.document-file').on('change', function() {
+            const fileName = this.files[0]?.name;
+            if (fileName) {
+                const docNameInput = $(this).closest('tr').find('.document-name');
+                docNameInput.val(fileName.split('.').slice(0, -1).join('.'));
+            }
+        });
+    });
+</script>
+{% endblock %} 

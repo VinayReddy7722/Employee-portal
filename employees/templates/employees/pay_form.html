@@ -1,0 +1,230 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<style>
+    .form-check-input {
+        width: 1.1rem;
+        height: 1.1rem;
+        border: 2px solid #12213f;
+    }
+</style>
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header-custom d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">{{ action }} Pay Information</h5>
+                    <a href="{% url 'employee_dashboard' employee.pk %}#more" class="btn btn-secondary btn-sm">
+                        <i class="fas fa-arrow-left"></i> Back to Dashboard
+                    </a>
+                </div>
+                <div class="card-body">
+                    <form method="post" novalidate>
+                        {% csrf_token %}
+
+                        {% if form.non_field_errors %}
+                        <div class="alert alert-danger">
+                            {{ form.non_field_errors|join:", " }}
+                        </div>
+                        <script>
+                            alert("{{ form.non_field_errors|join:', '|escapejs }}");
+                        </script>
+                        {% endif %}
+
+                        <!-- Date first -->
+                        <div class="mb-3">
+                            <label class="form-label">Effective Date</label>
+                            {{ form.effective_date }}
+                            {% if form.effective_date.errors %}
+                            <div class="invalid-feedback d-block">
+                                {{ form.effective_date.errors|join:", " }}
+                            </div>
+                            {% endif %}
+
+                            {% if action == 'Add' and not has_previous_pay %}
+                            <!-- Only show checkbox for the VERY FIRST pay entry -->
+                            <div class="form-check mt-2">
+                                <input class="form-check-input" type="checkbox" id="same_as_joining"
+                                    data-joining-date="{{ employee.date_of_joining|date:'Y-m-d' }}">
+                                <label class="form-check-label" for="same_as_joining">
+                                    Same as joining date ({{ employee.date_of_joining|date:"d-M-Y" }})
+                                </label>
+                            </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Salary / Revised Annual CTC -->
+                        <div class="mb-3">
+                            <label class="form-label">
+                                {% if has_previous_pay %}Revised Annual CTC{% else %}Annual CTC{% endif %}
+                            </label>
+                            {{ form.salary }}
+                            {% if form.salary.errors %}
+                            <div class="invalid-feedback d-block">
+                                {{ form.salary.errors|join:", " }}
+                            </div>
+                            {% endif %}
+                        </div>
+
+                        <div class="mb-3 form-check">
+                            {{ form.includes_employer_pf }}
+                            <label class="form-check-label" for="id_includes_employer_pf">
+                                Includes employer contribution
+                            </label>
+                            {% if form.includes_employer_pf.errors %}
+                            <div class="invalid-feedback d-block">
+                                {{ form.includes_employer_pf.errors|join:", " }}
+                            </div>
+                            {% endif %}
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Pay Frequency</label>
+                            {{ form.pay_frequency }}
+                            {% if form.pay_frequency.errors %}
+                            <div class="invalid-feedback d-block">
+                                {{ form.pay_frequency.errors|join:", " }}
+                            </div>
+                            {% endif %}
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Bonus (Optional)</label>
+                            {{ form.bonus }}
+                            {% if form.bonus.errors %}
+                            <div class="invalid-feedback d-block">
+                                {{ form.bonus.errors|join:", " }}
+                            </div>
+                            {% endif %}
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Rate Card</label>
+                            {{ form.rate_card }}
+                            {% if form.rate_card.errors %}
+                            <div class="invalid-feedback d-block">
+                                {{ form.rate_card.errors|join:", " }}
+                            </div>
+                            {% endif %}
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">UAN</label>
+                            {{ form.uan }}
+                            {% if form.uan.errors %}
+                            <div class="invalid-feedback d-block">
+                                {{ form.uan.errors|join:", " }}
+                            </div>
+                            {% endif %}
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">ESIC</label>
+                            {{ form.esic }}
+                            {% if form.esic.errors %}
+                            <div class="invalid-feedback d-block">
+                                {{ form.esic.errors|join:", " }}
+                            </div>
+                            {% endif %}
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Currency</label>
+                            {{ form.currency }}
+                            {% if has_previous_pay %}
+                            <input type="hidden" name="currency" value="{{ form.currency.value|default:'INR' }}">
+                            {% endif %}
+                        </div>
+
+                        <div class="mt-4">
+                            <button type="submit" class="btn btn-primary">{{ action }}</button>
+                            <a href="{% url 'employee_dashboard' employee.pk %}#more"
+                                class="btn btn-secondary">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const checkbox = document.getElementById('same_as_joining');
+        const dateInput = document.getElementById('id_effective_date');
+
+        // Only run joining date logic if the checkbox exists (first pay entry)
+        if (checkbox && dateInput) {
+            const joiningDate = checkbox.getAttribute('data-joining-date');
+
+            checkbox.addEventListener('change', function () {
+                if (this.checked) {
+                    dateInput.value = joiningDate;
+                }
+            });
+
+            dateInput.addEventListener('change', function () {
+                if (this.value !== joiningDate) {
+                    checkbox.checked = false;
+                } else {
+                    checkbox.checked = true;
+                }
+            });
+
+            if (dateInput.value === joiningDate && joiningDate) {
+                checkbox.checked = true;
+            }
+        }
+
+        // Real-time hike existence check
+        if (dateInput) {
+            // Create error container if it doesn't exist
+            let errorBanner = document.getElementById('hike-error-banner');
+            if (!errorBanner) {
+                errorBanner = document.createElement('div');
+                errorBanner.id = 'hike-error-banner';
+                errorBanner.className = 'alert alert-danger animate__animated animate__shakeX';
+                errorBanner.style.display = 'none';
+                errorBanner.innerText = 'A salary revision has already been recorded for this month.';
+
+                // Insert it at the top of the card-body
+                const cardBody = document.querySelector('.card-body');
+                if (cardBody) {
+                    cardBody.insertBefore(errorBanner, cardBody.firstChild);
+                }
+            }
+
+            dateInput.addEventListener('change', function () {
+                const selectedDate = this.value;
+                const employeeId = "{{ employee.id }}";
+                const joiningDate = "{{ employee.date_of_joining|date:'Y-m-d' }}";
+                const joiningDateFormatted = "{{ employee.date_of_joining|date:'d-M-Y' }}";
+                const payId = "{% if form.instance.pk %}{{ form.instance.pk }}{% endif %}";
+
+                if (selectedDate) {
+                    // 1. Check against Joining Date first
+                    if (joiningDate && selectedDate < joiningDate) {
+                        errorBanner.innerText = `The effective date cannot be earlier than the employee's joining date (${joiningDateFormatted}).`;
+                        errorBanner.style.display = 'block';
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                        return; // Stop further checks
+                    }
+
+                    // 2. Check for duplicate hike in same month
+                    fetch(`{% url 'check_hike_existence' %}?employee_id=${employeeId}&date=${selectedDate}${payId ? '&pay_id=' + payId : ''}`)
+                        .then(response => response.json())
+                        .then(data => {
+                            if (data.exists) {
+                                errorBanner.innerText = 'A salary revision has already been recorded for this month.';
+                                errorBanner.style.display = 'block';
+                                window.scrollTo({ top: 0, behavior: 'smooth' });
+                            } else {
+                                errorBanner.style.display = 'none';
+                            }
+                        });
+                } else {
+                    errorBanner.style.display = 'none';
+                }
+            });
+        }
+    });
+</script>
+{% endblock %}

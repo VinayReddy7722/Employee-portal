@@ -1,0 +1,57 @@
+{% extends 'employees/base.html' %}
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-8 offset-md-2">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0"><i class="fas fa-calendar-alt"></i> Holiday Upload</h4>
+                </div>
+                <div class="card-body">
+                    <form method="post" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        <div class="form-group">
+                            <label for="csv_file"><strong>Upload Holiday CSV File</strong></label>
+                            <input type="file" class="form-control-file" id="csv_file" name="csv_file" accept=".csv" required>
+                            <small class="form-text text-muted">Upload a CSV file containing holiday information for the year.</small>
+                        </div>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-upload"></i> Upload Holidays
+                        </button>
+                        <a href="{% url 'download_holiday_sample_csv' %}" class="btn btn-secondary">
+                            <i class="fas fa-download"></i> Download Sample CSV
+                        </a>
+                    </form>
+                    
+                    <div class="alert alert-info mt-4">
+                        <h5><strong>CSV Format Instructions:</strong></h5>
+                        <p>Your CSV file should have the following columns:</p>
+                        <ul>
+                            <li><strong>date</strong>: Holiday date in YYYY-MM-DD format (e.g., 2027-01-01)</li>
+                            <li><strong>occasion</strong>: Name of the holiday (e.g., New Year)</li>
+                            <li><strong>is_optional</strong>: True/False or 1/0 (whether the holiday is optional)</li>
+                        </ul>
+                        <p class="mb-0"><em>Note: If a holiday with the same date already exists, it will be updated with the new information.</em></p>
+                    </div>
+
+                    <div class="mt-3">
+                        <h5>Example CSV Content:</h5>
+                        <pre class="bg-light p-3 border rounded">date,occasion,is_optional
+2027-01-01,New Year,False
+2027-01-26,Republic Day,False
+2027-03-08,Holi,True
+2027-08-15,Independence Day,False
+2027-12-25,Christmas,False</pre>
+                    </div>
+
+                    <div class="mt-3">
+                        <a href="/admin/employees/holiday/" class="btn btn-outline-primary btn-sm" target="_blank">
+                            <i class="fas fa-list"></i> View Current Holidays (Admin)
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

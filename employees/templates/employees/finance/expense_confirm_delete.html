@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+
+{% block title %}Delete Expense - ERMS{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    {% include 'employees/includes/main_tabs.html' %}
+
+    <div class="row justify-content-center mt-5">
+        <div class="col-md-6">
+            <div class="card shadow border-0">
+                <div class="card-header bg-danger text-white py-3">
+                    <h5 class="mb-0"><i class="fas fa-exclamation-triangle me-2"></i>Confirm Delete</h5>
+                </div>
+                <div class="card-body p-4 text-center">
+                    <div class="mb-4">
+                        <i class="fas fa-trash-alt fa-4x text-danger opacity-25"></i>
+                    </div>
+                    <h4>Are you sure?</h4>
+                    <p class="text-muted mb-4">
+                        You are about to delete the following expense. This action cannot be undone.
+                    </p>
+                    
+                    <div class="alert alert-light border mb-4 text-start">
+                        <div class="row">
+                            <div class="col-sm-4 text-muted small uppercase">Category:</div>
+                            <div class="col-sm-8 fw-bold">{{ expense.category.name }}</div>
+                        </div>
+                        <div class="row mt-2">
+                            <div class="col-sm-4 text-muted small uppercase">Amount:</div>
+                            <div class="col-sm-8 fw-bold text-danger">₹{{ expense.amount|floatformat:2 }}</div>
+                        </div>
+                        <div class="row mt-2">
+                            <div class="col-sm-4 text-muted small uppercase">Date:</div>
+                            <div class="col-sm-8">{{ expense.expense_date|date:"d M Y" }}</div>
+                        </div>
+                        <div class="row mt-2">
+                            <div class="col-sm-4 text-muted small uppercase">Employee:</div>
+                            <div class="col-sm-8">{{ expense.employee.full_name }}</div>
+                        </div>
+                    </div>
+
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-center">
+                            <a href="{% url 'expense_list' %}" class="btn btn-secondary px-4 me-md-2">
+                                <i class="fas fa-times me-1"></i>Cancel
+                            </a>
+                            <button type="submit" class="btn btn-danger px-4">
+                                <i class="fas fa-trash-alt me-1"></i>Yes, Delete Expense
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

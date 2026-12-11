@@ -1,0 +1,97 @@
+{% extends 'employees/base.html' %}
+{% load static custom_filters %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold mb-1" style="color: #0a2a66;"><i
+                    class="fas fa-file-invoice-dollar text-success me-2"></i> Tax Invoices</h2>
+            <p class="text-muted mb-0">Automated billing, GST tax calculation & email dispatch</p>
+        </div>
+        <div>
+            <a href="{% url 'raise_invoice' %}" class="btn btn-success rounded-pill px-4 me-2"><i
+                    class="fas fa-file-invoice-dollar me-1"></i> Raise Invoice</a>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm rounded-4">
+        <div class="card-body p-4">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Invoice Number</th>
+                            <th>Recipient Company</th>
+                            <th>Period</th>
+                            <th>Date</th>
+                            <th>Taxable Subtotal</th>
+                            <th>Total Amount (incl GST)</th>
+                            <th>Status</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for inv in invoices %}
+                        <tr>
+                            <td class="fw-bold"><a href="{% url 'tax_invoice_detail' pk=inv.pk %}"
+                                    class="text-decoration-none text-primary">{{ inv.invoice_number }}</a></td>
+                            <td>
+                                <div class="fw-bold">{{ inv.recipient_company.company_name }}</div>
+                                <small class="text-muted"><i class="fas fa-map-pin me-1"></i> <span class="text-nowrap">{{ inv.recipient_location.state }} (State Code: {{ inv.recipient_location.state_code }})</span></small>
+                            </td>
+                            <td>{% if inv.period_of_invoice %}<span class="badge bg-light text-dark border">{{ inv.period_of_invoice }}</span>{% else %}<span class="text-muted">-</span>{% endif %}</td>
+                            <td>{{ inv.invoice_date|date:"d M Y" }}</td>
+                            <td>Rs. {{ inv.subtotal|floatformat:2|indian_comma }}</td>
+                            <td class="fw-bold text-success fs-6">Rs. {{ inv.total_amount|floatformat:2|indian_comma }}</td>
+                            <td>
+                                {% if inv.status == 'sent' %}
+                                <span class="badge bg-success rounded-pill px-3">Sent</span>
+                                {% elif inv.status == 'paid' %}
+                                <span class="badge bg-primary rounded-pill px-3">Paid</span>
+                                {% else %}
+                                <span class="badge bg-secondary rounded-pill px-3">{{ inv.get_status_display }}</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-end">
+                                <a href="{% url 'tax_invoice_detail' pk=inv.pk %}"
+                                    class="btn btn-sm btn-outline-primary rounded-pill me-1" title="View Invoice"><i
+                                        class="fas fa-eye"></i></a>
+                                
+                                {% if inv.status != 'cancelled' %}
+                                <a href="{% url 'tax_invoice_edit' pk=inv.pk %}"
+                                    class="btn btn-sm btn-outline-warning rounded-pill me-1" title="Edit Invoice"><i
+                                        class="fas fa-edit"></i></a>
+                                {% endif %}
+
+                                <a href="{% url 'tax_invoice_pdf' pk=inv.pk %}" download
+                                    class="btn btn-sm btn-outline-secondary rounded-pill me-1" title="Download PDF"><i class="fas fa-file-pdf"></i></a>
+                                <a href="{% url 'tax_invoice_send_email' pk=inv.pk %}"
+                                    class="btn btn-sm btn-outline-success rounded-pill me-1" title="Send Email"
+                                    onclick="return confirm('Send Invoice PDF to {{ inv.recipient_company.company_name }} via no-reply email?');"><i
+                                        class="fas fa-paper-plane"></i></a>
+                                
+                                <form action="{% url 'tax_invoice_delete' pk=inv.pk %}" method="post" class="d-inline" onsubmit="return confirm('Are you sure you want to delete Tax Invoice {{ inv.invoice_number }}? This action cannot be undone.');">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill" title="Delete Invoice"><i class="fas fa-trash"></i></button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="8" class="text-center text-muted py-5">
+                                <i class="fas fa-file-invoice fa-3x text-light mb-3 d-block"></i>
+                                No Tax Invoices generated yet.<br>
+                                <a href="{% url 'tax_invoice_create' %}"
+                                    class="btn btn-sm btn-primary rounded-pill mt-3"><i class="fas fa-plus me-1"></i>
+                                    Create First Invoice</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

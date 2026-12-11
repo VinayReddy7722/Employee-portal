@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Bulk Upload Compliance - ERMS{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    {% include 'employees/includes/main_tabs.html' %}
+
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h2 class="mb-0">
+                        <i class="fas fa-upload text-warning me-2"></i>
+                        Bulk Upload Compliance Payments
+                    </h2>
+                    <p class="text-muted mt-1">Upload multiple compliance payments from an Excel file</p>
+                </div>
+                <a href="{% url 'compliance_list' %}" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left me-1"></i>Back to Compliance
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Upload Form -->
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h6 class="m-0 font-weight-bold text-warning">
+                            <i class="fas fa-file-excel me-2"></i>
+                            Upload Excel File
+                        </h6>
+                        <a href="{% url 'download_compliance_sample' %}" class="btn btn-outline-primary btn-sm">
+                            <i class="fas fa-download me-1"></i>Download Sample Template
+                        </a>
+                    </div>
+                    
+                    <form method="post" enctype="multipart/form-data">
+                        {% csrf_token %}
+
+                        <div class="alert alert-info" role="alert">
+                            <h5 class="alert-heading">Excel Format Requirements</h5>
+                            <p class="mb-0">Your Excel file should have the following columns (in order):</p>
+                            <ul class="mb-0 mt-2">
+                                 <li><strong>Payment Type</strong> - Use shortcuts like: PF, ESI, PT, TDS, GST, or Other</li>
+                                 <li><strong>Amount</strong> - Total payment amount</li>
+                                 <li><strong>Applicable Date</strong> - Date in format DD-MM-YYYY (e.g., 01-06-2026)</li>
+                                 <li><strong>Description</strong> - Details about the payment</li>
+                                 <li><strong>Status</strong> - 'pending' or 'paid'</li>
+                            </ul>
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="{{ form.excel_file.id_for_label }}" class="form-label fw-bold">
+                                Select Excel File <span class="text-danger">*</span>
+                            </label>
+                            {{ form.excel_file }}
+                            {% if form.excel_file.errors %}
+                            <div class="text-danger small mt-2">{{ form.excel_file.errors.0 }}</div>
+                            {% endif %}
+                            <div class="form-text mt-2">
+                                Supported formats: .xlsx, .xls
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-end gap-2 mt-4">
+                            <a href="{% url 'compliance_list' %}" class="btn btn-secondary">
+                                <i class="fas fa-times me-1"></i>Cancel
+                            </a>
+                            <button type="submit" class="btn btn-warning text-dark">
+                                <i class="fas fa-upload me-1"></i>Upload Payments
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

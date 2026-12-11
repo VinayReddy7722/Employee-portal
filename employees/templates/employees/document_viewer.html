@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-md-10">
+            <div class="card">
+                <div class="card-header bg-light d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">{{ filename }}</h5>
+                    <div>
+                        <a href="{{ download_url }}" class="btn btn-primary btn-sm" download>
+                            <i class="fas fa-download"></i> Download Original
+                        </a>
+                        <a href="javascript:history.back()" class="btn btn-secondary btn-sm">
+                            <i class="fas fa-arrow-left"></i> Back
+                        </a>
+                    </div>
+                </div>
+                <div class="card-body">
+                    {% if is_word %}
+                        <div class="word-document">
+                            {{ html_content|safe }}
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.word-document {
+    font-family: 'Calibri', sans-serif;
+    line-height: 1.5;
+    color: #12213f;
+}
+
+.word-document h1 {
+    font-size: 2rem;
+    margin-bottom: 1rem;
+}
+
+.word-document h2 {
+    font-size: 1.5rem;
+    margin-bottom: 0.75rem;
+}
+
+.word-document p {
+    margin-bottom: 1rem;
+}
+
+.word-document table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 1rem;
+}
+
+.word-document table, .word-document th, .word-document td {
+    border: 1px solid rgba(10, 42, 102, 0.18);
+    padding: 8px;
+}
+
+.word-document th {
+    background-color: rgba(10, 42, 102, 0.05);
+}
+
+.word-document ul, .word-document ol {
+    margin-bottom: 1rem;
+    padding-left: 2rem;
+}
+
+.word-document img {
+    max-width: 100%;
+    height: auto;
+    margin: 1rem 0;
+}
+</style>
+{% endblock %} 

@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="card detail-card">
+        <div class="card-header detail-card-header d-flex justify-content-between align-items-center">
+            <h2 class="mb-0">Performance Review Details</h2>
+            <div>
+                <a href="{% url 'employee_dashboard' performance.employee.pk %}#more" class="btn btn-outline-light btn-sm">Back</a>
+                {% if is_admin %}
+                <a href="{% url 'performance_update' performance.pk %}" class="btn btn-warning btn-sm">Edit</a>
+                <a href="{% url 'performance_delete' performance.pk %}" class="btn btn-danger btn-sm">Delete</a>
+                {% endif %}
+            </div>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table detail-table">
+                    <tbody>
+                        <tr>
+                            <th>Employee</th>
+                            <td>{{ performance.employee.first_name }} {{ performance.employee.last_name }}</td>
+                        </tr>
+                        <tr>
+                            <th>Review Date</th>
+                            <td>{{ performance.review_date|date:"M d, Y" }}</td>
+                        </tr>
+                        <tr>
+                            <th>Reviewer</th>
+                            <td>{{ performance.reviewer }}</td>
+                        </tr>
+                        <tr>
+                            <th>Review Comments</th>
+                            <td>{{ performance.review_comments }}</td>
+                        </tr>
+                        <tr>
+                            <th>Created</th>
+                            <td>{{ performance.insert_date_time|date:"M d, Y H:i" }}</td>
+                        </tr>
+                        <tr>
+                            <th>Last Updated</th>
+                            <td>{{ performance.update_date_time|date:"M d, Y H:i" }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,107 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">{{ action }} Emergency Contact</h5>
+                    <small class="text-muted">Employee: {{ employee.first_name }} {{ employee.last_name }}</small>
+                </div>
+                <div class="card-body">
+                    <form method="post" novalidate class="row g-3">
+                        {% csrf_token %}
+                        
+                        <div class="col-12">
+                            <label class="form-label">Contact Name*</label>
+                            {{ form.contact_name }}
+                            {% if form.contact_name.errors %}
+                            <div class="invalid-feedback d-block">
+                                {{ form.contact_name.errors|join:", " }}
+                            </div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">Relationship*</label>
+                            {{ form.relationship }}
+                            {% if form.relationship.errors %}
+                            <div class="invalid-feedback d-block">
+                                {{ form.relationship.errors|join:", " }}
+                            </div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">Contact Number</label>
+                            {{ form.contact_number }}
+                            {% if form.contact_number.errors %}
+                            <div class="invalid-feedback d-block">
+                                {{ form.contact_number.errors|join:", " }}
+                            </div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label">Email (Optional)</label>
+                            {{ form.email }}
+                        </div>
+
+                        <div class="col-12 mt-3">
+                            <button type="submit" class="btn btn-primary">{{ action }}</button>
+                            <a href="{% url 'employee_dashboard' employee.pk %}#more" class="btn btn-secondary">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Get the contact number input field
+const contactNumberInput = document.querySelector('input[name="contact_number"]');
+
+// Add event listeners for keypress and paste events
+contactNumberInput.addEventListener('keypress', function(e) {
+    // Allow only numbers (0-9) and control keys
+    if (e.key.match(/[^0-9]/)) {
+        e.preventDefault();
+    }
+    
+    // Prevent input if length is already 10 and not a control key
+    if (this.value.length >= 10 && !e.ctrlKey) {
+        e.preventDefault();
+    }
+});
+
+contactNumberInput.addEventListener('paste', function(e) {
+    // Prevent the default paste action
+    e.preventDefault();
+    
+    // Get pasted data
+    let pastedData = (e.clipboardData || window.clipboardData).getData('text');
+    
+    // Remove any non-numeric characters
+    pastedData = pastedData.replace(/[^0-9]/g, '');
+    
+    // Take only first 10 digits
+    pastedData = pastedData.substring(0, 10);
+    
+    // Set the cleaned value
+    this.value = pastedData;
+});
+
+// Add input event listener to handle any changes
+contactNumberInput.addEventListener('input', function(e) {
+    // Remove any non-numeric characters
+    this.value = this.value.replace(/[^0-9]/g, '');
+    
+    // Limit to 10 digits
+    if (this.value.length > 10) {
+        this.value = this.value.slice(0, 10);
+    }
+});
+</script>
+{% endblock %} 

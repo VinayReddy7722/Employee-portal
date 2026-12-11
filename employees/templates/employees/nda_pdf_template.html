@@ -1,0 +1,378 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>NDA - MLOPS Solutions Pvt. Ltd</title>
+    <style>
+        @page {
+            size: A4;
+            margin: 2.5cm 1.5cm 4.5cm 1.5cm;
+
+            @frame header {
+                -pdf-frame-content: header_content;
+                left: 1.5cm;
+                width: 18cm;
+                top: 0.5cm;
+                height: 1.5cm;
+            }
+
+            @frame footer {
+                -pdf-frame-content: footer_content;
+                left: 0;
+                width: 21cm;
+                bottom: 0;
+                height: 4.5cm;
+            }
+        }
+
+
+
+
+        body {
+            font-family: 'Helvetica', 'Arial', sans-serif;
+            font-size: 8.5pt;
+            line-height: 1.15;
+            color: #000;
+        }
+
+        .logo {
+            width: 120px;
+        }
+
+        .footer-img {
+            width: 100%;
+        }
+
+        .page-num-footer {
+            text-align: left;
+            padding-left: 1.5cm;
+            color: #000;
+            font-size: 8.5pt;
+            margin-bottom: -15pt;
+            position: relative;
+            z-index: 10;
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 11pt;
+            font-weight: bold;
+            margin-top: 0;
+            margin-bottom: 8pt;
+            text-transform: uppercase;
+        }
+
+        h2 {
+            font-size: 9pt;
+            font-weight: bold;
+            margin-top: 5pt;
+            margin-bottom: 2pt;
+        }
+
+        p {
+            text-align: justify;
+            margin-bottom: 3pt;
+        }
+
+        .sig-table-inline {
+            width: 100%;
+            margin-top: 8pt;
+        }
+
+        .sig-label {
+            font-weight: bold;
+            font-size: 9pt;
+        }
+
+        .sig-img-inline {
+            max-width: 110pt;
+            max-height: 40pt;
+        }
+
+        .page-break {
+            page-break-before: always;
+        }
+
+        .signature-section {
+            margin-top: 10pt;
+            border-top: 0.5pt solid #000;
+            padding-top: 5pt;
+        }
+
+        .sig-table {
+            width: 100%;
+        }
+
+        .sig-cell {
+            vertical-align: top;
+            padding-bottom: 5pt;
+        }
+
+        .sig-underline {
+            min-height: 15pt;
+            padding-top: 1pt;
+            padding-bottom: 5pt;
+        }
+
+        .sig-image-large {
+            max-width: 80pt;
+            max-height: 25pt;
+        }
+
+        .hr-section {
+            margin-top: 2pt;
+        }
+
+        .hr-stamp {
+            margin: 1pt 0;
+            position: relative;
+        }
+
+        .stamp-circle {
+            width: 50pt;
+            height: 50pt;
+            border: 1pt solid #071c45;
+            border-radius: 25pt;
+            text-align: center;
+            padding: 8pt;
+            color: #071c45;
+            font-size: 4.5pt;
+            font-weight: bold;
+        }
+
+        .hr-sig {
+            position: absolute;
+            left: 12pt;
+            top: 15pt;
+            font-size: 16pt;
+            color: #071c45;
+            opacity: 0.5;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Static content for frames -->
+    <div id="header_content" style="padding-top: 10pt;">
+        <img src="{% static 'img/company_logo.png' %}" width="120" height="35">
+    </div>
+
+    <div id="footer_content" style="margin: 0; padding: 0;">
+        <table style="width: 100%; margin-bottom: 5pt;">
+            <tr>
+                <td style="text-align: left; vertical-align: bottom;">
+                    <div class="page-num-footer">Page <pdf:pagenumber>
+                    </div>
+                </td>
+            </tr>
+        </table>
+        <img src="{% static 'img/footer.png' %}"
+            style="width: 210mm; height: 30mm; margin: 0; padding: 0; display: block;">
+    </div>
+
+    <h1>NON-DISCLOSURE and NON-COMPETE AGREEMENT</h1>
+
+    <p>
+        This Non-Disclosure Agreement (the “Agreement”) is hereby made and entered into by
+        <strong>MLOPS SOLUTIONS PVT. LTD</strong> and
+        <strong>{% if name %}{{ name }}{% elif session.employee %}{{ session.employee.first_name }} {{ session.employee.last_name }}{% else %}{{ session.candidate_name }}{% endif %}</strong>
+        on this
+        <strong>{% if date_of_joining %}{{ date_of_joining }}{% elif session.employee %}{{ session.employee.date_of_joining|date:"d/m/Y" }}{% else %}{{ session.date_of_joining|date:"d/m/Y" }}{% endif %}</strong>.
+        WHEREAS, the Company wishes to Employee as
+        <strong>{% if designation %}{{ designation }}{% elif session.employee %}{{ session.employee.designation }}{% else %}{{ session.designation }}{% endif %}</strong>
+        in the Company and; WHEREAS, the Employee desires to accept employment from the Company and;
+        WHEREAS, for the purposes of this agreement, the term "Client" includes any affiliates, customers
+        and clients of the Clients’. In consideration of the commencement of Employee's employment with
+        Company, as condition of continued employment with the Company and the compensation that will
+        be paid, Employee and Company agree as follows:
+    </p>
+
+    <h2>1. Confidential Information</h2>
+    <p>
+        In the performance of Employee's job duties with Company, Employee will be exposed to Company's
+        Confidential Information. "Confidential Information" means information or material that is commercially
+        valuable to Company and not generally known or readily ascertainable in the industry. This includes,
+        but is not limited to:
+    </p>
+    <p>(a) Technical information concerning Company's products and services, including product know-how,
+        formulas, designs, devices, diagrams, software code, test results, processes, inventions, research
+        projects and product development, technical memoranda and correspondence.</p>
+    <p>(b) Information concerning Company's business, including cost information, profits, sales information,
+        accounting and unpublished financial information, business plans, markets and marketing methods,
+        Client-lists and Client information, purchasing techniques, supplier lists and supplier information and
+        advertising strategies and details of formal &amp; informal agreements entered into with various entities
+        or individuals during the normal course of business operations.</p>
+    <p>(c) Information concerning Company's employees, contractors and freelancers that company has engaged
+        with, and those of Company’s clients’ employees and contractors, including their salaries, strengths,
+        weaknesses, skills and contact information.</p>
+    <p>(d) Information submitted by Company's Clients, suppliers, employees, consultants or co-venture
+        partners with Company for study, evaluation or use; and</p>
+    <p>(e) Any other information not generally known to the public which, if misused or disclosed, could
+        reasonably be expected to adversely affect Company's business.</p>
+
+    <h2>2. Non-disclosure</h2>
+    <p>Employee shall keep Company's Confidential Information, during the employment with the Company or
+        at any time thereafter, whether or not prepared or developed by Employee, in the strictest confidence.
+        Employee will not disclose such information to anyone outside Company without Company's prior written
+        consent. Nor will Employee make use of any Confidential Information for Employee's own purposes or
+        the benefit of anyone other than Company. Employee shall not disclose any Confidential Information,
+        during the employment with the Company or at any time thereafter, concerning the Company or its
+        affiliated corporations which could adversely affect the organization’s image, reputation or value.</p>
+
+    <p>However, Employee shall have no obligation to treat as confidential any information which:</p>
+    <p>(a) Was in Employee's possession or known to Employee, without an obligation to keep it confidential,
+        before such information was disclosed to Employee by Company;</p>
+    <p>(b) Is or becomes public knowledge through a source other than Employee and through no fault of Employee;</p>
+
+    <h2>3. Non-solicitation of clients</h2>
+    <p>Employee agrees that from the date of termination of employment with the Company, not to directly or
+        indirectly solicit competitive business from any Client of the organization (including any potential
+        client of the company) that was contacted, solicited, or served by the Employee or about which Employee
+        received confidential information while being employed by Company, nor for the same period of time,
+        will the Employee perform services or accept any business, competitive with that of the Company directly
+        or indirectly from any of the clients described above, which involves performing similar functions or
+        acting in a similar capacity as when employed with the Company.</p>
+
+    <div style="text-align: right; margin-top: 10pt;">
+        <span style="font-size: 8pt; color: #000;">Employee Signature:</span><br>
+        <img src="{{ signature_data }}" style="height: 40pt; max-width: 200pt; width: auto;">
+    </div>
+
+
+    <!-- PAGE 2 -->
+    <div class="page-break"></div>
+
+    <h2>4. Non-Compete:</h2>
+    <p>Employee agrees so long as employed by the Company and after resignation or termination for any reason
+        whatsoever, and for a period of twelve (12) months from the date of such resignation from or termination
+        of employment with the Company, shall not</p>
+    <p>Seek or accept any employment from a Client, Service Providers or Partners of the Company, if such
+        employment with such named client or competitor or Service Provider or Partner would involve employee
+        to work with a Client, Service Provider or Partner with whom employee had worked in the twelve (12)
+        months immediately preceding the cessation of employee's employment with the Company.</p>
+
+    <h2>5. Non-solicitation of other employees</h2>
+    <p>Employee agrees so long as employed by the Company and after termination for any reason whatsoever,
+        not to directly or indirectly recruit, solicit, or otherwise induce or attempt to induce any employee
+        of Company, to terminate his or her employment with the Company or otherwise act contrary to the
+        interests of the Company. Employee agrees so long as employed by the Company and after termination
+        for any reason whatsoever, not to directly or indirectly recruit, solicit, or otherwise induce or
+        attempt to induce any employee of Company’s Client, Service Provider or Partner, to terminate his
+        or her employment with his/her respective employer or otherwise to act contrary to the interests
+        of the Company, its Client, Service Provider or its Partner.</p>
+
+    <h2>6. Non-Use and Non-Disclosure:</h2>
+    <p>The Receiving Party acknowledges that the Confidential Information is confidential and proprietary to
+        the Disclosing Party and agrees to use the Confidential Information solely for the purpose of
+        [STATE PURPOSE OF DISCLOSURE] and not to use or disclose the Confidential Information for any other
+        purpose. The Receiving Party further agrees that it will not use the Confidential Information in any
+        of its projects, company or open source it in GitHub or YouTube, nor mention the terminology in his
+        company or any of the YouTube channels he maintains, nor disclose the idea to his friends.</p>
+
+    <h2>7. Injunctive Relief.</h2>
+    <p>You hereby acknowledge 1) that the Company will suffer irreparable harm if you breach your obligations
+        under this Agreement; and (2) That monetary damages will be inadequate to compensate the Company for
+        such a breach. Therefore, if you breach any of such provisions, then the Company shall be entitled to
+        injunctive relief, in addition to any other remedies at law or equity, to enforce such provisions. And,
+        you will be liable to pay to the company the full salary received by you from the company for the tenure
+        of association with the company along with 24 % Interest / Annum on the total amount and any other
+        damages incurred by the company due to the breach.</p>
+
+    <h2>8. Confidential Information of Others</h2>
+    <p>Employee, during the employment with the Company, will not improperly use or disclose any proprietary
+        information of any former or concurrent employer or other person or entity and will not bring onto the
+        premises any unpublished document or proprietary information belonging to any such employer, person or
+        entity unless consented to in writing by such employer, person or entity.</p>
+
+    <h2>9. Return of Materials</h2>
+    <p>When Employee's employment with Company ends, for whatever reason, Employee will promptly deliver to
+        Company all originals and copies of all documents, records, software programs, media and other materials
+        containing any Confidential Information. Employee will also return to Company all equipment, files,
+        software programs, licenses and other personal property belonging to Company.</p>
+
+    <h2>10. Confidentiality Obligation Survives Employment</h2>
+    <p>Employee's obligation to maintain the confidentiality and security of Confidential Information remains
+        even after Employee's employment with Company ends and continues for so long as such Confidential
+        Information remains a trade secret.</p>
+
+    <h2>11. General Provisions</h2>
+    <p>(a) Relationships: Nothing contained in this Agreement shall be deemed to make Employee a partner or
+        joint venture of Company for any purpose.</p>
+
+
+
+
+    <div style="text-align: right; margin-top: 10pt;">
+        <span style="font-size: 8pt; color: #000;">Employee Signature:</span><br>
+        <img src="{{ signature_data }}" style="height: 40pt; max-width: 200pt; width: auto;">
+    </div>
+
+    <!-- PAGE 3 -->
+    <div class="page-break"></div>
+
+    <p>(b) Severability: If a court finds any provision of this Agreement invalid or unenforceable, the
+        remainder of this Agreement shall be interpreted so as best to affect the intent of Company and Employee.</p>
+    <p>(c) Integration: This Agreement expresses the complete understanding of the parties with respect to the
+        subject matter and supersedes all prior proposals, agreements, representations and understandings. This
+        Agreement may not be amended except in a writing signed by both Company and Employee.</p>
+    <p>(d) Waiver: The failure to exercise any right provided in this Agreement shall not be a waiver of prior
+        or subsequent rights.</p>
+    <p>(e) Injunctive Relief: Any misappropriation of any of the Confidential Information in violation of this
+        Agreement may cause Company irreparable harm, the amount of which may be difficult to ascertain, and
+        therefore Employee agrees that Company shall have the right to apply to a court of competent jurisdiction
+        for an order enjoining any such further misappropriation and for such other relief as Company deems
+        appropriate. This right is to be in addition to the remedies otherwise available to Company.</p>
+    <p>(f) Indemnity: Employee agrees to indemnify Company against any and all losses, damages, claims or
+        expenses incurred or suffered by Company as a result of Employee's breach of this Agreement.</p>
+    <p>(g) Attorney Fees and Expenses: In a dispute arising out of or related to this Agreement, the prevailing
+        party shall have the right to collect from the other party its reasonable attorney fees and costs and
+        necessary expenditures.</p>
+    <p>(h) Governing Law. This Agreement shall be governed in accordance with the laws of the State of
+        Telangana, India.</p>
+    <p>(i) Jurisdiction. Employee consents to the exclusive jurisdiction of courts of law located in Hyderabad
+        in any action arising out of or relating to this Agreement. Employee waives any other venue to which
+        Employee might be entitled by domicile or otherwise.</p>
+    <p>(j) Successors &amp; Assigns. This Agreement shall bind each party's heirs, successors and assigns. Company
+        may assign this Agreement to any party at any time. Employee shall not assign any of his or her rights
+        or obligations under this Agreement without Company's prior written consent. Any assignment or transfer
+        in violation of this section shall be void.</p>
+
+    <h2>12. Signatures</h2>
+    <p>Employee has carefully read all of this Agreement and agrees that all of the restrictions set forth are
+        fair and reasonably required to protect Company's interests. Employee has received a copy of this
+        Agreement as signed by the parties.</p>
+
+    <div class="signature-section">
+        <table class="sig-cell" style="width: 100%;">
+            <tr>
+                <td class="sig-cell" width="50%" style="vertical-align: top; padding-right: 20pt;">
+                    <div class="sig-label">Employee Name &amp; Designation:</div>
+                    <div class="sig-underline" style="margin-bottom: 15pt;">{{ emp_name_designation }}</div>
+
+                    <div class="sig-label">Employee Permanent Address &amp; Mobile:</div>
+                    <!-- min-height gives space for ~3 lines -->
+                    <div class="sig-underline" style="min-height: 45pt; line-height: 1.4;">{{ emp_address_mobile }}
+                    </div>
+                </td>
+                <td class="sig-cell" width="50%" style="vertical-align: top; padding-left: 20pt;">
+                    <div class="sig-label">Signature of Employee:</div>
+                    <div style="text-align: left; padding-top: 0; margin-top: 2pt; min-height: 60pt;">
+                        {% if signature_data %}
+                        <img src="{{ signature_data }}" style="height: 60pt; max-width: 200pt; width: auto;">
+                        {% endif %}
+                    </div>
+                </td>
+            </tr>
+        </table>
+    </div>
+
+    <div class="hr-section">
+        <p style="margin-bottom: 80pt;"><strong>For MLOPS Solutions Pvt. Ltd,</strong></p>
+        <p><strong>Department – HR.</strong></p>
+    </div>
+
+</body>
+
+</html>

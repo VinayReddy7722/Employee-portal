@@ -1,0 +1,602 @@
+<!-- Clean Connected Sidebar -->
+<div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+<aside class="main-sidebar" id="appSidebar">
+    
+    <div class="sidebar-top">
+        <button class="toggle-btn" id="sidebarToggleBtn" title="Toggle Menu">
+            <i class="fas fa-bars" id="toggleIcon"></i>
+        </button>
+        <button class="mobile-close-btn" id="mobileCloseBtn" title="Close Menu">
+            <i class="fas fa-times"></i>
+        </button>
+    </div>
+    
+    <nav class="sidebar-menu">
+        <a href="{% url 'employee_dashboard' pk=request.user.pk %}"
+            class="menu-item {% if '/dashboard/' in request.path and not '/company/' in request.path and not '/project/' in request.path and not '/employee/' in request.path %}active{% endif %}"
+            data-label="My Profile">
+            <i class="fas fa-user-circle"></i>
+            <span class="menu-label">My Profile</span>
+        </a>
+        
+        {% if has_company_access %}
+        <a href="{% url 'company_list' %}"
+            class="menu-item {% if '/company/' in request.path %}active{% endif %}"
+            data-label="Companies">
+            <i class="fas fa-building"></i>
+            <span class="menu-label">Companies</span>
+        </a>
+        {% endif %}
+        
+        {% if has_project_access %}
+        <a href="{% url 'project_list' %}"
+            class="menu-item {% if '/projects/' in request.path %}active{% endif %}"
+            data-label="Projects">
+            <i class="fas fa-project-diagram"></i>
+            <span class="menu-label">Projects</span>
+        </a>
+        {% endif %}
+        
+        {% if has_employee_access %}
+        <a href="{% url 'employee_list' %}"
+            class="menu-item {% if '/employee/' in request.path and not '/full-time-employees/' in request.path and not '/company/' in request.path and not '/payroll/' in request.path %}active{% endif %}"
+            data-label="Employees">
+            <i class="fas fa-users"></i>
+            <span class="menu-label">Employees</span>
+        </a>
+        <a href="{% url 'full_time_employee_list' %}"
+            class="menu-item {% if '/full-time-employees/' in request.path %}active{% endif %}"
+            data-label="FT Candidates">
+            <i class="fas fa-user-tie"></i>
+            <span class="menu-label">FT Candidates</span>
+        </a>
+        {% endif %}
+        
+        {% if is_admin or has_payroll_access %}
+        <a href="{% url 'payroll_bulk_generate' %}"
+            class="menu-item {% if '/payroll/' in request.path %}active{% endif %}"
+            data-label="Payroll">
+            <i class="fas fa-file-invoice-dollar"></i>
+            <span class="menu-label">Payroll</span>
+        </a>
+        {% endif %}
+        
+        {% if is_admin or has_finance_access %}
+        <a href="{% url 'finance_dashboard' %}"
+            class="menu-item {% if '/finance/' in request.path %}active{% endif %}"
+            data-label="Finance">
+            <i class="fas fa-chart-line"></i>
+            <span class="menu-label">Finance</span>
+        </a>
+        {% endif %}
+        
+        {% if has_leave_access %}
+        <a href="{% url 'leave_application_list' %}"
+            class="menu-item {% if '/admin/leaves/' in request.path %}active{% endif %}"
+            data-label="Leave Requests">
+            <i class="fas fa-calendar-check"></i>
+            <span class="menu-label">Leave Requests</span>
+            {% if pending_leaves_count > 0 %}
+            <span class="menu-badge">{{ pending_leaves_count }}</span>
+            {% endif %}
+        </a>
+        {% endif %}
+    </nav>
+</aside>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Portal: Move sidebar and backdrop to body root so they escape container transform/animation stacking contexts
+        const sidebar = document.getElementById('appSidebar');
+        const backdropElement = document.getElementById('sidebarBackdrop');
+        if (sidebar) {
+            document.body.appendChild(sidebar);
+        }
+        if (backdropElement) {
+            document.body.appendChild(backdropElement);
+        }
+
+        const btn = document.getElementById('sidebarToggleBtn');
+        const icon = document.getElementById('toggleIcon');
+        const body = document.body;
+        
+        if (localStorage.getItem('sidebarCollapsed') === 'true') {
+            body.classList.add('sidebar-collapsed');
+        }
+
+        btn.addEventListener('click', function() {
+            body.classList.toggle('sidebar-collapsed');
+            localStorage.setItem('sidebarCollapsed', body.classList.contains('sidebar-collapsed'));
+        });
+
+        // Dynamic mobile navbar trigger injection
+        const navbarContainer = document.querySelector('.navbar > .container');
+        if (navbarContainer && !document.getElementById('mobileMenuTrigger')) {
+            const trigger = document.createElement('button');
+            trigger.id = 'mobileMenuTrigger';
+            trigger.className = 'mobile-menu-trigger btn text-white border-0 p-2 me-2';
+            trigger.innerHTML = '<i class="fas fa-bars fs-5"></i>';
+            navbarContainer.prepend(trigger);
+            
+            trigger.addEventListener('click', function(e) {
+                e.stopPropagation();
+                body.classList.add('sidebar-mobile-open');
+            });
+        }
+
+        // Close sidebar when backdrop or close button is clicked
+        const backdrop = document.getElementById('sidebarBackdrop');
+        if (backdrop) {
+            backdrop.addEventListener('click', function() {
+                body.classList.remove('sidebar-mobile-open');
+            });
+        }
+
+        const closeBtn = document.getElementById('mobileCloseBtn');
+        if (closeBtn) {
+            closeBtn.addEventListener('click', function() {
+                body.classList.remove('sidebar-mobile-open');
+            });
+        }
+    });
+</script>
+
+<style>
+    /* =========================================================
+       CLEAN SIDEBAR — Minimal, no inner boxes, just icons & text.
+       Same navy as the navbar for a seamless connected look.
+       ========================================================= */
+    .main-sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        width: 230px;
+        background: #071c45;
+        z-index: 1060;
+        display: flex;
+        flex-direction: column;
+        transition: width 0.3s ease;
+        overflow: hidden;
+        border-right: 1px solid rgba(255,255,255,0.05);
+    }
+
+    /* Top area — just a hamburger icon aligned cleanly at the top */
+    .sidebar-top {
+        margin-top: 15px; /* Aligned with top of page */
+        padding: 14px 20px;
+        display: flex;
+        align-items: center;
+    }
+
+    .toggle-btn {
+        background: none;
+        border: none;
+        color: rgba(255,255,255,0.5);
+        font-size: 1.1rem;
+        cursor: pointer;
+        padding: 8px;
+        border-radius: 8px;
+        transition: all 0.2s;
+    }
+
+    .toggle-btn:hover {
+        color: #ffffff;
+        background: rgba(255,255,255,0.08);
+    }
+
+    /* Navigation */
+    .sidebar-menu {
+        display: flex;
+        flex-direction: column;
+        padding: 8px 10px;
+        gap: 2px;
+        flex-grow: 1;
+        overflow-y: auto;
+    }
+
+    .sidebar-menu::-webkit-scrollbar { width: 0; }
+
+    /* =========================================================
+       MENU ITEM — Simple: icon + text in a row. No inner boxes.
+       ========================================================= */
+    .menu-item {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 12px 16px;
+        border-radius: 10px;
+        color: rgba(255,255,255,0.5);
+        font-size: 0.88rem;
+        font-weight: 500;
+        text-decoration: none;
+        transition: all 0.25s cubic-bezier(0.25, 0.8, 0.25, 1);
+        white-space: nowrap;
+        position: relative;
+    }
+
+    .menu-item i {
+        font-size: 1.15rem;
+        min-width: 22px;
+        text-align: center;
+        transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    /* Hover — simple brightness increase + bouncy icon scaling */
+    .menu-item:hover:not(.active) {
+        color: rgba(255,255,255,0.85);
+        background: rgba(255,255,255,0.05);
+    }
+
+    .menu-item:hover i {
+        transform: scale(1.18);
+    }
+
+    /* =========================================================
+       ACTIVE — Clean white background pill, dark text, subtle elevation.
+       ========================================================= */
+    .menu-item.active {
+        background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+        color: #071c45;
+        font-weight: 700;
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.16), 0 2px 5px rgba(247, 67, 96, 0.12);
+        transform: translateY(-1px);
+    }
+
+    .menu-item.active i {
+        color: #f74360;
+    }
+
+    /* Badge */
+    .menu-badge {
+        margin-left: auto;
+        background: #f74360;
+        color: #fff;
+        font-size: 0.68rem;
+        font-weight: 800;
+        padding: 2px 7px;
+        border-radius: 10px;
+        line-height: 1.2;
+    }
+
+    .menu-item.active .menu-badge {
+        background: #f74360;
+        color: #fff;
+    }
+
+    /* =========================================================
+       LAYOUT — Push content to the right
+       ========================================================= */
+    body {
+        padding-left: 230px !important;
+        padding-bottom: 0 !important;
+        margin-left: 0 !important;
+        transition: padding-left 0.3s ease !important;
+    }
+
+    .navbar { z-index: 1050 !important; }
+
+    /* =========================================================
+       COLLAPSED — Icon-only strip with CSS tooltips
+       ========================================================= */
+    body.sidebar-collapsed { padding-left: 82px !important; }
+
+    body.sidebar-collapsed .main-sidebar { width: 82px; overflow: visible; }
+
+    body.sidebar-collapsed .menu-label,
+    body.sidebar-collapsed .menu-badge {
+        display: none;
+    }
+
+    body.sidebar-collapsed .sidebar-top {
+        padding: 14px 0;
+        justify-content: center;
+    }
+
+    body.sidebar-collapsed .sidebar-menu {
+        overflow: visible; /* Allow tooltips to escape */
+    }
+
+    body.sidebar-collapsed .menu-item {
+        justify-content: center;
+        padding: 16px 0;
+        margin: 2px 10px;
+        overflow: visible;
+    }
+
+    body.sidebar-collapsed .menu-item i {
+        font-size: 1.3rem;
+    }
+
+    /* CSS Tooltip on hover when collapsed */
+    body.sidebar-collapsed .menu-item:hover::after {
+        content: attr(data-label);
+        position: absolute;
+        left: calc(100% + 12px);
+        top: 50%;
+        transform: translateY(-50%);
+        background: #1e293b;
+        color: #ffffff;
+        padding: 6px 12px;
+        border-radius: 6px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        white-space: nowrap;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+        z-index: 9999;
+        pointer-events: none;
+    }
+
+    /* =========================================================
+       MOBILE & TABLET RESPONSIVENESS
+       ========================================================= */
+    /* Tablet Portrait: Collapse to icon-only vertical sidebar */
+    @media (min-width: 769px) and (max-width: 992px) {
+        .main-sidebar { width: 82px; overflow: visible; }
+        body { padding-left: 82px !important; }
+
+        .menu-label, .menu-badge { display: none; }
+        .sidebar-top { padding: 14px 0; justify-content: center; }
+        .menu-item { justify-content: center; padding: 16px 0; margin: 2px 10px; overflow: visible; }
+        .menu-item i { font-size: 1.3rem; }
+
+        .menu-item:hover::after {
+            content: attr(data-label);
+            position: absolute;
+            left: calc(100% + 12px);
+            top: 50%;
+            transform: translateY(-50%);
+            background: #1e293b;
+            color: #ffffff;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            white-space: nowrap;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+            z-index: 9999;
+            pointer-events: none;
+        }
+    }
+
+    /* =========================================================
+       GLOBAL MOBILE & BACKDROP CONTROLS
+       ========================================================= */
+    .mobile-menu-trigger {
+        display: none !important;
+    }
+
+    .sidebar-backdrop {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(7, 28, 69, 0.4);
+        backdrop-filter: blur(3px);
+        z-index: 1080;
+        opacity: 0;
+        visibility: hidden;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    body.sidebar-mobile-open .sidebar-backdrop {
+        opacity: 1;
+        visibility: visible;
+    }
+
+    .mobile-close-btn {
+        display: none;
+    }
+
+    /* =========================================================
+       MOBILE DEVICES: Slide-out drawer vertical navigation
+       ========================================================= */
+    @media (max-width: 768px) {
+        /* Reset body shifting on mobile */
+        body {
+            padding-left: 0 !important;
+            padding-bottom: 0 !important;
+        }
+        body.sidebar-collapsed {
+            padding-left: 0 !important;
+        }
+
+        /* Override ALL desktop collapse constraints on mobile drawer */
+        body.sidebar-collapsed .main-sidebar {
+            width: 260px !important;
+        }
+        body.sidebar-collapsed .menu-label {
+            display: block !important;
+        }
+        body.sidebar-collapsed .menu-badge {
+            display: block !important;
+        }
+        body.sidebar-collapsed .menu-item {
+            justify-content: flex-start !important;
+            padding: 12px 16px !important;
+            margin: 0 !important;
+        }
+        body.sidebar-collapsed .menu-item i {
+            font-size: 1.15rem !important;
+        }
+
+        /* Dynamically display mobile hamburger menu on top navbar */
+        .mobile-menu-trigger {
+            display: inline-flex !important;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.08) !important;
+            border-radius: 10px !important;
+            width: 36px;
+            height: 36px;
+            transition: all 0.2s;
+        }
+        .mobile-menu-trigger:hover {
+            background: rgba(255, 255, 255, 0.15) !important;
+        }
+
+        /* Sidebar backdrop z-index booster to override sticky navbar */
+        .sidebar-backdrop {
+            z-index: 1999 !important;
+        }
+
+        /* Vertical sidebar as an off-screen drawer with glassmorphism booster */
+        .main-sidebar {
+            top: 0;
+            bottom: 0;
+            left: -260px; /* Hidden off-screen by default */
+            width: 260px !important;
+            z-index: 2000 !important; /* Placed above top navbar completely */
+            background: linear-gradient(135deg, rgba(7, 28, 69, 0.95) 0%, rgba(10, 42, 102, 0.95) 100%) !important;
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            transition: left 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+            box-shadow: 0 0 40px rgba(0, 0, 0, 0.5);
+            overflow: visible;
+            border-right: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        body.sidebar-mobile-open .main-sidebar {
+            left: 0; /* Slide in drawer */
+        }
+
+        /* Header top area inside the drawer */
+        .sidebar-top {
+            margin-top: 0; /* Align perfectly to top of the drawer */
+            padding: 16px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+        }
+
+        .toggle-btn {
+            display: none !important; /* Hide hamburger inside sidebar on mobile */
+        }
+
+        /* Show the clean close button inside sidebar header on mobile */
+        .mobile-close-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 1.15rem;
+            cursor: pointer;
+            padding: 6px;
+            border-radius: 8px;
+            transition: all 0.2s;
+            width: 32px;
+            height: 32px;
+        }
+
+        .mobile-close-btn i {
+            transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .mobile-close-btn:hover {
+            color: #ffffff;
+            background: rgba(255, 255, 255, 0.12);
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .mobile-close-btn:hover i {
+            transform: rotate(90deg) scale(1.1);
+        }
+
+        /* Smooth staggered fly-in animation for menu items on open */
+        body.sidebar-mobile-open .menu-item {
+            animation: slideInMenuItem 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+        }
+        body.sidebar-mobile-open .sidebar-menu a:nth-child(1) { animation-delay: 0.05s; }
+        body.sidebar-mobile-open .sidebar-menu a:nth-child(2) { animation-delay: 0.1s; }
+        body.sidebar-mobile-open .sidebar-menu a:nth-child(3) { animation-delay: 0.15s; }
+        body.sidebar-mobile-open .sidebar-menu a:nth-child(4) { animation-delay: 0.2s; }
+        body.sidebar-mobile-open .sidebar-menu a:nth-child(5) { animation-delay: 0.25s; }
+        body.sidebar-mobile-open .sidebar-menu a:nth-child(6) { animation-delay: 0.3s; }
+        body.sidebar-mobile-open .sidebar-menu a:nth-child(7) { animation-delay: 0.35s; }
+
+        @keyframes slideInMenuItem {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        /* Clean vertical menu items inside mobile drawer */
+        .sidebar-menu {
+            flex-direction: column !important;
+            padding: 8px 10px !important;
+            gap: 4px !important;
+            width: 100% !important;
+            justify-content: flex-start !important;
+            align-items: stretch !important;
+            overflow-y: auto !important;
+            overflow-x: hidden !important;
+        }
+
+        .menu-item {
+            flex-direction: row !important;
+            justify-content: flex-start !important;
+            align-items: center !important;
+            gap: 14px !important;
+            padding: 12px 16px !important;
+            margin: 0 !important;
+            border-radius: 10px !important;
+            color: rgba(255, 255, 255, 0.5) !important;
+            opacity: 0; /* Default invisible before animation triggers */
+        }
+
+        .menu-item i {
+            font-size: 1.15rem !important;
+            min-width: 22px !important;
+        }
+
+        .menu-label {
+            display: block !important;
+            font-size: 0.88rem !important;
+            font-weight: 500 !important;
+            letter-spacing: normal !important;
+            text-transform: none !important;
+        }
+
+        .menu-badge {
+            display: block !important;
+            position: static !important;
+            margin-left: auto !important;
+            padding: 2px 7px !important;
+            font-size: 0.68rem !important;
+            width: auto !important;
+            height: auto !important;
+            border-radius: 10px !important;
+            border: none !important;
+        }
+
+        .menu-item.active {
+            background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%) !important;
+            color: #071c45 !important;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2), 0 4px 10px rgba(247, 67, 96, 0.15) !important;
+            transform: scale(1.02) !important;
+        }
+
+        .menu-item.active i {
+            color: #f74360 !important;
+        }
+
+        .menu-item.active::before {
+            display: none !important; /* Hide left line on mobile active items */
+        }
+
+        /* Disable desktop hover tooltips on mobile */
+        .menu-item:hover::after {
+            display: none !important;
+        }
+    }
+</style>

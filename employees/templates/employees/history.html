@@ -1,0 +1,516 @@
+<!-- prettier-ignore -->
+{% extends 'base.html' %}
+{% load static %}
+{% load custom_filters %}
+
+{% block content %}
+<div class="container-fluid px-4 py-4"
+    style="min-height: 100vh; background: linear-gradient(135deg, rgba(10, 42, 102, 0.04) 0%, #ffffff 100%);">
+    <!-- Header -->
+    <div class="card border-0 shadow-sm mb-4" style="border-radius: 16px; overflow: hidden;">
+        <div class="card-body p-4">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="fw-bold text-dark mb-0" style="font-family: 'Inter', sans-serif; font-size: 28px;">
+                        History Log</h1>
+                    <p class="text-muted mb-0 mt-1" style="font-size: 14px;">Track all system activities and changes</p>
+                </div>
+                <div class="d-flex gap-2">
+                    <button type="button" class="btn btn-primary btn-sm shadow-sm" id="filterToggle"
+                        style="border-radius: 8px; padding: 8px 16px;">
+                        <i class="fas fa-filter me-1"></i> Filter
+                    </button>
+                    <button type="button" class="btn btn-danger btn-sm shadow-sm" id="deleteSelected"
+                        style="display: none; border-radius: 8px; padding: 8px 16px;">
+                        <i class="fas fa-trash me-1"></i> Delete Selected
+                    </button>
+                    <a href="{% url 'employee_list' %}" class="btn btn-light border shadow-sm"
+                        style="border-radius: 8px; padding: 8px 16px; text-decoration: none;">
+                        <i class="fas fa-arrow-left me-1"></i> Back
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="card border-0 shadow-sm mb-4" id="filtersCard" style="border-radius: 16px; display: none;">
+        <div class="card-body p-4">
+            <h5 class="fw-bold text-dark mb-3" style="font-size: 16px;">Filters</h5>
+            <div class="d-flex align-items-end gap-3 flex-wrap">
+                <!-- Module / Tab -->
+                <div style="flex: 1; min-width: 200px;">
+                    <label class="form-label small fw-semibold text-dark mb-2" style="font-size: 12px;">
+                        MODULE / TAB
+                    </label>
+                    <select class="form-select shadow-sm" id="tab" name="tab"
+                        style="border-radius: 8px; border: 1px solid rgba(10, 42, 102, 0.18); padding: 10px 12px;">
+                        <option value="All Tabs" {% if selected_tab|eq:'All Tabs' %}selected{% endif %}>All Tabs
+                        </option>
+                        {% for tab in unique_tabs %}
+                        <option value="{{ tab }}" {% if selected_tab|eq:tab %}selected{% endif %}>{{ tab }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <!-- Action Type -->
+                <div style="flex: 1; min-width: 200px;">
+                    <label class="form-label small fw-semibold text-dark mb-2" style="font-size: 12px;">
+                        ACTION TYPE
+                    </label>
+                    <select class="form-select shadow-sm" id="action" name="action"
+                        style="border-radius: 8px; border: 1px solid rgba(10, 42, 102, 0.18); padding: 10px 12px;">
+                        <option value="All Actions" {% if selected_action|eq:'All Actions' %}selected{% endif %}>All
+                            Actions</option>
+                        {% for action in unique_actions %}
+                        <option value="{{ action }}" {% if selected_action|eq:action %}selected{% endif %}>
+                            {{action|title }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <!-- From Date -->
+                <div style="flex: 0.8; min-width: 180px;">
+                    <label class="form-label small fw-semibold text-dark mb-2" style="font-size: 12px;">
+                        FROM DATE
+                    </label>
+                    <input type="text" class="form-control shadow-sm" id="start_date" name="start_date"
+                        placeholder="dd-mm-yyyy" value="{{ start_date|date:'d-m-Y' }}"
+                        style="border-radius: 8px; border: 1px solid rgba(10, 42, 102, 0.18); padding: 10px 12px;">
+                </div>
+
+                <!-- To Date -->
+                <div style="flex: 0.8; min-width: 180px;">
+                    <label class="form-label small fw-semibold text-dark mb-2" style="font-size: 12px;">
+                        TO DATE
+                    </label>
+                    <input type="text" class="form-control shadow-sm" id="end_date" name="end_date"
+                        placeholder="dd-mm-yyyy" value="{{ end_date|date:'d-m-Y' }}"
+                        style="border-radius: 8px; border: 1px solid rgba(10, 42, 102, 0.18); padding: 10px 12px;">
+                </div>
+
+                <!-- Buttons -->
+                <div class="d-flex gap-2">
+                    <button type="button" class="btn btn-primary shadow-sm" id="applyFilters"
+                        style="border-radius: 8px; padding: 10px 24px; font-weight: 500;">
+                        Search
+                    </button>
+                    <button type="button" class="btn btn-light border shadow-sm" id="clearFilters"
+                        style="border-radius: 8px; padding: 10px 24px; font-weight: 500;">
+                        Clear
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Table -->
+    <div class="card border-0 shadow-sm" style="border-radius: 16px;">
+        <div class="card-body p-0">
+            <!-- Rows Per Page Selector -->
+            <div class="d-flex justify-content-between align-items-center px-4 py-3 border-bottom">
+                <div class="d-flex align-items-center gap-2">
+                    <label class="text-muted small mb-0" style="font-size: 13px;">Rows Per Page</label>
+                    <select class="form-select form-select-sm shadow-sm" id="rowsPerPage" name="rows_per_page"
+                        style="border-radius: 8px; width: auto; border: 1px solid rgba(10, 42, 102, 0.18); padding: 6px 30px 6px 12px;">
+                        <option value="15" {% if rows_per_page|eq:15 %}selected{% endif %}>15 entries per page</option>
+                        <option value="30" {% if rows_per_page|eq:30 %}selected{% endif %}>30 entries per page</option>
+                        <option value="50" {% if rows_per_page|eq:50 %}selected{% endif %}>50 entries per page</option>
+                        <option value="100" {% if rows_per_page|eq:100 %}selected{% endif %}>100 entries per page
+                        </option>
+                    </select>
+                </div>
+                <div class="text-muted small" style="font-size: 13px;">Showing {{ recent_activities.start_index }} to {{ recent_activities.end_index }} of {{ recent_activities.paginator.count }} entries</div>
+            </div>
+            <div class="table-responsive">
+                <table class="table align-middle mb-0" style="border-collapse: separate; border-spacing: 0;">
+                    <thead
+                        style="background: rgba(10, 42, 102, 0.05); position: sticky; top: 0; z-index: 10; border-bottom: 2px solid rgba(10, 42, 102, 0.18);">
+                        <tr>
+                            <th class="py-3 px-4 text-dark fw-bold" style="width: 50px; border: none;">
+                                <div class="form-check d-flex justify-content-center">
+                                    <input type="checkbox" class="form-check-input" id="selectAll"
+                                        style="cursor: pointer;">
+                                </div>
+                            </th>
+                            <th class="py-3 text-dark fw-bold text-uppercase"
+                                style="font-size: 11px; letter-spacing: 0.8px; border: none;">
+                                <i class="far fa-clock me-2"></i>DATE & TIME
+                            </th>
+                            <th class="py-3 text-dark fw-bold text-uppercase"
+                                style="font-size: 11px; letter-spacing: 0.8px; border: none;">
+                                <i class="fas fa-file-alt me-2"></i>RECORD
+                            </th>
+                            <th class="py-3 text-dark fw-bold text-uppercase"
+                                style="font-size: 11px; letter-spacing: 0.8px; border: none;">
+                                <i class="fas fa-exchange-alt me-2"></i>CHANGE TYPE
+                            </th>
+                            <th class="py-3 text-dark fw-bold text-uppercase"
+                                style="font-size: 11px; letter-spacing: 0.8px; border: none;">
+                                <i class="fas fa-history me-2"></i>OLD VALUE
+                            </th>
+                            <th class="py-3 text-dark fw-bold text-uppercase"
+                                style="font-size: 11px; letter-spacing: 0.8px; border: none;">
+                                <i class="fas fa-check-circle me-2"></i>NEW VALUE
+                            </th>
+                            <th class="py-3 ps-3 text-start text-dark fw-bold text-uppercase"
+                                style="font-size: 11px; letter-spacing: 0.8px; border: none;">
+                                <i class="fas fa-user me-2"></i>UPDATED BY
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for activity in recent_activities %}
+                        <tr class="border-bottom" style="transition: all 0.2s;">
+                            <td class="px-4 text-center">
+                                <div class="form-check d-flex justify-content-center">
+                                    <input type="checkbox" class="form-check-input record-checkbox"
+                                        value="{{ activity.id }}" style="cursor: pointer;">
+                                </div>
+                            </td>
+                            <td>
+                                <div class="d-flex align-items-center gap-2">
+                                    <div class="bg-light rounded-3 p-2 text-center" style="min-width: 70px;">
+                                        <div class="fw-bold text-dark" style="font-size: 11px;">{{ activity.date_time|date:"d M" }}</div>
+                                        <div class="text-muted" style="font-size: 10px;">{{ activity.date_time|date:"Y" }}</div>
+                                    </div>
+                                    <div>
+                                        <div class="text-dark" style="font-size: 11px;">{{ activity.date_time|date:"H:i:s" }}</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="fw-semibold text-dark mb-1" style="font-size: 13px;">{{ activity.record_name }}</div>
+                                <span class="badge bg-light text-dark border px-2 py-1" style="font-size: 10px; border-radius: 6px;">
+                                    <i class="fas fa-tag me-1" style="font-size: 8px;"></i>{{ activity.tab }}
+                                </span>
+                            </td>
+                            <td>
+                                {% if activity.action|eq:'create' %}
+                                <span class="badge bg-success-subtle text-success border-0 px-3 py-2"
+                                    style="font-weight: 600; border-radius: 8px; font-size: 11px;">
+                                    <i class="fas fa-plus-circle me-1"></i>Created
+                                </span>
+                                {% elif activity.action|eq:'update' %}
+                                <span class="badge bg-primary-subtle text-primary border-0 px-3 py-2" style="font-weight: 600; border-radius: 8px; font-size: 11px;"><i class="fas fa-edit me-1"></i>Updated</span>
+                                <div class="text-muted mt-1 small fst-italic" style="font-size: 10px;">{{ activity.field|title }}</div>
+                                {% elif activity.action|eq:'delete' %}
+                                <span class="badge bg-danger-subtle text-danger border-0 px-3 py-2"
+                                    style="font-weight: 600; border-radius: 8px; font-size: 11px;">
+                                    <i class="fas fa-trash me-1"></i>Deleted
+                                </span>
+                                {% elif activity.action|eq:'download' %}
+                                <span class="badge bg-info-subtle text-info border-0 px-3 py-2"
+                                    style="font-weight: 600; border-radius: 8px; font-size: 11px;">
+                                    <i class="fas fa-download me-1"></i>Downloaded
+                                </span>
+                                {% else %}
+                                <span class="badge bg-secondary-subtle text-secondary border-0 px-3 py-2"
+                                    style="font-weight: 600; border-radius: 8px; font-size: 11px;">
+                                    {{ activity.action|title }}
+                                </span>
+                                {% endif %}
+                            </td>
+                            <td class="text-muted" style="font-size: 12px; max-width: 200px;">
+                                <div class="text-truncate" title="{{ activity.old_value|default:'-' }}">
+                                    {{ activity.old_value|default:"-" }}
+                                </div>
+                            </td>
+                            <td class="text-dark fw-medium" style="font-size: 12px; max-width: 200px;">
+                                <div class="text-truncate" title="{{ activity.new_value }}">
+                                    {{ activity.new_value }}
+                                </div>
+                            </td>
+                            <td class="text-start ps-0">
+                                <div class="d-flex align-items-center gap-2" style="margin-left: -8px;">
+                                    <div class="avatar-circle bg-gradient text-white rounded-circle d-flex align-items-center justify-content-center"
+                                        style="width: 32px; height: 32px; background: linear-gradient(135deg, #0a2a66 0%, #123b83 100%);">
+                                        
+                                    </div>
+                                    <span class="text-dark" style="font-size: 12px;">{{ activity.updated_by }}</span>
+                                </div>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="7" class="text-center py-5">
+                                <div class="py-5">
+                                    <div class="mb-4">
+                                        <i class="fas fa-history fa-4x text-muted" style="opacity: 0.2;"></i>
+                                    </div>
+                                    <h5 class="text-muted fw-semibold mb-2">No History Records Found</h5>
+                                    <p class="text-muted small">Try adjusting your filters or check back later</p>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pagination -->
+    {% if recent_activities.has_other_pages %}
+    <div class="d-flex justify-content-center mt-4">
+        <nav aria-label="Page navigation">
+            <ul class="pagination align-items-center gap-2 mb-0">
+                <!-- First and Prev -->
+                {% if recent_activities.has_previous %}
+                <li class="page-item">
+                    <a class="page-link border-0 rounded-3 bg-light text-dark shadow-sm"
+                        href="?page=1&tab={{ selected_tab }}&action={{ selected_action }}&start_date={{ start_date|date:'d-m-Y' }}&end_date={{ end_date|date:'d-m-Y' }}&rows_per_page={{ rows_per_page }}"
+                        style="width: 38px; height: 38px; display: flex; align-items: center; justify-content: center;">
+                        <i class="fas fa-angle-double-left"></i>
+                    </a>
+                </li>
+                <li class="page-item">
+                    <a class="page-link border-0 rounded-3 bg-light text-dark shadow-sm"
+                        href="?page={{ recent_activities.previous_page_number }}&tab={{ selected_tab }}&action={{ selected_action }}&start_date={{ start_date|date:'d-m-Y' }}&end_date={{ end_date|date:'d-m-Y' }}&rows_per_page={{ rows_per_page }}"
+                        style="width: 38px; height: 38px; display: flex; align-items: center; justify-content: center;">
+                        <i class="fas fa-angle-left"></i>
+                    </a>
+                </li>
+                {% else %}
+                <li class="page-item disabled">
+                    <span class="page-link border-0 rounded-3 bg-light text-muted opacity-50"
+                        style="width: 38px; height: 38px; display: flex; align-items: center; justify-content: center;">
+                        <i class="fas fa-angle-double-left"></i>
+                    </span>
+                </li>
+                <li class="page-item disabled">
+                    <span class="page-link border-0 rounded-3 bg-light text-muted opacity-50"
+                        style="width: 38px; height: 38px; display: flex; align-items: center; justify-content: center;">
+                        <i class="fas fa-angle-left"></i>
+                    </span>
+                </li>
+                {% endif %}
+
+                <!-- Page Input -->
+                <li class="page-item d-flex align-items-center gap-2 mx-2">
+                    <div class="bg-white rounded-3 shadow-sm px-3 py-2 border">
+                        {% with total_pages=recent_activities.paginator.num_pages %}
+                        <input type="number" class="form-control border-0 text-center fw-bold text-primary p-0"
+                            style="width: 50px; font-size: 16px; box-shadow: none;" id="pageInput"
+                            value="{{ recent_activities.number }}" min="1" max="{{ total_pages }}">
+                        {% endwith %}
+                    </div>
+                    <span class="text-muted fw-medium" style="font-size: 14px;">
+                        {% with total_pages=recent_activities.paginator.num_pages %}
+                        of {{ total_pages }}
+                        {% endwith %}
+                    </span>
+                </li>
+
+                <!-- Next and Last -->
+                {% if recent_activities.has_next %}
+                <li class="page-item">
+                    <a class="page-link border-0 rounded-3 bg-light text-dark shadow-sm"
+                        href="?page={{ recent_activities.next_page_number }}&tab={{ selected_tab }}&action={{ selected_action }}&start_date={{ start_date|date:'d-m-Y' }}&end_date={{ end_date|date:'d-m-Y' }}&rows_per_page={{ rows_per_page }}"
+                        style="width: 38px; height: 38px; display: flex; align-items: center; justify-content: center;">
+                        <i class="fas fa-angle-right"></i>
+                    </a>
+                </li>
+                <li class="page-item">
+                    <a class="page-link border-0 rounded-3 bg-light text-dark shadow-sm"
+                        href="?page={{ recent_activities.paginator.num_pages }}&tab={{ selected_tab }}&action={{ selected_action }}&start_date={{ start_date|date:'d-m-Y' }}&end_date={{ end_date|date:'d-m-Y' }}&rows_per_page={{ rows_per_page }}"
+                        style="width: 38px; height: 38px; display: flex; align-items: center; justify-content: center;">
+                        <i class="fas fa-angle-double-right"></i>
+                    </a>
+                </li>
+                {% else %}
+                <li class="page-item disabled">
+                    <span class="page-link border-0 rounded-3 bg-light text-muted opacity-50"
+                        style="width: 38px; height: 38px; display: flex; align-items: center; justify-content: center;">
+                        <i class="fas fa-angle-right"></i>
+                    </span>
+                </li>
+                <li class="page-item disabled">
+                    <span class="page-link border-0 rounded-3 bg-light text-muted opacity-50"
+                        style="width: 38px; height: 38px; display: flex; align-items: center; justify-content: center;">
+                        <i class="fas fa-angle-double-right"></i>
+                    </span>
+                </li>
+                {% endif %}
+            </ul>
+        </nav>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    $(document).ready(function () {
+        // Check if there are active filters and show filter card
+        var hasActiveFilters = '{{ selected_tab }}' !== 'All Tabs' ||
+            '{{ selected_action }}' !== 'All Actions' ||
+            '{{ start_date }}' !== '' ||
+            '{{ end_date }}' !== '';
+
+        if (hasActiveFilters) {
+            $('#filtersCard').show();
+            $('#filterToggle').html('<i class="fas fa-filter me-1"></i> Hide Filters');
+        }
+
+        // Handle filter toggle button
+        $('#filterToggle').click(function () {
+            var $button = $(this);
+            $('#filtersCard').slideToggle(300, function () {
+                // This callback runs after the animation completes
+                if ($(this).is(':visible')) {
+                    $button.html('<i class="fas fa-filter me-1"></i> Hide Filters');
+                } else {
+                    $button.html('<i class="fas fa-filter me-1"></i> Filter');
+                }
+            });
+        });
+
+        // Initialize datepicker for start and end date
+        $('#start_date, #end_date').datepicker({
+            format: 'dd-mm-yyyy',
+            autoclose: true,
+            todayHighlight: true,
+            orientation: "bottom auto"
+        });
+
+        // Handle select all checkbox
+        $('#selectAll').change(function () {
+            $('.record-checkbox').prop('checked', $(this).prop('checked'));
+            updateDeleteButton();
+        });
+
+        // Handle individual checkboxes
+        $('.record-checkbox').change(function () {
+            updateDeleteButton();
+            // Update select all checkbox state
+            var allChecked = $('.record-checkbox:checked').length === $('.record-checkbox').length;
+            $('#selectAll').prop('checked', allChecked);
+        });
+
+        // Update delete button visibility
+        function updateDeleteButton() {
+            var checkedCount = $('.record-checkbox:checked').length;
+            if (checkedCount > 0) {
+                $('#deleteSelected').fadeIn(200);
+            } else {
+                $('#deleteSelected').fadeOut(200);
+            }
+        }
+
+        // Handle delete selected button
+        $('#deleteSelected').click(function () {
+            if (confirm('Are you sure you want to delete the selected history records? This action cannot be undone.')) {
+                var selectedIds = $('.record-checkbox:checked').map(function () {
+                    return $(this).val();
+                }).get();
+
+                $.ajax({
+                    url: '{% url "history_bulk_delete" %}',
+                    type: 'POST',
+                    data: {
+                        'ids[]': selectedIds,
+                        'csrfmiddlewaretoken': '{{ csrf_token }}'
+                    },
+                    success: function (response) {
+                        if (response.success) {
+                            location.reload();
+                        } else {
+                            alert('Error deleting records: ' + (response.error || 'Unknown error'));
+                        }
+                    },
+                    error: function (xhr, status, error) {
+                        alert('Error deleting records: ' + error);
+                    }
+                });
+            }
+        });
+
+        // Handle rows per page change
+        $('#rowsPerPage').change(function () {
+            var rowsPerPage = $(this).val();
+            var tab = $('#tab').val();
+            var action = $('#action').val();
+            var startDate = $('#start_date').val();
+            var endDate = $('#end_date').val();
+
+            var url = window.location.pathname + '?page=1&rows_per_page=' + rowsPerPage;
+            if (tab && tab !== 'All Tabs') url += '&tab=' + encodeURIComponent(tab);
+            if (action && action !== 'All Actions') url += '&action=' + encodeURIComponent(action);
+            if (startDate) url += '&start_date=' + encodeURIComponent(startDate);
+            if (endDate) url += '&end_date=' + encodeURIComponent(endDate);
+
+            window.location.href = url;
+        });
+
+        // Handle apply filters button
+        $('#applyFilters').click(function () {
+            var tab = $('#tab').val();
+            var action = $('#action').val();
+            var startDate = $('#start_date').val();
+            var endDate = $('#end_date').val();
+            var rowsPerPage = $('#rowsPerPage').val() || '15';
+
+            var url = window.location.pathname + '?rows_per_page=' + rowsPerPage;
+            if (tab && tab !== 'All Tabs') url += '&tab=' + encodeURIComponent(tab);
+            if (action && action !== 'All Actions') url += '&action=' + encodeURIComponent(action);
+            if (startDate) url += '&start_date=' + encodeURIComponent(startDate);
+            if (endDate) url += '&end_date=' + encodeURIComponent(endDate);
+
+            window.location.href = url;
+        });
+
+        // Handle clear filters button
+        $('#clearFilters').click(function () {
+            window.location.href = window.location.pathname;
+        });
+
+        // Handle page input
+        $('#pageInput').on('keypress blur', function (e) {
+            if (e.type === 'keypress' && e.which !== 13) return;
+
+            var page = $(this).val();
+            var maxPage = parseInt($(this).attr('max'));
+
+            if (page < 1) page = 1;
+            if (page > maxPage) page = maxPage;
+
+            var tab = $('#tab').val();
+            var action = $('#action').val();
+            var startDate = $('#start_date').val();
+            var endDate = $('#end_date').val();
+            var rowsPerPage = $('#rowsPerPage').val() || '15';
+
+            var url = window.location.pathname + '?page=' + page + '&rows_per_page=' + rowsPerPage;
+            if (tab && tab !== 'All Tabs') url += '&tab=' + encodeURIComponent(tab);
+            if (action && action !== 'All Actions') url += '&action=' + encodeURIComponent(action);
+            if (startDate) url += '&start_date=' + encodeURIComponent(startDate);
+            if (endDate) url += '&end_date=' + encodeURIComponent(endDate);
+
+            window.location.href = url;
+        });
+    });
+</script>
+<style>
+    body {
+        background: linear-gradient(135deg, rgba(10, 42, 102, 0.04) 0%, #ffffff 100%);
+    }
+
+    .form-control:focus,
+    .form-select:focus {
+        border-color: #0a2a66 !important;
+        box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.15) !important;
+    }
+
+    ::placeholder {
+        color: #123b83 !important;
+        opacity: 1;
+    }
+
+    input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
+    }
+</style>
+{% endblock %}

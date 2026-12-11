@@ -1,0 +1,175 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Upload Expenses - ERMS{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    {% include 'employees/includes/main_tabs.html' %}
+
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h2 class="mb-0">
+                        <i class="fas fa-upload text-info me-2"></i>
+                        Upload Expenses
+                    </h2>
+                    <p class="text-muted mt-1">Upload expenses from an Excel file</p>
+                </div>
+                <a href="{% url 'expense_list' %}" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left me-1"></i>Back to Expenses
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Finance Sub-navigation -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <div class="d-flex justify-content-center flex-wrap">
+                        <a href="{% url 'finance_dashboard' %}" class="btn btn-outline-primary me-2 mb-2">
+                            <i class="fas fa-tachometer-alt me-1"></i>Dashboard
+                        </a>
+                        <a href="{% url 'invoice_list' %}" class="btn btn-outline-success me-2 mb-2">
+                            <i class="fas fa-file-invoice me-1"></i>Invoices
+                        </a>
+                        <a href="{% url 'expense_list' %}" class="btn btn-outline-info active me-2 mb-2">
+                            <i class="fas fa-shopping-cart me-1"></i>Expenses
+                        </a>
+                        <a href="{% url 'compliance_list' %}" class="btn btn-outline-warning me-2 mb-2">
+                            <i class="fas fa-gavel me-1"></i>Compliance
+                        </a>
+                        <a href="{% url 'finance_reports' %}" class="btn btn-outline-secondary me-2 mb-2">
+                            <i class="fas fa-chart-bar me-1"></i>Reports
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Upload Form -->
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h6 class="m-0 font-weight-bold text-info">
+                            <i class="fas fa-file-excel me-2"></i>
+                            Upload Excel/CSV File
+                        </h6>
+                        <a href="{% url 'download_expense_sample' %}" class="btn btn-outline-primary btn-sm">
+                            <i class="fas fa-download me-1"></i>Download Sample Template
+                        </a>
+                    </div>
+
+                    <form method="post" enctype="multipart/form-data">
+
+                        {% csrf_token %}
+
+                        <div class="alert alert-info" role="alert">
+                            <h5 class="alert-heading">Excel Format Requirements</h5>
+                            <p class="mb-0">Your Excel file should have the following columns (in order):</p>
+                            <ul class="mb-0 mt-2">
+                                <li><strong>Category</strong> - Select from dropdown or enter manually in the Excel file</li>
+                                <li><strong>Amount</strong> - Expense amount</li>
+                                <li><strong>Description</strong> - Expense description</li>
+                                <li><strong>Expense Date</strong> - Date in DD-MM-YYYY format</li>
+                                <li><strong>Employee</strong> - (Optional) Employee name. If empty, logged-in user is
+                                    used</li>
+                            </ul>
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="{{ form.excel_file.id_for_label }}" class="form-label fw-bold">
+                                Select Excel File <span class="text-danger">*</span>
+                            </label>
+                            {{ form.excel_file }}
+                            {% if form.excel_file.errors %}
+                            <div class="text-danger small mt-2">{{ form.excel_file.errors.0 }}</div>
+                            {% endif %}
+                            <div class="form-text mt-2">
+                                Supported formats: .xlsx, .xls
+                            </div>
+                        </div>
+
+                        <div class="alert alert-warning" role="alert">
+                            <h5 class="alert-heading">Important Notes</h5>
+                            <ul class="mb-0">
+                                <li>The first row of your Excel file will be treated as a header and skipped</li>
+                                <li>All required fields must have values</li>
+                                <li>For better accuracy, use consistent employee names</li>
+                                <li>Date format must be DD-MM-YYYY (e.g., 15-05-2026)</li>
+                            </ul>
+                        </div>
+
+                        <div class="d-flex justify-content-end gap-2">
+                            <a href="{% url 'expense_list' %}" class="btn btn-secondary">
+                                <i class="fas fa-times me-1"></i>Cancel
+                            </a>
+                            <button type="submit" class="btn btn-success">
+                                <i class="fas fa-upload me-1"></i>Upload Expenses
+                            </button>
+                        </div>
+                    </form>
+
+                    <!-- Sample Format -->
+                    <div class="mt-4 pt-4 border-top">
+                        <h6 class="text-muted mb-3">
+                            <i class="fas fa-info-circle me-1"></i>
+                            Sample Format
+                        </h6>
+                        <div class="table-responsive">
+                            <table class="table table-sm table-bordered">
+                                <thead class="bg-light">
+                                    <tr>
+                                        <th>Category</th>
+                                        <th>Amount</th>
+                                        <th>Description</th>
+                                        <th>Expense Date</th>
+                                        <th>Employee</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>Office Supplies</td>
+                                        <td>500.00</td>
+                                        <td>Printer cartridges</td>
+                                        <td>15-05-2026</td>
+                                        <td>John Doe</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Travel</td>
+                                        <td>1500.00</td>
+                                        <td>Client meeting travel</td>
+                                        <td>14-05-2026</td>
+                                        <td>Jane Smith</td>
+                                    </tr>
+                                    <tr class="table-light">
+                                        <td colspan="5" class="text-center text-muted">... more rows ...</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .form-label {
+        font-weight: 600;
+        color: #495057;
+    }
+
+    .form-control:focus {
+        border-color: #0d6efd;
+        box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.25);
+    }
+</style>
+{% endblock %}

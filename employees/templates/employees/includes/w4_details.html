@@ -1,0 +1,55 @@
+{% if w4 %}
+<div class="card mb-4">
+    <div class="card-header bg-light d-flex justify-content-between align-items-center">
+        <h5 class="mb-0">W4 Information</h5>
+        <div>
+            <a href="{% url 'w4_update' w4.pk %}" class="btn btn-sm btn-primary">Edit</a>
+            <a href="{% url 'w4_detail' w4.pk %}" class="btn btn-sm btn-info">View Details</a>
+        </div>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-6">
+                <dl class="row mb-0">
+                    <dt class="col-sm-4">Filing Status</dt>
+                    <dd class="col-sm-8">{{ w4.get_filing_status_display }}</dd>
+                    
+                    <dt class="col-sm-4">Total Allowances</dt>
+                    <dd class="col-sm-8">{{ w4.total_allowances|default:"0" }}</dd>
+                    
+                    <dt class="col-sm-4">Additional Withholding</dt>
+                    <dd class="col-sm-8">${{ w4.additional_withholding|default:"0.00" }}</dd>
+                </dl>
+            </div>
+            <div class="col-md-6">
+                <dl class="row mb-0">
+                    <dt class="col-sm-4">Non-Resident Alien</dt>
+                    <dd class="col-sm-8">
+                        {% if w4.is_nonresident_alien %}Yes{% else %}No{% endif %}
+                    </dd>
+                    
+                    <dt class="col-sm-4">Multiple Jobs</dt>
+                    <dd class="col-sm-8">
+                        {% if w4.multiple_jobs %}Yes{% else %}No{% endif %}
+                    </dd>
+                    
+                    <dt class="col-sm-4">Claim Dependents</dt>
+                    <dd class="col-sm-8">
+                        {% if w4.claim_dependents %}Yes{% else %}No{% endif %}
+                    </dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+</div>
+{% else %}
+<div class="card mb-4">
+    <div class="card-header bg-light d-flex justify-content-between align-items-center">
+        <h5 class="mb-0">W4 Information</h5>
+        <a href="{% url 'w4_create' employee.pk %}" class="btn btn-sm btn-success">Add W4 Details</a>
+    </div>
+    <div class="card-body">
+        <p class="text-muted mb-0">No W4 information available. Click the button above to add W4 details.</p>
+    </div>
+</div>
+{% endif %} 

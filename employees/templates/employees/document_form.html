@@ -1,0 +1,124 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-light d-flex justify-content-between align-items-center">
+                    <div>
+                        <h5 class="mb-0">{{ action }} Document</h5>
+                        <small class="text-muted">Employee: {{ employee.first_name }} {{ employee.last_name }}</small>
+                    </div>
+                    <button type="button" class="btn btn-secondary" onclick="window.location.href='{% url 'employee_dashboard' employee.pk %}#documents'">
+                        <i class="fas fa-arrow-left"></i> Back to Dashboard
+                    </button>
+                </div>
+                <div class="card-body">
+                    <!-- Warning Alert for Duplicates -->
+                    <div id="duplicateWarning" class="alert alert-warning" style="display: none;">
+                        <i class="fas fa-exclamation-triangle"></i> Warning: A file with this name already exists! You can still proceed with uploading.
+                    </div>
+
+                    <form method="post" enctype="multipart/form-data" novalidate class="row g-3" id="documentForm">
+                        {% csrf_token %}
+                        
+                        {% if form.errors %}
+                        <div class="alert alert-danger">
+                            {% for field in form %}
+                                {% for error in field.errors %}
+                                    <p>{{ field.label }}: {{ error }}</p>
+                                {% endfor %}
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+
+                        <div class="col-12">
+                            <label class="form-label">Document Type</label>
+                            {{ form.document_type }}
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label">File</label>
+                            {% if form.instance.file_path %}
+                                <div class="mb-2">
+                                    <a href="{{ form.instance.file_path.url }}" target="_blank" class="btn btn-outline-primary btn-sm">
+                                        View Existing Document
+                                    </a>
+                                    <span class="text-muted ms-2">{{ form.instance.file_path.name|cut:"documents/" }}</span>
+                                </div>
+                            {% endif %}
+                            {{ form.file_path }}
+                            <small class="form-text text-muted">Upload your document file here</small>
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label">Description</label>
+                            {{ form.description }}
+                        </div>
+
+                        <div class="col-12 mt-3">
+                            <button type="submit" class="btn btn-primary">{{ action }}</button>
+                            <a href="{% url 'employee_dashboard' employee.pk %}#documents" class="btn btn-secondary">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.getElementById('documentForm');
+    const fileInput = document.getElementById('{{ form.file_path.id_for_label }}');
+    const warningDiv = document.getElementById('duplicateWarning');
+    const submitButton = form.querySelector('button[type="submit"]');
+    let existingDocuments = [];
+
+    // Fetch existing documents for this employee
+    async function fetchExistingDocuments() {
+        try {
+            const response = await fetch(`/employees/get_employee_documents/{{ employee.pk }}/`);
+            if (!response.ok) throw new Error('Failed to fetch documents');
+            existingDocuments = await response.json();
+        } catch (error) {
+            console.error('Error fetching documents:', error);
+        }
+    }
+
+    // Check if file already exists
+    function checkDuplicate() {
+        const file = fileInput.files[0];
+        if (!file) return false;
+
+        const isDuplicate = existingDocuments.some(doc => 
+            doc.file_name.toLowerCase() === file.name.toLowerCase()
+        );
+
+        warningDiv.style.display = isDuplicate ? 'block' : 'none';
+        warningDiv.innerHTML = '<i class="fas fa-exclamation-triangle"></i> Error: A file with this name already exists! Please choose a different file.';
+        
+        // Disable/Enable submit button based on duplicate status
+        submitButton.disabled = isDuplicate;
+        submitButton.style.opacity = isDuplicate ? '0.5' : '1';
+        
+        return isDuplicate;
+    }
+
+    // Event listeners
+    fileInput.addEventListener('change', checkDuplicate);
+
+    // Prevent form submission if duplicate
+    form.addEventListener('submit', function(e) {
+        if (checkDuplicate()) {
+            e.preventDefault();
+            alert('Cannot upload duplicate file. Please choose a different file.');
+        }
+    });
+
+    // Initial fetch of existing documents
+    fetchExistingDocuments();
+});
+</script>
+{% endblock %} 

@@ -1,0 +1,588 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <style>
+        @page {
+            size: A4;
+            margin: 2.8cm 1.5cm 4.5cm 1.5cm;
+
+            @frame header {
+                -pdf-frame-content: header_content;
+                left: 1.5cm;
+                width: 18cm;
+                top: 0.5cm;
+                height: 2cm;
+            }
+
+            @frame footer {
+                -pdf-frame-content: footer_content;
+                left: 0;
+                width: 21cm;
+                bottom: 0;
+                height: 4.5cm;
+            }
+        }
+
+        .page-num-footer {
+            text-align: left;
+            padding-left: 1.5cm;
+            color: #000;
+            font-size: 8.5pt;
+            margin-bottom: -15pt;
+            position: relative;
+            z-index: 10;
+        }
+
+        body {
+            font-family: Helvetica, Arial, sans-serif;
+            color: #1e293b;
+            font-size: 10pt;
+            line-height: 1.6;
+        }
+
+        h1,
+        h2,
+        h3 {
+            color: #0f172a;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        h1 {
+            font-size: 16pt;
+            margin-bottom: 20px;
+        }
+
+        .page-break {
+            page-break-before: always;
+        }
+
+        .text-justify {
+            text-align: justify;
+        }
+
+        .underline-field {
+            border-bottom: 1px solid #000;
+            display: inline-block;
+            padding-bottom: 2px;
+        }
+
+        .signature-line {
+            width: 200px;
+            border-bottom: 1px solid #000;
+            margin-top: 50px;
+            text-align: center;
+        }
+
+        .signature-img {
+            height: 50pt;
+            max-width: 200pt;
+            width: auto;
+            margin-bottom: -5px;
+        }
+
+        .grid-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 5px;
+            margin-bottom: 5px;
+        }
+
+        .grid-table td {
+            padding: 4px;
+            vertical-align: top;
+            font-size: 8.5pt;
+        }
+
+        .border-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+            margin-bottom: 15px;
+        }
+
+        .border-table th,
+        .border-table td {
+            border: 1px solid #cbd5e1;
+            padding: 8px;
+            font-size: 9pt;
+        }
+
+        .border-table th {
+            background-color: #f1f5f9;
+            text-align: left;
+        }
+
+        .question-box {
+            margin-top: 4px;
+            margin-bottom: 4px;
+        }
+
+        .question-title {
+            font-weight: bold;
+            font-size: 8.5pt;
+            margin-bottom: 2px;
+        }
+
+        .comment-text {
+            border-bottom: 1px solid #cbd5e1;
+            padding: 1px 0;
+            min-height: 12px;
+            font-size: 8pt;
+            font-style: italic;
+            color: #334155;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Static content for frames -->
+    <div id="header_content" style="padding-top: 8pt;">
+        <img src="{% static 'img/company_logo.png' %}" width="170" height="50">
+    </div>
+
+    <div id="footer_content" style="margin: 0; padding: 0;">
+        <table style="width: 100%; margin-bottom: 5pt;">
+            <tr>
+                <td style="text-align: left; vertical-align: bottom;">
+                    <div class="page-num-footer">Page <pdf:pagenumber>
+                    </div>
+                </td>
+            </tr>
+        </table>
+        <img src="{% static 'img/footer.png' %}"
+            style="width: 210mm; height: 30mm; margin: 0; padding: 0; display: block;">
+    </div>
+
+    <!-- ================= PAGE 1: CERTIFICATION ================= -->
+    <h1 style="margin-top: 10px; margin-bottom: 10px;">CERTIFICATION ON END OF SERVICE</h1>
+    <p style="margin-bottom: 10px;"><strong>Name:</strong> <span class="underline-field" style="width: 450px;">{{ employee.full_name }}</span></p>
+    <p class="text-justify" style="margin-bottom: 8px;">
+        By signing this document, I declare that I do not have in my possession, nor have I failed to return,
+        any trade secrets, or confidential or proprietary information of the company including, but not
+        limited to, specifications, drawing, blue prints, reproductions, notes, reports, proposals, plans,
+        customer lists, marketing materials, or other documents or materials, tools equipment or other
+        property belonging to the company.
+    </p>
+    <p class="text-justify" style="margin-bottom: 8px;">
+        I further declare that I have compiled, and will continue to comply, with all terms of any
+        employment, invention, assignment signed by me with the company, including the reporting of
+        any activities on my part required by any of these agreements.
+    </p>
+    <p class="text-justify" style="margin-bottom: 8px;">
+        I further agree that in compliance with the above-referenced agreements, I will preserve as
+        Confidential all proprietary, technical and business information pertaining to the company.
+    </p>
+    <p class="text-justify" style="margin-bottom: 8px;">
+        I declare the above to be true and correct pursuant to the penalty of perjury of the laws of this
+        state.
+    </p>
+    <table style="width: 100%; border: none; margin-top: 15px;">
+        <tr>
+            <td style="width: 50%; vertical-align: bottom;">
+                <p><strong>Date:</strong> <span class="underline-field" style="width: 150px;">{{ cert_date_formatted }}</span></p>
+            </td>
+            <td style="width: 50%; text-align: right; vertical-align: bottom;">
+                <div>
+                    <img src="{{ data.signature_base64 }}" class="signature-img"><br>
+                    <span class="underline-field" style="width: 200px;"></span>
+                    <p style="margin-top: 5px; margin-right: 20px;"><strong>Employee Signature</strong></p>
+                </div>
+            </td>
+        </tr>
+    </table>
+
+    <!-- ================= PAGE 2: WAIVER ================= -->
+    <div class="page-break"></div>
+    <table style="width: 100%; border: none; margin-bottom: 20px;">
+        <tr>
+            <td style="width: 60%; vertical-align: top;">
+                <strong>Date:</strong> {{ waiver_date_formatted }}<br>
+                <strong>From:</strong> {{ employee.full_name }}<br>
+                <strong>Indian PAN No:</strong> {{ data.waiver_pan }}<br>
+                <strong>Permanent Address:</strong><br>
+                {{ data.waiver_address }}<br>
+            </td>
+            <td style="width: 40%; text-align: right; vertical-align: top;">
+            </td>
+        </tr>
+    </table>
+
+    <p><strong>To:</strong><br>
+        <strong>MLOPS Solutions Private Limited (‘MLOPS’ or ‘The Company’)</strong><br>
+        8th Floor, B Block, Meenakshi Tech Park, Gachibowli, Hyderabad, 500032
+    </p>
+
+    <p>HR,</p>
+
+    <h3 style="text-align: left; font-size: 11pt; margin-top: 15px; margin-bottom: 15px;">Sub: Waiver cum No Claims
+        Certificate</h3>
+
+    <p class="text-justify">
+        I, the undersigned (to mean and include myself and my legal heirs), hereby waives and releases
+        you from all claims/grievances (whether monetary or otherwise) made or alleged by me, for or
+        in connection with my association with MLOPS and/or its present and former affiliates / holding
+        entities/subsidiaries/shareholders / directors /officers / associates/ representatives/ servants /
+        agents, directors, if any, either as consultant or in the associate (collectively, ‘MLOPS Group’).
+    </p>
+    <p class="text-justify">
+        I hereby further confirm that I have no claims, actions, causes of action, suits, proceedings,
+        demands and/or claims for damages, compensation, fees and/or expenses (including for costs,
+        rents, interest, penalties, attorney’s fees, accounting fees), whether known or unknown and
+        whether now existing or that may hereafter arise against the MLOPS Group.
+    </p>
+    <p class="text-justify">
+        I agree and confirm that I hereby waive my right (accrued or otherwise) not to proceed with any
+        complaints, allegations, grievances, etc. against the MLOPS Group in any court, tribunal,
+        committee or forum in connection with my employment or any association with the MLOPS
+        Group in any manner whatsoever.
+    </p>
+
+    <p style="margin-top: 15px;">Yours sincerely,</p>
+    <div style="margin-top: 10px;">
+        <img src="{{ data.signature_base64 }}" class="signature-img"><br>
+        <span class="underline-field" style="width: 200px;"></span>
+        <p style="margin-top: 5px;"><strong>Signed by ({{ employee.full_name }})</strong></p>
+    </div>
+
+    <!-- ================= PAGE 3: DISPARAGEMENT ================= -->
+    <div class="page-break"></div>
+    <h1 style="margin-top: 10px; margin-bottom: 10px;">Lifelong Disparagement</h1>
+    <p class="text-justify" style="margin-bottom: 10px;">
+        Any employee or consultant whether part time or full time, whether engaged directly or through
+        third party, whether past or present, at any time associated with the company or any of its
+        associates, affiliates or sister concern of the company shall not make any oral or written
+        statement about the company which is intended or reasonably likely to disparage the Company,
+        or otherwise degrade the Company’s reputation. Further the Executive agrees not to
+        intentionally make, or intentionally cause any other Person to make, any public statement that
+        is intended to criticize or disparage the Company, any of its affiliates, or any of their respective
+        officers, managers or directors.
+    </p>
+    <p style="margin-bottom: 15px;">I ( <strong style="text-decoration: underline;">&nbsp;&nbsp;{{ data.disparagement_name_ack }}&nbsp;&nbsp;</strong> ) acknowledge and accept the above terms for lifelong disparagement.</p>
+    <table style="width: 100%; border: none; margin-top: 15px;">
+        <tr>
+            <td style="width: 50%; vertical-align: bottom;">
+                <p><strong>Name:</strong> <span class="underline-field" style="width: 180px;">{{ employee.full_name }}</span></p>
+                <p><strong>Date:</strong> <span class="underline-field" style="width: 180px;">{{ disparagement_date_formatted }}</span></p>
+            </td>
+            <td style="width: 50%; text-align: right; vertical-align: bottom;">
+                <div>
+                    <img src="{{ data.signature_base64 }}" class="signature-img"><br>
+                    <span class="underline-field" style="width: 200px;"></span>
+                    <p style="margin-top: 5px; margin-right: 20px;"><strong>Signature</strong></p>
+                </div>
+            </td>
+        </tr>
+    </table>
+
+    <!-- ================= PAGES 4-6: EXIT INTERVIEW (INTERNAL ONLY) ================= -->
+    {% if employee.is_internal %}
+    <!-- PAGE 4 -->
+    <div class="page-break"></div>
+    <h1>EXIT INTERVIEW FORM</h1>
+    <p class="text-justify" style="font-size: 9pt; color: #475569;">
+        We want to improve our personnel practices and makes our company a better place to work.
+        Your answers will be kept confidential.
+    </p>
+    <br>
+    <table class="grid-table" style="font-size: 9.5pt;">
+        <tr>
+            <td style="width: 50%;"><strong>Employee Name:</strong> <span class="underline-field" style="width: 180px;">{{ employee.full_name }}</span></td>
+            <td style="width: 50%;"><strong>Date:</strong> <span class="underline-field" style="width: 180px;">{{ interview_date_formatted }}</span></td>
+        </tr>
+        <tr>
+            <td><strong>Job Title:</strong> <span class="underline-field" style="width: 200px;">{{ employee.designation }}</span></td>
+            <td><strong>Department:</strong> <span class="underline-field" style="width: 160px;">{{ data.department|default:'' }}</span></td>
+        </tr>
+        <tr>
+            <td><strong>Hire Date:</strong> <span class="underline-field" style="width: 200px;">{{ employee.date_of_joining|date:"d-m-Y" }}</span></td>
+            <td><strong>Separation Date:</strong> <span class="underline-field" style="width: 140px;">{{ session.last_working_day|date:"d-m-Y" }}</span></td>
+        </tr>
+    </table>
+
+    <p style="margin-bottom: 5px;"><strong>Return of:</strong></p>
+    <table style="width: 100%; border: none; font-size: 9.5pt; margin-bottom: 15px;">
+        <tr>
+            <td>[ {% if 'Keys' in data.returned_assets %}✓{% else %}&nbsp;&nbsp;{% endif %} ] Keys</td>
+            <td>[ {% if 'Credit card' in data.returned_assets %}✓{% else %}&nbsp;&nbsp;{% endif %} ] Credit Card</td>
+            <td>[ {% if 'ID Card' in data.returned_assets %}✓{% else %}&nbsp;&nbsp;{% endif %} ] ID Card</td>
+        </tr>
+        <tr>
+            <td>[ {% if 'Building Pass' in data.returned_assets %}✓{% else %}&nbsp;&nbsp;{% endif %} ] Building Pass
+            </td>
+            <td>[ {% if 'Company Documents' in data.returned_assets %}✓{% else %}&nbsp;&nbsp;{% endif %} ] Company
+                Documents</td>
+            <td>[ {% if 'Company Equipment' in data.returned_assets %}✓{% else %}&nbsp;&nbsp;{% endif %} ] Company
+                Equipment</td>
+        </tr>
+        <tr>
+            <td>[ {% if 'Laptop' in data.returned_assets %}✓{% else %}&nbsp;&nbsp;{% endif %} ] Laptop</td>
+            <td colspan="2">[ {% if 'Other Company Property' in data.returned_assets %}✓{% else %}&nbsp;&nbsp;{% endif %} ] Other Company Property</td>
+        </tr>
+    </table>
+
+    <p><strong>Reason for leaving (Voluntary/Involuntary):</strong> <span class="underline-field"
+            style="width: 200px;">{{ data.interview_reason }}</span></p>
+    <hr style="border-top: 1px dashed #cbd5e1; margin: 15px 0;">
+
+    <!-- Q1-Q5 -->
+    <div class="question-box">
+        <div class="question-title">1. Did you feel enough trained and oriented for your job?</div>
+        <div class="comment-text">{{ data.q1|default:"No comment" }}</div>
+    </div>
+    <div class="question-box">
+        <div class="question-title">2. Did you feel that you were treated with respect & responsibility by co-employees
+            and Management?</div>
+        <div class="comment-text">{{ data.q2|default:"No comment" }}</div>
+    </div>
+    <div class="question-box">
+        <div class="question-title">3. Do you feel that you could have done your job better if you were provided
+            different or better resources? What resources would you have needed?</div>
+        <div class="comment-text">{{ data.q3|default:"No comment" }}</div>
+    </div>
+    <div class="question-box">
+        <div class="question-title">4. Did you feel free to discuss suggestions or problems with your supervisor or
+            manager?</div>
+        <div class="comment-text">{{ data.q4|default:"No comment" }}</div>
+    </div>
+    <div class="question-box">
+        <div class="question-title">5. Did your supervisor or manager provide you with clear instructions and
+            expectations?</div>
+        <div class="comment-text">{{ data.q5|default:"No comment" }}</div>
+    </div>
+
+    <!-- PAGE 5 -->
+    <div class="page-break"></div>
+    <!-- Q6-Q15 -->
+    <div class="question-box">
+        <div class="question-title">6. Did any employee given preferential treatment or discriminated against?</div>
+        <div class="comment-text">{{ data.q6|default:"No comment" }}</div>
+    </div>
+    <div class="question-box">
+        <div class="question-title">7. Did you witness or have knowledge of any unethical or illegal acts or practices
+            engaged in by any employees of this company?</div>
+        <div class="comment-text">{{ data.q7|default:"No comment" }}</div>
+    </div>
+    <div class="question-box">
+        <div class="question-title">8. Do you have any suggestions for improving company management?</div>
+        <div class="comment-text">{{ data.q8|default:"No comment" }}</div>
+    </div>
+    <div class="question-box">
+        <div class="question-title">9. Do you have any suggestions for improving the quality of our goods and services?
+        </div>
+        <div class="comment-text">{{ data.q9|default:"No comment" }}</div>
+    </div>
+    <div class="question-box">
+        <div class="question-title">10. Were the working conditions satisfactory? Was your pay adequate?</div>
+        <div class="comment-text">{{ data.q10|default:"No comment" }}</div>
+    </div>
+    <div class="question-box">
+        <div class="question-title">11. Do you have any suggestions for improving communication in this company?</div>
+        <div class="comment-text">{{ data.q11|default:"No comment" }}</div>
+    </div>
+    <div class="question-box">
+        <div class="question-title">12. Do you have any suggestions for improving customer’s relations in this company?
+        </div>
+        <div class="comment-text">{{ data.q12|default:"No comment" }}</div>
+    </div>
+    <div class="question-box">
+        <div class="question-title">13. Do you have any suggestions for improving employee motivation in this company?
+        </div>
+        <div class="comment-text">{{ data.q13|default:"No comment" }}</div>
+    </div>
+    <div class="question-box">
+        <div class="question-title">14. Do you have a new job that you expect to begin within the next few weeks? With
+            whom? What does that company offer you that this company didn’t?</div>
+        <div class="comment-text">{{ data.q14|default:"No comment" }}</div>
+    </div>
+    <div class="question-box">
+        <div class="question-title">15. Do you feel your training was adequate?</div>
+        <div class="comment-text">{{ data.q15|default:"No comment" }}</div>
+    </div>
+
+    <!-- PAGE 6 -->
+    <div class="page-break"></div>
+    <!-- Q16-Q17 -->
+    <div class="question-box">
+        <div class="question-title">16. Would You consider coming back to the company?</div>
+        <div class="comment-text">{{ data.q16|default:"No comment" }}</div>
+    </div>
+    <div class="question-box">
+        <div class="question-title">17. Are security arrangements appropriate in the company? Could they be improved?
+        </div>
+        <div class="comment-text">{{ data.q17|default:"No comment" }}</div>
+    </div>
+    <br>
+    <p class="text-justify" style="font-size: 9.5pt;">
+        I have returned, or arranged for the return of, all company properly, including, but not limited
+        to, computers, software, documents, financial records, personnel files, equipment and tolls,
+        vehicles, credit cards, keys, security cards, parking passes, works in progress, client or
+        customers lists, books, resource materials, and confidential or trade secret items.
+    </p>
+
+    <br><br>
+    <table style="width: 100%; border: none;">
+        <tr>
+            <td style="width: 60%; vertical-align: bottom;">
+                <img src="{{ data.signature_base64 }}" class="signature-img"><br>
+                <span class="underline-field" style="width: 180px;"></span>
+                <p style="margin-top: 5px;"><strong>Signature</strong></p>
+            </td>
+            <td style="width: 40%; vertical-align: bottom;">
+                <span class="underline-field" style="width: 150px; display: inline-block; padding-bottom: 5px;">{{ interview_date_formatted }}</span>
+                <p style="margin-top: 5px;"><strong>Date</strong></p>
+            </td>
+        </tr>
+    </table>
+
+    <br><br>
+    <p><strong>Interview performed by:</strong></p>
+    <table style="width: 100%; border: none; font-size: 9.5pt;">
+        <tr>
+            <td style="padding: 5px 0;"><strong>Name:</strong> <span class="underline-field" style="width: 180px;">{{ data.interview_done_by_name }}</span></td>
+            <td style="padding: 5px 0;"><strong>Title:</strong> <span class="underline-field" style="width: 180px;">{{ data.interview_done_by_title }}</span></td>
+        </tr>
+        <tr>
+            <td style="padding: 5px 0;"><strong>Department:</strong> <span class="underline-field" style="width: 180px;">{{ data.interview_done_by_dept }}</span></td>
+            <td style="padding: 5px 0;"><strong>Date:</strong> <span class="underline-field" style="width: 180px;">{{ interview_done_by_date_formatted }}</span></td>
+        </tr>
+    </table>
+    {% endif %}
+
+    <!-- ================= PROPRIETARY RIGHTS ACKNOWLEDGMENT ================= -->
+    <!-- PAGE 7 (or 4) -->
+    <div class="page-break"></div>
+    <br>
+    <h2 style="font-size: 11.5pt; text-align: center; margin-bottom: 15px;">PROPRIETARY RIGHTS ACKNOWLEDGMENT UPON
+        RESIGNATION &<br>DISCONTINUANCE OF SERVICE</h2>
+
+    <p style="font-size: 9.5pt;">This Acknowledgment (the “agreement”) is made and effective this Date: <span
+            class="underline-field" style="width: 120px;">{{ proprietary_date_formatted }}</span>.</p>
+    <p style="font-size: 9.5pt;">
+        <strong>BETWEEN: Name</strong> <span class="underline-field" style="width: 180px;">{{ employee.full_name }}</span> <strong>and Address of an individual with the main address at</strong><br>
+        <span class="underline-field" style="width: 100%;">{{ data.proprietary_address }}</span>
+    </p>
+    <p style="font-size: 9.5pt;">
+        <strong>AND: MLOPS Solutions Private Limited.</strong> ‘The Company’ registered in India with its registered
+        office located at 8th Floor, B Block, Meenakshi Tech Park, Gachibowli, Hyderabad, 500032
+    </p>
+
+    <p style="text-align: center; font-weight: bold; margin-top: 15px; margin-bottom: 5px;">TERMS</p>
+    <p style="font-size: 9.5pt; font-style: italic;">As a former associate, you hereby acknowledge and agree:</p>
+
+    <p class="text-justify" style="font-size: 9pt; margin-bottom: 10px;">
+        1. Through the course of your employment with the Company, you have been involved in and
+        Contributed to the development of certain items that are proprietary to the company and have
+        been exposed to certain information that is proprietary and of strategic and operational
+        advantage of the Company.
+    </p>
+    <p class="text-justify" style="font-size: 9pt; margin-bottom: 10px;">
+        These items may have included items that are Copy Right able, subject to trademark
+        Protection, trade secrets, confidential, subject to patent protection or otherwise considered by
+        the company to be proprietary in nature. They include things such as Business and marketing
+        plans, advertising, computer programs and source code, databases and database engines, logos,
+        websites, system documentation, computer algorithms, data enhancement and improvement,
+        training programs, customer inquiries and complaints, modification reports, customer lists and
+        other information and materials that are of strategic importance of the company. These items
+        are all assets of the company and are of considerable Business and strategic advantage to the
+        company and is protected under copyright laws, trade secrete laws, Patent law, Trademark laws
+        and a variety of state laws and under provisions that are included in any confidentiality
+        agreement, employment agreement or other agreement that you may have signed and under the
+        general employment policies of the company.
+    </p>
+    <p class="text-justify" style="font-size: 9pt; margin-bottom: 10px;">
+        2. You acknowledge and agree that your contribution to the development of all proprietary
+        information of the company was done in the course and within the scope of your employment
+        and that all work product arising and resulting from your efforts is the property of the Company.
+    </p>
+    <p class="text-justify" style="font-size: 9pt; margin-bottom: 10px;">
+        3. You acknowledge that the (EMPLOYMENT AGREEMENT; CONFIDENTIALITY AGREEMENT;
+        OTHER AGREEMENT) that you signed upon your initial employment with the company as well as
+        the company policy on proprietary information, state that all such work product is the proprietary
+        property of the Company.
+    </p>
+    <p class="text-justify" style="font-size: 9pt; margin-bottom: 10px;">
+        4. You acknowledge and agree that all of the work product that you developed or contributed to,
+        directly or indirectly, during your item of employment with the Company, were “works made for
+        hire” as defined in the Indian Copyright Act and as such the company will be deemed as the
+        “author” of such work product for Copyright Law purposes.
+    </p>
+
+    <!-- PAGE 8 (or 5) -->
+    <div class="page-break"></div>
+    <p class="text-justify" style="font-size: 9pt; margin-bottom: 10px;">
+        5. Upon Your end of service, you must refrain from any use, disclosure or exploitation of all
+        proprietary information of the company, including such proprietary information that was
+        developed through your efforts. The company claims all copyrights and other legal protection in
+        and to such information and as such, any use by you of such information will be an infringement
+        on the rights of the company, in addition to being violation of any agreement that you have may
+        signed and this agreement. Certain of the company proprietary information is also protected
+        under state and federal trade secrets laws which your use or disclosure of such information
+        would also violate.
+    </p>
+    <p class="text-justify" style="font-size: 9pt; margin-bottom: 10px;">
+        6. Mutual Non-Disparagement: Neither the Company nor Executive shall make any oral or written
+        statement about the other party which is intended or reasonably likely to disparage the other
+        party, or otherwise degrade the other party’s reputation.
+    </p>
+    <p class="text-justify" style="font-size: 9pt; margin-bottom: 10px;">
+        7. Prior to departing from the Company facilities, you shall turn over all items in your possession
+        that contain any proprietary information of the Company. By executing in the space provided
+        below you certify, acknowledge, agree, represent and warrant that all items containing any
+        proprietary information of the Company have been delivered to the company and that you are
+        no longer in possession of any such materials.
+    </p>
+    <p class="text-justify" style="font-size: 9pt; margin-bottom: 10px;">
+        8. After working at MLOPS Solutions Private Limited., for a period of 3 (Three) years from the end
+        of service of your employment, you will not induce or attempt to influence directly or indirectly,
+        any employee at MLOPS Solutions Private Limited to terminate his/her
+        employment/employment with MLOPS Solutions Private Limited. or to
+        work for you or any other person or entity.
+    </p>
+    <p class="text-justify" style="font-size: 9pt; margin-bottom: 10px;">
+        9. You acknowledge and agree that all Company proprietary information is of substantial value
+        and strategic importance to the company and that disclosure or use of the same will cause
+        irreparable injury to the company and its prospects, as such, you agree that damages and injury
+        to the company in the event of unauthorized disclosure or use would difficult to ascertain and
+        calculate with certainty. The company will be entitled to equitable relief, including but not
+        limited to injunction against the unauthorized use and disclosure of any Company proprietary
+        information. You agree that these equitable remedies are appropriate forms of relief.
+    </p>
+
+    <!-- PAGE 9 (or 6) -->
+    <div class="page-break"></div>
+    <br><br>
+    <p class="text-justify" style="font-size: 8.5pt; font-weight: bold; line-height: 1.5;">
+        BY SIGNING BELOW, YOU ACKNOWLEDGE AND AGREE THAT YOU HAVE PREVIOUSLY
+        ENTERED INTO AN AGREEMENT WITH THE COMPANY RESTRICTING YOU FROM DISCLOSURE
+        OF PROPRIETARY INFORMATION AND THAT YOU UNDERSTAND THAT THE TERMS OF THOSE
+        RESTRICTIONS CONTINUE INDEFINITELY FOLLOWING THE END OF SERVICE OF YOUR
+        EMPLOYMENT WITH THE COMPANY. YOU FURTHER ACKNOWLEDGE THAT YOU HAVE READ
+        AND UNDERSTAND COMPANY POLICIES WITH RESPECT TO PROTECTION PROPRIETARY
+        INFORMATION AND THAT YOU WILL TAKE NO ACTIONS CONTRARY THERETO.
+    </p>
+
+    <br><br>
+    <p><strong>COMPANY ASSOCIATE</strong></p>
+    <br>
+    <table style="width: 100%; border: none;">
+        <tr>
+            <td style="width: 50%; vertical-align: bottom;">
+                <img src="{{ data.signature_base64 }}" class="signature-img"><br>
+                <span class="underline-field" style="width: 200px;"></span>
+                <p style="margin-top: 5px;"><strong>Authorized Signature</strong></p>
+            </td>
+            <td style="width: 50%; vertical-align: bottom;">
+                <br><br>
+                <span class="underline-field" style="width: 200px; display: inline-block; padding-bottom: 5px;">{{ employee.full_name }}</span>
+                <p style="margin-top: 5px;"><strong>Name and Title</strong></p>
+            </td>
+        </tr>
+    </table>
+
+</body>
+
+</html>

@@ -1,0 +1,395 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Finance Dashboard - ERMS{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    {% include 'employees/includes/main_tabs.html' %}
+
+    <!-- Finance Sub-navigation -->
+    <div class="row mb-4 mt-3">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <div class="d-flex justify-content-center flex-wrap gap-2">
+                        <a href="{% url 'finance_dashboard' %}"
+                            class="btn btn-outline-primary active flex-fill text-center">
+                            <i class="fas fa-tachometer-alt me-1"></i>Dashboard
+                        </a>
+                        <a href="{% url 'invoice_list' %}" class="btn btn-outline-success flex-fill text-center">
+                            <i class="fas fa-file-invoice me-1"></i>Invoices
+                        </a>
+                        <a href="{% url 'receivable_list' %}" class="btn btn-outline-primary flex-fill text-center">
+                            <i class="fas fa-hand-holding-usd me-1"></i>Receivables
+                        </a>
+                        <a href="{% url 'expense_list' %}" class="btn btn-outline-info flex-fill text-center">
+                            <i class="fas fa-shopping-cart me-1"></i>Expenses
+                        </a>
+                        <a href="{% url 'compliance_list' %}" class="btn btn-outline-warning flex-fill text-center">
+                            <i class="fas fa-gavel me-1"></i>Compliance
+                        </a>
+                        <a href="{% url 'finance_reports' %}" class="btn btn-outline-secondary flex-fill text-center">
+                            <i class="fas fa-chart-bar me-1"></i>Reports
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-12">
+            <h2 class="mb-0">
+                <i class="fas fa-chart-line text-primary me-2"></i>
+                Finance Dashboard
+            </h2>
+            <p class="text-muted mt-1">Financial overview and key metrics</p>
+        </div>
+    </div>
+
+    <!-- KPI Cards -->
+    <div class="row mb-4">
+        <!-- Monthly Invoices Card -->
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-success shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
+                                Raised Invoices ({{ salary_period }})
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">
+                                ₹{{ monthly_revenue|floatformat:0 }}
+                            </div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-calendar-check fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Monthly Receivables Card -->
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-primary shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
+                                Receivables ({{ salary_period }})
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">
+                                ₹{{ total_receivables|floatformat:0 }}
+                            </div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-hand-holding-usd fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!--
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-info shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-info text-uppercase mb-1">
+                                Salaries ({{ salary_period }})
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">
+                                ₹{{ salary_expenses|floatformat:0 }}
+                            </div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-user-tie fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        -->
+
+        <!-- Other Expenses Card -->
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-danger shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-danger text-uppercase mb-1">
+                                Other Exp. ({{ salary_period }})
+                            </div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">
+                                ₹{{ other_expenses|floatformat:0 }}
+                            </div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-shopping-cart fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Net Profit/Loss Card -->
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-warning shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">
+                                Profit/Loss ({{ salary_period }})
+                            </div>
+                            <div
+                                class="h5 mb-0 font-weight-bold text-gray-800 {% if profit_loss >= 0 %}text-success{% else %}text-danger{% endif %}">
+                                ₹{{ profit_loss|floatformat:0 }}
+                            </div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-chart-line fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pending & Outstanding Metrics -->
+    <div class="row mb-4">
+        <div class="col-xl-6 col-md-6 mb-4">
+            <div class="card shadow h-100">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-warning">
+                        <i class="fas fa-gavel me-2"></i>
+                        Pending Compliance
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="text-center">
+                        <span class="h4 text-warning">₹{{ pending_compliance|floatformat:0 }}</span>
+                        <p class="text-muted mb-0">Government payments</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+        <div class="col-xl-6 col-md-6 mb-4">
+            <div class="card shadow h-100">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-danger">
+                        <i class="fas fa-file-invoice-dollar me-2"></i>
+                        Pending Invoices
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="text-center">
+                        <span class="h4 text-danger">₹{{ pending_invoices|floatformat:0 }}</span>
+                        <p class="text-muted mb-0">Outstanding invoice balance</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Lifetime Metrics -->
+    <div class="row mb-4">
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card shadow h-100">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        <i class="fas fa-history me-2"></i>
+                        Lifetime Invoiced
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="text-center">
+                        <span class="h4 text-primary">₹{{ total_revenue|floatformat:0 }}</span>
+                        <p class="text-muted mb-0">Total received invoices</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Lifetime Receivables Card -->
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card shadow h-100">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-success">
+                        <i class="fas fa-hand-holding-usd me-2"></i>
+                        Lifetime Receivables
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="text-center">
+                        <span class="h4 text-success">₹{{ total_lifetime_receivables|floatformat:0 }}</span>
+                        <p class="text-muted mb-0">Total collected receivables</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card shadow h-100">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-danger">
+                        <i class="fas fa-file-invoice-dollar me-2"></i>
+                        Lifetime Expenses
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="text-center">
+                        <span class="h4 text-danger">₹{{ total_expenses|floatformat:0 }}</span>
+                        <p class="text-muted mb-0">Total staff + admin costs</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card shadow h-100">
+                <div class="card-header py-3">
+                    <h6
+                        class="m-0 font-weight-bold {% if lifetime_profit_loss >= 0 %}text-success{% else %}text-danger{% endif %}">
+                        <i class="fas fa-chart-line me-2"></i>
+                        Lifetime Profit/Loss
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="text-center">
+                        <span class="h4 {% if lifetime_profit_loss >= 0 %}text-success{% else %}text-danger{% endif %}">₹{{ lifetime_profit_loss|floatformat:0 }}</span>
+                        <p class="text-muted mb-0">Net lifetime margin</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Recent Activity -->
+    <div class="row">
+        <!-- Recent Invoices -->
+        <div class="col-xl-4 col-lg-12 mb-4">
+            <div class="card shadow h-100">
+                <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        <i class="fas fa-clock me-2"></i>Recent Invoices
+                    </h6>
+                    <a href="{% url 'invoice_list' %}" class="btn btn-sm btn-outline-light">View All</a>
+                </div>
+                <div class="card-body">
+                    {% for invoice in recent_invoices %}
+                    <div class="d-flex align-items-center mb-3">
+                        <div class="flex-grow-1">
+                            <div class="font-weight-bold">{{ invoice.invoice_number }}</div>
+                            <div class="text-muted small">{{ invoice.client.company_name }}</div>
+                        </div>
+                        <div class="text-right">
+                            <div class="font-weight-bold">₹{{ invoice.total_amount|floatformat:0 }}</div>
+                            <span
+                                class="badge {% if invoice.status == 'paid' %}bg-success{% elif invoice.status == 'overdue' %}bg-danger{% else %}bg-warning{% endif %}">
+                                {{ invoice.get_status_display }}
+                            </span>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <p class="text-muted mb-0">No recent invoices</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Expenses -->
+        <div class="col-xl-4 col-lg-12 mb-4">
+            <div class="card shadow h-100">
+                <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                    <h6 class="m-0 font-weight-bold text-success">
+                        <i class="fas fa-receipt me-2"></i>Recent Expenses
+                    </h6>
+                    <a href="{% url 'expense_list' %}" class="btn btn-sm btn-outline-light">View All</a>
+                </div>
+                <div class="card-body">
+                    {% for expense in recent_expenses %}
+                    <div class="d-flex align-items-center mb-3">
+                        <div class="flex-grow-1">
+                            <div class="font-weight-bold">{{ expense.category.name }}</div>
+                            <div class="text-muted small">{{ expense.employee.full_name }}</div>
+                        </div>
+                        <div class="text-right">
+                            <div class="font-weight-bold">₹{{ expense.amount|floatformat:0 }}</div>
+                            <span
+                                class="badge {% if expense.status == 'reimbursed' %}bg-success{% elif expense.status == 'paid' %}bg-primary{% elif expense.status == 'approved' %}bg-info{% else %}bg-secondary{% endif %}">
+                                {{ expense.get_status_display }}
+                            </span>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <p class="text-muted mb-0">No recent expenses</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Compliance Payments -->
+        <div class="col-xl-4 col-lg-12 mb-4">
+            <div class="card shadow h-100">
+                <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                    <h6 class="m-0 font-weight-bold text-warning">
+                        <i class="fas fa-gavel me-2"></i>Recent Compliance
+                    </h6>
+                    <a href="{% url 'compliance_list' %}" class="btn btn-sm btn-outline-light">View All</a>
+                </div>
+                <div class="card-body">
+                    {% for comp in recent_compliance %}
+                    <div class="d-flex align-items-center mb-3">
+                        <div class="flex-grow-1">
+                            <div class="font-weight-bold">{{ comp.get_payment_type_display }}</div>
+                            <div class="text-muted small">{{ comp.due_date|date:"d M Y" }}</div>
+                        </div>
+                        <div class="text-right">
+                            <div class="font-weight-bold">₹{{ comp.amount|floatformat:0 }}</div>
+                            <span
+                                class="badge {% if comp.status == 'paid' %}bg-success{% elif comp.status == 'overdue' %}bg-danger{% else %}bg-warning{% endif %}">
+                                {{ comp.get_status_display }}
+                            </span>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <p class="text-muted mb-0">No recent compliance payments</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .border-left-primary {
+        border-left: 0.25rem solid #4e73df !important;
+    }
+
+    .border-left-success {
+        border-left: 0.25rem solid #1cc88a !important;
+    }
+
+    .border-left-info {
+        border-left: 0.25rem solid #36b9cc !important;
+    }
+
+    .border-left-warning {
+        border-left: 0.25rem solid #f6c23e !important;
+    }
+
+    .text-primary {
+        color: #5a5c69 !important;
+    }
+
+    .text-gray-800 {
+        color: #5a5c69 !important;
+    }
+</style>
+{% endblock %}

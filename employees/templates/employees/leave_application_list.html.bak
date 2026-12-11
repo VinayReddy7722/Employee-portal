@@ -1,0 +1,1426 @@
+{% extends 'base.html' %}
+{% load custom_filters %}
+
+{% block extra_css %}
+<style>
+    /* Leave status tabs: clean responsive chip layout */
+    .status-tabs {
+        display: flex !important;
+        flex-wrap: nowrap;
+        gap: 0.55rem;
+        justify-content: flex-end;
+        max-width: 100%;
+        overflow-x: auto;
+        overflow-y: hidden;
+        padding-bottom: 0.2rem;
+        scrollbar-width: thin;
+    }
+
+    .status-tab-link {
+        min-width: 132px;
+        flex: 0 0 auto;
+        font-size: 0.92rem;
+        font-weight: 700;
+        letter-spacing: 0.01em;
+        white-space: nowrap;
+        border-radius: 999px !important;
+        padding: 0.5rem 0.95rem !important;
+        text-align: center;
+        border: 1px solid rgba(10, 42, 102, 0.22) !important;
+        background: #fff !important;
+    }
+
+    .status-tab-link.active {
+        background: #0a2a66 !important;
+        color: #fff !important;
+        border-color: #0a2a66 !important;
+    }
+
+    /* Ensure active tab text always stays readable */
+    .status-tab-link.active.status-pending,
+    .status-tab-link.active.status-cancel,
+    .status-tab-link.active.status-approved,
+    .status-tab-link.active.status-rejected,
+    .status-tab-link.active.status-all,
+    .status-tab-link.active.status-compoff {
+        color: #fff !important;
+    }
+
+    .status-tab-link.status-pending {
+        color: #0a2a66 !important;
+    }
+
+    .status-tab-link.status-cancel {
+        color: #b45309 !important;
+    }
+
+    .status-tab-link.status-approved {
+        color: #166534 !important;
+    }
+
+    .status-tab-link.status-rejected {
+        color: #b91c1c !important;
+    }
+
+    .status-tab-link.status-all {
+        color: #334155 !important;
+    }
+
+    .status-tab-link.status-compoff {
+        color: #7c3aed !important;
+    }
+
+    .status-tab-link:hover:not(.active) {
+        transform: none;
+        background: rgba(10, 42, 102, 0.08) !important;
+        color: #0a2a66 !important;
+    }
+
+    .status-tab-link.status-pending:hover:not(.active),
+    .status-tab-link.status-pending:focus-visible:not(.active) {
+        background: #eff6ff !important;
+        color: #0a2a66 !important;
+        border-color: rgba(10, 42, 102, 0.45) !important;
+    }
+
+    .status-tab-link.status-cancel:hover:not(.active),
+    .status-tab-link.status-cancel:focus-visible:not(.active) {
+        background: #fff7ed !important;
+        color: #92400e !important;
+        border-color: rgba(180, 83, 9, 0.45) !important;
+    }
+
+    .status-tab-link.status-approved:hover:not(.active),
+    .status-tab-link.status-approved:focus-visible:not(.active) {
+        background: #ecfdf5 !important;
+        color: #14532d !important;
+        border-color: rgba(22, 101, 52, 0.45) !important;
+    }
+
+    .status-tab-link.status-rejected:hover:not(.active),
+    .status-tab-link.status-rejected:focus-visible:not(.active) {
+        background: #fef2f2 !important;
+        color: #991b1b !important;
+        border-color: rgba(185, 28, 28, 0.45) !important;
+    }
+
+    .status-tab-link.status-all:hover:not(.active),
+    .status-tab-link.status-all:focus-visible:not(.active) {
+        background: #f8fafc !important;
+        color: #1e293b !important;
+        border-color: rgba(51, 65, 85, 0.45) !important;
+    }
+
+    .status-tab-link.status-compoff:hover:not(.active),
+    .status-tab-link.status-compoff:focus-visible:not(.active) {
+        background: #f5f3ff !important;
+        color: #6d28d9 !important;
+        border-color: rgba(124, 58, 237, 0.45) !important;
+    }
+
+    .status-tab-link.active,
+    .status-tab-link.active:hover,
+    .status-tab-link.active:focus-visible {
+        background: #071c45 !important;
+        color: #fff !important;
+        border-color: #071c45 !important;
+    }
+
+    .status-tabs .badge {
+        background: #f74360 !important;
+        color: #fff !important;
+        font-size: 0.72rem;
+        min-width: 1.3rem;
+    }
+
+    /* Mobile-friendly styles */
+    @media (max-width: 768px) {
+        .leave-app-header {
+            flex-direction: column !important;
+            align-items: flex-start !important;
+            gap: 1rem;
+        }
+
+        .leave-app-title-wrapper {
+            width: 100%;
+        }
+
+        .leave-app-title {
+            font-size: 1rem !important;
+        }
+
+        .status-tabs-wrapper {
+            width: 100%;
+            overflow: visible;
+        }
+
+        .status-tabs {
+            justify-content: flex-start;
+            max-width: 100%;
+        }
+
+        .status-tab-link {
+            white-space: nowrap;
+            font-size: 0.8rem;
+            line-height: 1.2;
+            min-height: 40px;
+            min-width: 120px;
+            padding: 0.45rem 0.55rem !important;
+        }
+
+        /* Hide table on mobile,show cards instead */
+        .table-responsive {
+            display: none !important;
+        }
+
+        .mobile-leave-cards {
+            display: block !important;
+        }
+
+        .mobile-leave-card {
+            border: 1px solid rgba(10, 42, 102, 0.18);
+            border-radius: 0.5rem;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            background: white;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        .mobile-leave-card .card-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 0.75rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .mobile-leave-card .card-row:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .mobile-leave-card .card-label {
+            font-weight: 600;
+            color: #12213f;
+            font-size: 0.85rem;
+            flex-shrink: 0;
+            margin-right: 1rem;
+        }
+
+        .mobile-leave-card .card-value {
+            text-align: right;
+            flex-grow: 1;
+            word-break: break-word;
+        }
+
+        .mobile-leave-card .action-buttons {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            margin-top: 0.5rem;
+        }
+
+        .mobile-leave-card .action-buttons .btn {
+            flex: 1;
+            min-width: 120px;
+        }
+    }
+
+    @media (min-width: 769px) {
+        .mobile-leave-cards {
+            display: none !important;
+        }
+    }
+
+    /* Ensure badges and buttons are touch-friendly */
+    .btn-group-sm>.btn {
+        min-height: 38px;
+    }
+
+    /* Filter bar spacing and layout */
+    .filter-bar-form {
+        flex-wrap: wrap !important;
+        padding-bottom: 0.5rem;
+    }
+
+    .filter-bar-form>div {
+        min-width: 120px;
+    }
+
+    @media (max-width: 768px) {
+        .filter-bar-form>div {
+            min-width: 140px;
+        }
+
+        .filter-bar-form {
+            gap: 0.5rem;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+{% include 'employees/includes/main_tabs.html' %}
+
+<!-- Filter Bar: Single row,after main tabs -->
+<div class="container-fluid mb-3">
+    <div class="row justify-content-center">
+        <div class="col-lg-10 col-md-11 col-12 d-flex justify-content-center">
+            <form method="get" class="filter-bar-form w-100">
+                <style>
+                    .custom-scroll-filter::-webkit-scrollbar {
+                        height: 6px;
+                    }
+
+                    .custom-scroll-filter::-webkit-scrollbar-track {
+                        background: #f1f1f1;
+                        border-radius: 4px;
+                    }
+
+                    .custom-scroll-filter::-webkit-scrollbar-thumb {
+                        background: #c1c1c1;
+                        border-radius: 4px;
+                    }
+
+                    .custom-scroll-filter::-webkit-scrollbar-thumb:hover {
+                        background: #a8a8a8;
+                    }
+                </style>
+                <div class="d-flex align-items-end justify-content-start justify-content-md-center mb-3 pb-2 custom-scroll-filter"
+                    style="overflow-x: auto; flex-wrap: nowrap; gap: 1rem;">
+                    <div>
+                        <label for="action_type" class="form-label mb-0">Action Type</label>
+                        <select name="status" id="action_type" class="form-select" style="width: 180px;">
+                            <option value="pending" {% if current_status|eq:'pending' or not current_status %}selected{% endif %}>Pending Requests</option>
+                            <option value="cancel_requested" {% if current_status|eq:'cancel_requested' %}selected{% endif %}>Cancel Request</option>
+                            <option value="approved" {% if current_status|eq:'approved' %}selected{% endif %}>Approved
+                            </option>
+                            <option value="rejected" {% if current_status|eq:'rejected' %}selected{% endif %}>Rejected
+                            </option>
+                            <option value="all" {% if current_status|eq:'all' %}selected{% endif %}>All</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="employee_id" class="form-label mb-0">Employee</label>
+                        <select name="employee_id" id="employee_id" class="form-select" style="width: 200px;">
+                            <option value="">All Employees</option>
+                            {% for emp in employees %}
+                            <option value="{{ emp.pk }}" {% if current_employee|eq:emp.pk %}selected{% endif %}>
+                                {{ emp.full_name }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div>
+                        <label for="from_date" class="form-label mb-0">From Date</label>
+                        <input type="date" name="from_date" id="from_date" class="form-control"
+                            value="{{ request.GET.from_date|default:'' }}" style="width: 140px;">
+                    </div>
+                    <div>
+                        <label for="to_date" class="form-label mb-0">To Date</label>
+                        <input type="date" name="to_date" id="to_date" class="form-control"
+                            value="{{ request.GET.to_date|default:'' }}" style="width: 140px;">
+                    </div>
+                </div>
+                <div class="row justify-content-center">
+                    <div class="col-auto d-flex align-items-center flex-wrap gap-2">
+                        <button type="submit" class="btn btn-primary px-4">Search</button>
+                        <a href="{% url 'leave_application_list' %}" class="btn btn-outline-secondary px-4">Clear</a>
+                        <div class="dropdown">
+                            <button class="btn btn-success dropdown-toggle px-4" type="button" id="generateDropdown"
+                                data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="fas fa-file-export"></i> Generate
+                            </button>
+                            <ul class="dropdown-menu shadow" aria-labelledby="generateDropdown">
+                                <li>
+                                    <button type="submit" name="format" value="csv"
+                                        formaction="{% url 'leave_report_export' %}" class="dropdown-item">
+                                        <i class="fas fa-file-csv text-success me-2"></i> Download CSV
+                                    </button>
+                                </li>
+                                <li>
+                                    <button type="submit" name="format" value="pdf"
+                                        formaction="{% url 'leave_report_export' %}" class="dropdown-item">
+                                        <i class="fas fa-file-pdf text-danger me-2"></i> Download PDF
+                                    </button>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </form>
+
+        </div>
+    </div>
+</div>
+
+<div class="container-fluid py-4">
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header leave-app-header d-flex justify-content-between align-items-center">
+                    <div class="leave-app-title-wrapper d-flex align-items-center">
+                        <a href="{% url 'employee_list' %}" class="btn btn-outline-secondary btn-sm border-0 me-2"
+                            title="Go Back">
+                            <i class="fas fa-arrow-left fa-lg text-primary"></i>
+                        </a>
+                        <h5 class="mb-0 leave-app-title">Leave Applications Management</h5>
+                    </div>
+                    <div class="status-tabs-wrapper">
+                        <div class="status-tabs d-flex gap-2">
+                            <a href="?status=pending"
+                                class="btn btn-sm status-tab-link status-pending {% if current_status == 'pending' %}active{% endif %}">
+                                Pending
+                                {% if pending_count > 0 %}
+                                <span class="badge bg-danger rounded-pill ms-1">{{ pending_count }}</span>
+                                {% endif %}
+                            </a>
+                            <a href="?status=cancel_requested"
+                                class="btn btn-sm status-tab-link status-cancel {% if current_status == 'cancel_requested' %}active{% endif %}">
+                                Cancel Req.
+                                {% if cancel_requested_count > 0 %}
+                                <span class="badge bg-danger rounded-pill ms-1">{{ cancel_requested_count }}</span>
+                                {% endif %}
+                            </a>
+                            <a href="?status=approved"
+                                class="btn btn-sm status-tab-link status-approved {% if current_status == 'approved' %}active{% endif %}">Approved</a>
+                            <a href="?status=rejected"
+                                class="btn btn-sm status-tab-link status-rejected {% if current_status == 'rejected' %}active{% endif %}">Rejected</a>
+                            <a href="?status=all"
+                                class="btn btn-sm status-tab-link status-all {% if current_status == 'all' %}active{% endif %}">All</a>
+                            <a href="{% url 'comp_off_manage' %}"
+                                class="btn btn-sm status-tab-link status-compoff">Comp-Off</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="card-body mt-3">
+                {% if leaves %}
+                <!-- Desktop Table View -->
+                <div class="table-responsive mt-2">
+                    <table class="table table-hover text-center align-middle">
+                        <thead>
+                            <tr>
+                                <th>Employee</th>
+                                <th>Leave Type</th>
+                                <th>From - To</th>
+                                <th>Reason</th>
+                                <th>Status / Category</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for leave in leaves %}
+                            <tr>
+                                <td>
+                                    <div class="fw-bold">{{ leave.employee.full_name }}</div>
+                                    <div class="text-muted small">{{ leave.employee.employee_id }}</div>
+                                    <div class="small">
+                                        Probation:
+                                        {% if leave.employee.is_probation_over %}
+                                        <span class="text-success fw-semibold">Completed</span>
+                                        {% else %}
+                                        <span class="text-danger fw-semibold">On Probation</span>
+                                        {% endif %}
+                                    </div>
+                                </td>
+                                <td>{{ leave.get_leave_type_display }}</td>
+                                <td>
+                                    <div>{{ leave.start_date|date:"M d,Y" }}</div>
+                                    <div class="text-muted small">to</div>
+                                    <div>{{ leave.end_date|date:"M d,Y" }}</div>
+                                </td>
+                                <td style="max-width: 150px;">
+                                    <div class="reason-cell">
+                                        {% if leave.reason|length > 25 %}
+                                        <a href="javascript:void(0)" class="text-primary text-decoration-none fw-medium"
+                                            onclick="showFullReason(this,'{{ leave.reason|escapejs }}','Employee Reason')">
+                                            {{ leave.reason|truncatechars:25 }}
+                                        </a>
+                                        {% else %}
+                                        <span class="text-dark">{{ leave.reason }}</span>
+                                        {% endif %}
+
+                                        {% if leave.cancellation_reason %}
+                                        <div class="mt-2 pt-1 border-top">
+                                            <small class="text-danger d-block fw-bold">Cancel Reason:</small>
+                                            {% if leave.cancellation_reason|length > 25 %}
+                                            <a href="javascript:void(0)" class="text-danger text-decoration-none small"
+                                                onclick="showFullReason(this,'{{ leave.cancellation_reason|escapejs }}','Cancellation Reason')">
+                                                {{ leave.cancellation_reason|truncatechars:25 }}
+                                            </a>
+                                            {% else %}
+                                            <span class="text-muted small">{{ leave.cancellation_reason }}</span>
+                                            {% endif %}
+                                        </div>
+                                        {% endif %}
+                                    </div>
+                                </td>
+                                <td>
+                                    <span
+                                        class="badge {% if leave.status == 'approved' %}bg-success{% elif leave.status == 'rejected' %}bg-danger{% elif leave.status == 'cancel_requested' %}bg-info{% elif leave.status == 'cancelled' %}bg-secondary{% else %}bg-warning text-dark{% endif %}">
+                                        {{ leave.get_status_display }}
+                                    </span>
+                                    {% if leave.status == 'approved' %}
+                                    <div class="small mt-1 text-uppercase fw-bold text-muted">
+                                        {% if leave.paid_days > 0 and leave.lop_days > 0 %}
+                                        {{ leave.paid_days }} Paid,{{ leave.lop_days }} LOP
+                                        {% elif leave.paid_days > 0 %}
+                                        Paid Leave
+                                        {% else %}
+                                        LOP
+                                        {% endif %}
+                                    </div>
+                                    {% if leave.charged_days %}
+                                    <div class="small text-muted">Total {{ leave.charged_days|floatformat:1 }} days</div>
+                                    {% endif %}
+                                    {% elif leave.status == 'cancel_requested' %}
+                                    <div class="small mt-1 text-uppercase fw-bold text-muted">
+                                        {% if leave.paid_days > 0 and leave.lop_days > 0 %}
+                                        {{ leave.paid_days }} Paid,{{ leave.lop_days }} LOP
+                                        {% elif leave.paid_days > 0 %}
+                                        Paid Leave
+                                        {% else %}
+                                        LOP
+                                        {% endif %}
+                                    </div>
+                                    {% if leave.charged_days %}
+                                    <div class="small text-muted">Total {{ leave.charged_days|floatformat:1 }} days</div>
+                                    {% endif %}
+                                    {% elif leave.status == 'cancelled' %}
+                                    <div class="small mt-1 text-uppercase fw-bold text-muted">
+                                        {% if leave.paid_days > 0 and leave.lop_days > 0 %}
+                                        {{ leave.paid_days }} Paid,{{ leave.lop_days }} LOP
+                                        {% elif leave.paid_days > 0 %}
+                                        Paid Leave
+                                        {% else %}
+                                        LOP
+                                        {% endif %}
+                                    </div>
+                                    {% if leave.charged_days %}
+                                    <div class="small text-muted">Total {{ leave.charged_days|floatformat:1 }} days</div>
+                                    {% endif %}
+                                    {% endif %}
+
+                                    {% if leave.is_sandwich_leave %}
+                                    <div class="mt-2">
+                                        <span class="badge bg-orange text-dark"
+                                            style="background-color: #f74360 !important;">
+                                            <i class="fas fa-link"></i> Bridge Leave
+                                        </span>
+                                        {% if leave.sandwich_count > 1 %}
+                                        <div class="small text-danger mt-1">
+                                            <strong>{{ leave.sandwich_count }}</strong> bridge pattern
+                                        </div>
+                                        {% elif leave.sandwich_count == 1 %}
+                                        <div class="small text-warning mt-1">
+                                            <strong>1st</strong> bridge pattern
+                                        </div>
+                                        {% endif %}
+                                    </div>
+                                    {% endif %}
+                                </td>
+
+                                <td>
+                                    {% if leave.status == 'pending' %}
+                                    <div class="btn-group btn-group-sm">
+                                        <button type="button" class="btn btn-success"
+                                            onclick="openApproveModalFromData(this)" data-pk="{{ leave.pk }}"
+                                            data-name="{{ leave.employee.full_name }}"
+                                            data-total-days="{{ leave.total_days|floatformat:1 }}"
+                                            data-regular-taken="{{ leave.employee.leave_balances.first.leaves_taken|floatformat:1 }}"
+                                            data-regular-remaining="{{ leave.employee.leave_balances.first.leaves_remaining|floatformat:1 }}"
+                                            data-comp-off-remaining="{{ leave.comp_off_balance.remaining|floatformat:1 }}"
+                                            data-is-sandwich="{{ leave.is_sandwich_leave|yesno:'true,false' }}"
+                                            data-sandwich-count="{{ leave.sandwich_count|default:0 }}"
+                                            data-period-name="{{ leave.period_name|default:'' }}"
+                                            data-start-date="{{ leave.start_date|date:'Y-m-d' }}"
+                                            data-end-date="{{ leave.end_date|date:'Y-m-d' }}"
+                                            data-half-day-date="{{ leave.half_day_date|date:'M d,Y' }}"
+                                            data-is-half-day="{{ leave.is_half_day|yesno:'true,false' }}"
+                                            data-leave-type="{{ leave.leave_type }}"
+                                            data-probation-status="{{ leave.employee.is_probation_over|yesno:'Completed,On Probation' }}"
+                                            data-joining-date="{{ leave.employee.date_of_joining|date:'M d,Y' }}"
+                                            data-is-split="{{ leave.is_split_sandwich|yesno:'true,false' }}"
+                                            data-bridge-days="{{ leave.bridge_days|default:0 }}"
+                                            data-bridge-side="{{ leave.bridge_side|default:'' }}"
+                                            data-bridge-dates="{{ leave.bridge_dates_str|default:'' }}">
+                                            <i class="fas fa-check"></i> Approve
+                                        </button>
+                                        <button type="button" class="btn btn-danger"
+                                            onclick="openRejectModal('{{ leave.pk }}','{{ leave.employee.full_name|escapejs }}')">
+                                            <i class="fas fa-times"></i> Reject
+                                        </button>
+                                    </div>
+                                    {% elif leave.status == 'cancel_requested' %}
+                                    <div class="btn-group btn-group-sm">
+                                        <button type="button" class="btn btn-info"
+                                            onclick="openCancelApproveModal('{{ leave.pk }}','{{ leave.employee.full_name|escapejs }}','{{ leave.paid_days }}')">
+                                            <i class="fas fa-undo"></i> Approve Cancel
+                                        </button>
+                                    </div>
+                                    {% else %}
+                                    <span class="text-muted small">Processed</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Mobile Card View -->
+                <div class="mobile-leave-cards">
+                    {% for leave in leaves %}
+                    <div class="mobile-leave-card">
+                        <div class="card-row">
+                            <span class="card-label">Employee</span>
+                            <div class="card-value">
+                                <div class="fw-bold">{{ leave.employee.full_name }}</div>
+                                <div class="text-muted small">{{ leave.employee.employee_id }}</div>
+                                <div class="small mt-1">
+                                    Probation:
+                                    {% if leave.employee.is_probation_over %}
+                                    <span class="text-success fw-semibold">Completed</span>
+                                    {% else %}
+                                    <span class="text-danger fw-semibold">On Probation</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card-row">
+                            <span class="card-label">Leave Type</span>
+                            <span class="card-value">{{ leave.get_leave_type_display }}</span>
+                        </div>
+
+                        <div class="card-row">
+                            <span class="card-label">Duration</span>
+                            <div class="card-value">
+                                <div>{{ leave.start_date|date:"M d,Y" }}</div>
+                                <div class="text-muted small">to</div>
+                                <div>{{ leave.end_date|date:"M d,Y" }}</div>
+                            </div>
+                        </div>
+
+                        <div class="card-row">
+                            <span class="card-label">Reason</span>
+                            <div class="card-value">
+                                {% if leave.reason|length > 30 %}
+                                <a href="javascript:void(0)" class="text-primary text-decoration-none"
+                                    onclick="showFullReason(this,'{{ leave.reason|escapejs }}','Employee Reason')">
+                                    {{ leave.reason|truncatechars:30 }}
+                                </a>
+                                {% else %}
+                                <span>{{ leave.reason }}</span>
+                                {% endif %}
+
+                                {% if leave.cancellation_reason %}
+                                <div class="mt-2 pt-2 border-top">
+                                    <small class="text-danger d-block fw-bold mb-1">Cancel Reason:</small>
+                                    {% if leave.cancellation_reason|length > 30 %}
+                                    <a href="javascript:void(0)" class="text-danger text-decoration-none small"
+                                        onclick="showFullReason(this,'{{ leave.cancellation_reason|escapejs }}','Cancellation Reason')">
+                                        {{ leave.cancellation_reason|truncatechars:30 }}
+                                    </a>
+                                    {% else %}
+                                    <span class="small">{{ leave.cancellation_reason }}</span>
+                                    {% endif %}
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="card-row">
+                            <span class="card-label">Status</span>
+                            <div class="card-value">
+                                <span
+                                    class="badge {% if leave.status == 'approved' %}bg-success{% elif leave.status == 'rejected' %}bg-danger{% elif leave.status == 'cancel_requested' %}bg-info{% elif leave.status == 'cancelled' %}bg-secondary{% else %}bg-warning text-dark{% endif %}">
+                                    {{ leave.get_status_display }}
+                                </span>
+                                {% if leave.status == 'approved' %}
+                                <div class="small mt-1 text-uppercase fw-bold text-muted">
+                                    {% if leave.paid_days > 0 and leave.lop_days > 0 %}
+                                    {{ leave.paid_days }} Paid,{{ leave.lop_days }} LOP
+                                    {% elif leave.paid_days > 0 %}
+                                    Paid Leave
+                                    {% else %}
+                                    LOP
+                                    {% endif %}
+                                </div>
+                                {% if leave.charged_days %}
+                                <div class="small text-muted">Total {{ leave.charged_days|floatformat:1 }} days</div>
+                                {% endif %}
+                                {% elif leave.status == 'cancel_requested' %}
+                                <div class="small mt-1 text-uppercase fw-bold text-muted">
+                                    {% if leave.paid_days > 0 and leave.lop_days > 0 %}
+                                    {{ leave.paid_days }} Paid,{{ leave.lop_days }} LOP
+                                    {% elif leave.paid_days > 0 %}
+                                    Paid Leave
+                                    {% else %}
+                                    LOP
+                                    {% endif %}
+                                </div>
+                                {% if leave.charged_days %}
+                                <div class="small text-muted">Total {{ leave.charged_days|floatformat:1 }} days</div>
+                                {% endif %}
+                                {% elif leave.status == 'cancelled' %}
+                                <div class="small mt-1 text-uppercase fw-bold text-muted">
+                                    {% if leave.paid_days > 0 and leave.lop_days > 0 %}
+                                    {{ leave.paid_days }} Paid,{{ leave.lop_days }} LOP
+                                    {% elif leave.paid_days > 0 %}
+                                    Paid Leave
+                                    {% else %}
+                                    LOP
+                                    {% endif %}
+                                </div>
+                                {% if leave.charged_days %}
+                                <div class="small text-muted">Total {{ leave.charged_days|floatformat:1 }} days</div>
+                                {% endif %}
+                                {% endif %}
+
+                                {% if leave.is_sandwich_leave %}
+                                <div class="mt-2">
+                                    <span class="badge bg-orange text-dark"
+                                        style="background-color: #f74360 !important;">
+                                        <i class="fas fa-link"></i> Bridge Leave
+                                    </span>
+                                    {% if leave.sandwich_count > 1 %}
+                                    <div class="small text-danger mt-1">
+                                        <strong>{{ leave.sandwich_count }}</strong> bridge pattern
+                                    </div>
+                                    {% elif leave.sandwich_count == 1 %}
+                                    <div class="small text-warning mt-1">
+                                        <strong>1st</strong> bridge pattern
+                                    </div>
+                                    {% endif %}
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="card-row">
+                            <span class="card-label">Actions</span>
+                            <div class="card-value">
+                                {% if leave.status == 'pending' %}
+                                <div class="action-buttons">
+                                    <button type="button" class="btn btn-success btn-sm"
+                                        onclick="openApproveModalFromData(this)" data-pk="{{ leave.pk }}"
+                                        data-name="{{ leave.employee.full_name }}"
+                                        data-total-days="{{ leave.total_days|floatformat:1 }}"
+                                        data-regular-taken="{{ leave.employee.leave_balances.first.leaves_taken|floatformat:1 }}"
+                                        data-regular-remaining="{{ leave.employee.leave_balances.first.leaves_remaining|floatformat:1 }}"
+                                        data-comp-off-remaining="{{ leave.comp_off_balance.remaining|floatformat:1 }}"
+                                        data-is-sandwich="{{ leave.is_sandwich_leave|yesno:'true,false' }}"
+                                        data-sandwich-count="{{ leave.sandwich_count|default:0 }}"
+                                        data-period-name="{{ leave.period_name|default:'' }}"
+                                        data-start-date="{{ leave.start_date|date:'Y-m-d' }}"
+                                        data-end-date="{{ leave.end_date|date:'Y-m-d' }}"
+                                        data-half-day-date="{{ leave.half_day_date|date:'M d,Y' }}"
+                                        data-is-half-day="{{ leave.is_half_day|yesno:'true,false' }}"
+                                        data-leave-type="{{ leave.leave_type }}"
+                                        data-probation-status="{{ leave.employee.is_probation_over|yesno:'Completed,On Probation' }}"
+                                        data-joining-date="{{ leave.employee.date_of_joining|date:'M d,Y' }}"
+                                        data-is-split="{{ leave.is_split_sandwich|yesno:'true,false' }}"
+                                        data-bridge-days="{{ leave.bridge_days|default:0 }}"
+                                        data-bridge-side="{{ leave.bridge_side|default:'' }}"
+                                        data-bridge-dates="{{ leave.bridge_dates_str|default:'' }}">
+                                        <i class="fas fa-check"></i> Approve
+                                    </button>
+                                    <button type="button" class="btn btn-danger btn-sm"
+                                        onclick="openRejectModal('{{ leave.pk }}','{{ leave.employee.full_name|escapejs }}')">
+                                        <i class="fas fa-times"></i> Reject
+                                    </button>
+                                </div>
+                                {% elif leave.status == 'cancel_requested' %}
+                                <div class="action-buttons">
+                                    <button type="button" class="btn btn-info btn-sm"
+                                        onclick="openCancelApproveModal('{{ leave.pk }}','{{ leave.employee.full_name|escapejs }}','{{ leave.paid_days }}')">
+                                        <i class="fas fa-undo"></i> Approve Cancel
+                                    </button>
+                                </div>
+                                {% else %}
+                                <span class="text-muted small">Processed</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="text-center py-5">
+                    <p class="text-muted mb-0">No leave applications found with the selected filters.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+    {% endblock %}
+
+    {% block extra_content %}
+    <!-- Approve Modal -->
+    <div class="modal fade" id="approveLeaveModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <form id="approveForm" method="POST" onsubmit="return validateSplitDays()">
+                {% csrf_token %}
+                <div class="modal-content">
+                    <div class="modal-header bg-success text-white">
+                        <h5 class="modal-title">Approve Leave Application</h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"
+                            aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <p>Approving leave for: <strong id="approveEmployeeName"></strong></p>
+                        <div id="compOffInfo" class="alert alert-primary py-2 mb-3" style="display: none;">
+                            <i class="fas fa-calendar-check me-2"></i>
+                            <strong>Leave Type: Comp-Off</strong>
+                            <small class="d-block mt-1 text-muted">This leave will be deducted from comp-off balance and
+                                marked as paid.</small>
+                        </div>
+                        <div class="alert alert-light border py-2 mb-3">
+                            <strong>Probation Details:</strong><br>
+                            <span class="ms-2">Status: <b id="approveProbationStatus">-</b></span><br>
+                            <span class="ms-2">Date of Joining: <b id="approveJoiningDate">-</b></span>
+                        </div>
+                        <div class="alert alert-info py-2">
+                            Total duration: <strong id="totalLeaveDays">0</strong> days
+                        </div>
+                        <div id="halfDayInfo" class="alert alert-secondary py-2" style="display: none;">
+                            Half day on: <strong id="halfDayDate">-</strong>
+                        </div>
+                        <div class="alert alert-warning py-2 small mb-3">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <strong>Regular Leave Balance:</strong><br>
+                                    <span class="ms-2">Taken: <b id="currentLeavesTaken">0</b></span><br>
+                                    <span class="ms-2">Remaining: <b id="currentLeavesRemaining">0</b></span>
+                                </div>
+                                <div class="col-md-6" id="compOffBalanceRow" style="display: none;">
+                                    <strong>Comp-Off Balance:</strong><br>
+                                    <span class="ms-2">Available: <b id="compOffRemaining">0</b></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="sandwichInfo" style="display: none;" class="alert alert-info py-2 small mb-3">
+                            <div class="d-flex align-items-center">
+                                <i class="fas fa-link me-2"></i>
+                                <span id="sandwichText"></span>
+                            </div>
+                            <div id="sandwichDetails" class="mt-2 small text-muted"></div>
+                            <div class="form-check mt-2">
+                                <input class="form-check-input" type="checkbox" name="apply_sandwich"
+                                    id="applySandwichRule" onchange="updateSplitDays(); updateDisplayedTotalDays();">
+                                <label class="form-check-label text-dark fw-bold" for="applySandwichRule">
+                                    Exclude weekends/holidays (count only working days)
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Bridge Adjacency Warning -->
+                        <div id="splitSandwichInfo" style="display: none;" class="alert alert-warning py-2 small mb-3">
+                            <div class="d-flex align-items-center">
+                                <i class="fas fa-exclamation-triangle me-2 text-dark"></i>
+                                <strong class="text-dark">Bridge Pattern Detected:</strong>
+                            </div>
+                            <div id="splitSandwichText" class="mt-1 text-dark"></div>
+                            <div class="form-check mt-2">
+                                <input class="form-check-input" type="checkbox" name="deduct_sandwich_days"
+                                    id="deductSandwichDays" onchange="updateSplitDays()">
+                                <label class="form-check-label text-dark fw-bold" for="deductSandwichDays">
+                                    Deduct Bridge Days? (<span id="bridgeDaysCount">0</span> days)
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Single Day Layout (Hidden by default) -->
+                        <div id="oneDayContainer" style="display: none;" class="mb-3">
+                            <label class="form-label">Leave Category <span class="text-danger">*</span></label>
+                            <select class="form-select" id="singleDaySelect" onchange="syncSingleDayInputs()">
+                                <option value="paid">Paid Leave (Salary Paid)</option>
+                                <option value="lop">LOP (Salary Deduction)</option>
+                            </select>
+                        </div>
+
+                        <!-- Multi Day Layout -->
+                        <div id="splitDaysContainer">
+                            <div class="row g-3">
+                                <div class="col-md-4" id="compOffDaysContainer" style="display: none;">
+                                    <label class="form-label" id="compOffDaysLabel">Comp-Off Days</label>
+                                    <input type="number" name="comp_off_days" id="inputCompOffDays" class="form-control"
+                                        step="0.5" min="0" value="0" onchange="updateSplitDays()">
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">Paid Days (Salary Paid)</label>
+                                    <input type="number" name="paid_days" id="inputPaidDays" class="form-control"
+                                        step="0.5" min="0" required onchange="updateSplitDays()">
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">LOP Days (Salary Deduct)</label>
+                                    <input type="number" name="lop_days" id="inputLopDays" class="form-control"
+                                        step="0.5" min="0" required onchange="updateSplitDays()">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mt-3">
+                            <label class="form-label">Approval Comment (Optional)</label>
+                            <textarea name="admin_comment" class="form-control" rows="3"
+                                placeholder="Enter reason for approval or other notes..."></textarea>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-success">Confirm Approval</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Reject Modal -->
+    <div class="modal fade" id="rejectLeaveModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <form id="rejectForm" method="POST">
+                {% csrf_token %}
+                <div class="modal-content">
+                    <div class="modal-header bg-danger text-white">
+                        <h5 class="modal-title">Reject Leave Application</h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"
+                            aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <p>Rejecting leave for: <strong id="rejectEmployeeName"></strong></p>
+                        <div class="mb-3">
+                            <label class="form-label">Reason for Rejection (Optional)</label>
+                            <textarea name="admin_comment" class="form-control" rows="3"
+                                placeholder="Please provide a reason for rejection if any..."></textarea>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-danger">Confirm Rejection</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Cancel Approve Modal -->
+    <div class="modal fade" id="approveCancelModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <form id="approveCancelForm" method="POST">
+                {% csrf_token %}
+                <div class="modal-content">
+                    <div class="modal-header bg-info text-white">
+                        <h5 class="modal-title">Approve Leave Cancellation</h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"
+                            aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <p>Approving cancellation for: <strong id="cancelApproveEmployeeName"></strong></p>
+                        <div class="alert alert-warning py-2">
+                            This will reverse <strong><span id="cancelPaidDays">0</span></strong> days from the
+                            employee's
+                            leaves taken.
+                        </div>
+                        <p>Are you sure you want to approve this cancellation request?</p>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">No,Go Back</button>
+                        <button type="submit" class="btn btn-info">Yes,Approve Cancellation</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Cancel Reject Modal -->
+    <div class="modal fade" id="rejectCancelModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <form id="rejectCancelForm" method="POST">
+                {% csrf_token %}
+                <div class="modal-content">
+                    <div class="modal-header bg-warning text-dark">
+                        <h5 class="modal-title">Reject Leave Cancellation</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <p>Rejecting cancellation for: <strong id="cancelRejectEmployeeName"></strong></p>
+                        <p>The leave will remain as <strong>Approved</strong>.</p>
+                        <div class="mb-3">
+                            <label class="form-label">Reason for Rejection (Optional)</label>
+                            <textarea name="admin_comment" class="form-control" rows="3"
+                                placeholder="Enter reason for rejecting cancellation..."></textarea>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-warning">Confirm Rejection</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Reason Detail Modal -->
+    <div class="modal fade" id="reasonDetailModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="reasonTitle">Reason</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <p id="fullReasonText" style="white-space: pre-wrap;"></p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endblock %}
+
+    {% block extra_js %}
+    <script>
+        // Holiday list for sandwich calculations
+        const holidayList = {{ holiday_list| safe }};
+
+        function openApproveModalFromData(btn) {
+            const d = btn.dataset;
+            openApproveModal(
+                d.pk,
+                d.name,
+                d.totalDays,
+                d.regularTaken,
+                d.regularRemaining,
+                d.compOffRemaining,
+                d.isSandwich,
+                d.sandwichCount,
+                d.periodName,
+                d.startDate,
+                d.endDate,
+                d.halfDayDate,
+                d.leaveType,
+                d.probationStatus,
+                d.joiningDate,
+                d.isSplit,
+                d.bridgeDays,
+                d.bridgeSide,
+                d.bridgeDates,
+                d.isHalfDay
+            );
+        }
+
+        function showFullReason(btn, reason, title) {
+            document.getElementById('reasonTitle').innerText = title;
+            document.getElementById('fullReasonText').innerText = reason;
+            bootstrap.Modal.getOrCreateInstance(document.getElementById('reasonDetailModal')).show();
+        }
+
+        let currentTotalDays = 0;
+        let currentSandwichTotalDays = 0;
+        let currentRegularRemaining = 0;
+        let currentCompOffRemaining = 0;
+        let currentBridgeDays = 0;
+
+        function getEffectiveBaseDays() {
+            const sandwichCheckbox = document.getElementById('applySandwichRule');
+            if (sandwichCheckbox && sandwichCheckbox.checked) {
+                return currentTotalDays;
+            }
+            return currentSandwichTotalDays;
+        }
+
+        function updateDisplayedTotalDays() {
+            const totalLeaveDaysElement = document.getElementById('totalLeaveDays');
+            if (totalLeaveDaysElement) {
+                totalLeaveDaysElement.innerText = getEffectiveBaseDays();
+            }
+        }
+
+        function calculateSandwichDetails(totalDays, showWeekendInfo) {
+            // Only show details for 2nd+ sandwich leaves (when weekends are included)
+            if (showWeekendInfo) {
+                return `<i class="fas fa-info-circle me-1"></i> This leave includes weekends/holidays between working days. Total duration: ${totalDays} days.`;
+            } else {
+                return ''; // No details for 1st sandwich leave
+            }
+        }
+
+        function openApproveModal(pk, name, totalDays, regularTaken, regularRemaining, compOffRemaining, isSandwich, sandwichCount, periodName, startDate, endDate, halfDayDate, leaveType, probationStatus, joiningDate, isSplit, bridgeDays, bridgeSide, bridgeDates, isHalfDay) {
+            // Reset button state
+            const submitBtn = document.querySelector('#approveForm button[type="submit"]');
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = 'Confirm Approval';
+
+            const isSandwichFlag = String(isSandwich || '').trim() === 'true';
+
+            // Always derive both totals from date range to avoid stale precomputed values.
+            currentTotalDays = parseFloat(totalDays) || 0;
+            currentSandwichTotalDays = currentTotalDays;
+            if (startDate && endDate) {
+                const startObj = new Date(startDate + 'T00:00:00');
+                const endObj = new Date(endDate + 'T00:00:00');
+                if (!isNaN(startObj.getTime()) && !isNaN(endObj.getTime()) && endObj >= startObj) {
+                    let workingDays = 0;
+                    let calendarDays = 0;
+                    let cursor = new Date(startObj);
+                    while (cursor <= endObj) {
+                        calendarDays += 1;
+                        const dayOfWeek = cursor.getDay();
+                        const y = cursor.getFullYear();
+                        const m = String(cursor.getMonth() + 1).padStart(2, '0');
+                        const d = String(cursor.getDate()).padStart(2, '0');
+                        const dateKey = `${y}-${m}-${d}`;
+                        if (dayOfWeek !== 0 && dayOfWeek !== 6 && !holidayList.includes(dateKey)) {
+                            workingDays += 1;
+                        }
+                        cursor.setDate(cursor.getDate() + 1);
+                    }
+
+                    if (halfDayDate || isHalfDay === 'true') {
+                        workingDays = Math.max(0, workingDays - 0.5);
+                        calendarDays = Math.max(0, calendarDays - 0.5);
+                    }
+
+                    currentTotalDays = parseFloat(workingDays.toFixed(1));
+                    currentSandwichTotalDays = parseFloat(calendarDays.toFixed(1));
+                }
+            }
+            currentRegularRemaining = parseFloat(regularRemaining);
+            currentCompOffRemaining = parseFloat(compOffRemaining);
+            currentBridgeDays = parseFloat(bridgeDays) || 0;
+
+            const sandwichToggle = document.getElementById('applySandwichRule');
+            if (sandwichToggle) {
+                sandwichToggle.checked = false;
+                sandwichToggle.disabled = true;
+            }
+
+            document.getElementById('approveEmployeeName').innerText = name;
+            document.getElementById('currentLeavesTaken').innerText = regularTaken;
+            document.getElementById('currentLeavesRemaining').innerText = regularRemaining;
+            document.getElementById('compOffRemaining').innerText = compOffRemaining;
+            document.getElementById('approveProbationStatus').innerText = probationStatus || '-';
+            document.getElementById('approveJoiningDate').innerText = joiningDate || '-';
+
+            const isOnProbation = (probationStatus || '').trim().toLowerCase() === 'on probation';
+
+            // Set form action
+            const approveForm = document.getElementById('approveForm');
+            approveForm.action = `/employees/leave/approve/${pk}/`;
+
+            // Handle Split Sandwich Warning (NEW)
+            const splitSandwichInfo = document.getElementById('splitSandwichInfo');
+            const splitSandwichText = document.getElementById('splitSandwichText');
+            const deductCheckbox = document.getElementById('deductSandwichDays');
+            const bridgeDaysCount = document.getElementById('bridgeDaysCount');
+
+            if (isSplit === 'true') {
+                splitSandwichInfo.style.display = 'block';
+                splitSandwichText.innerHTML = `This leave is adjacent to another approved leave across <strong>${bridgeDays}</strong> non-working days (${bridgeDates}) on the <strong>${bridgeSide}</strong>.`;
+                bridgeDaysCount.innerText = bridgeDays;
+                deductCheckbox.checked = false; // Default to unchecked
+            } else {
+                splitSandwichInfo.style.display = 'none';
+            }
+
+            // Show comp-off indicator if it's a comp-off leave
+            const compOffInfo = document.getElementById('compOffInfo');
+            const compOffBalanceRow = document.getElementById('compOffBalanceRow');
+            const compOffDaysContainer = document.getElementById('compOffDaysContainer');
+            const compOffDaysLabel = document.getElementById('compOffDaysLabel');
+
+            if (leaveType === 'comp_off') {
+                if (compOffInfo) compOffInfo.style.display = 'block';
+                if (compOffBalanceRow) compOffBalanceRow.style.display = 'block';
+                if (compOffDaysContainer) compOffDaysContainer.style.display = 'none';
+            } else {
+                if (compOffInfo) compOffInfo.style.display = 'none';
+                if (compOffBalanceRow) compOffBalanceRow.style.display = currentCompOffRemaining > 0 ? 'block' : 'none';
+                if (compOffDaysContainer) compOffDaysContainer.style.display = currentCompOffRemaining > 0 ? 'block' : 'none';
+                if (compOffDaysContainer && compOffDaysContainer.style.display === 'block' && compOffDaysLabel) {
+                    compOffDaysLabel.innerText = `Comp-Off Days (Available: ${currentCompOffRemaining})`;
+                }
+            }
+
+            const halfDayInfo = document.getElementById('halfDayInfo');
+            const halfDayDateEl = document.getElementById('halfDayDate');
+            if (halfDayInfo && halfDayDateEl && halfDayDate) {
+                halfDayInfo.style.display = 'block';
+                halfDayDateEl.innerText = halfDayDate;
+            } else if (halfDayInfo) {
+                halfDayInfo.style.display = 'none';
+            }
+
+            // Checkbox controls base total: checked=working days, unchecked=all calendar days.
+            let displayDays = getEffectiveBaseDays();
+            let showWeekendInfo = false;
+
+            // Only calculate weekend info for sandwich leave display message
+            if (isSandwichFlag) {
+                if (sandwichCount > 1) {
+                    // 2nd+ sandwich leave: includes weekends
+                    showWeekendInfo = true;
+                } else {
+                    // 1st sandwich leave: excludes weekends
+                    showWeekendInfo = false;
+                }
+            }
+
+            // Update total days display with a small delay to ensure modal is loaded
+            setTimeout(() => {
+                updateDisplayedTotalDays();
+            }, 100); // Small delay to ensure modal is fully loaded
+
+            // Handle sandwich information
+            const sandwichInfo = document.getElementById('sandwichInfo');
+            const sandwichText = document.getElementById('sandwichText');
+
+            if (isSandwichFlag && sandwichCount > 0) {
+                sandwichInfo.style.display = 'block';
+                if (sandwichToggle) {
+                    sandwichToggle.disabled = false;
+                }
+                if (sandwichCount > 1) {
+                    sandwichInfo.className = 'alert alert-warning py-2 small mb-3';
+                    const absCount = Math.abs(sandwichCount);
+                    const suffix = (absCount % 100 >= 11 && absCount % 100 <= 13) ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' }[absCount % 10] || 'th');
+                    sandwichText.innerHTML = `<strong>Bridge Leave:</strong> This matches the <strong>${sandwichCount}${suffix}</strong> bridge pattern in the <strong>${periodName}</strong> period.`;
+                } else {
+                    sandwichInfo.className = 'alert alert-info py-2 small mb-3';
+                    sandwichText.innerHTML = `<strong>Bridge Leave:</strong> This matches the <strong>1st</strong> bridge pattern in the <strong>${periodName}</strong> period.`;
+                }
+
+                // Calculate sandwich details
+                const sandwichDetails = calculateSandwichDetails(displayDays, showWeekendInfo);
+                document.getElementById('sandwichDetails').innerHTML = sandwichDetails;
+            } else {
+                sandwichInfo.style.display = 'none';
+            }
+
+            const oneDayContainer = document.getElementById('oneDayContainer');
+            const splitDaysContainer = document.getElementById('splitDaysContainer');
+            const singleSelect = document.getElementById('singleDaySelect');
+
+            // For comp-off leaves,hide paid/LOP selection and auto-set to paid
+            if (leaveType === 'comp_off') {
+                oneDayContainer.style.display = 'none';
+                splitDaysContainer.style.display = 'none';
+
+                // Auto-set values for pure comp-off approval
+                document.getElementById('inputCompOffDays').value = displayDays;
+                document.getElementById('inputPaidDays').value = 0;
+                document.getElementById('inputLopDays').value = 0;
+            } else if (displayDays === 1 || displayDays === 0.5) {
+                oneDayContainer.style.display = 'block';
+                splitDaysContainer.style.display = 'none';
+
+                // Check sandwich leave logic for single day
+                if (isOnProbation) {
+                    // On probation: default to LOP
+                    singleSelect.value = 'lop';
+                    singleSelect.options[0].disabled = false;
+                } else if (isSandwichFlag && sandwichCount > 1) {
+                    // 2nd+ sandwich leave: default to LOP
+                    singleSelect.value = 'lop';
+                    singleSelect.options[0].disabled = true; // Disable Paid option
+                } else if (currentRegularRemaining < displayDays) {
+                    // No balance: force LOP
+                    singleSelect.value = 'lop';
+                    singleSelect.options[0].disabled = true; // Disable Paid option
+                } else {
+                    // 1st sandwich or normal leave with balance: default to Paid
+                    singleSelect.value = 'paid';
+                    singleSelect.options[0].disabled = false;
+                }
+                syncSingleDayInputs();
+            } else {
+                oneDayContainer.style.display = 'none';
+                splitDaysContainer.style.display = 'block';
+
+                // Initialize 3-way split with intelligent defaults
+                let compOffDays = 0;
+                let paidDays = 0;
+                let lopDays = 0;
+
+                // Check sandwich leave logic for multi-day
+                if (isOnProbation) {
+                    // On probation: default all to LOP
+                    lopDays = displayDays;
+                } else if (isSandwichFlag && sandwichCount > 1) {
+                    // 2nd+ sandwich leave: default all to LOP
+                    lopDays = displayDays;
+                } else {
+                    // Smart allocation: try comp-off first,then paid,then LOP
+                    let remaining = displayDays;
+
+                    // Use comp-off balance if available
+                    if (currentCompOffRemaining > 0) {
+                        compOffDays = Math.min(remaining, currentCompOffRemaining);
+                        remaining -= compOffDays;
+                    }
+
+                    // Use regular paid leave balance
+                    if (remaining > 0 && currentRegularRemaining > 0) {
+                        paidDays = Math.min(remaining, currentRegularRemaining);
+                        remaining -= paidDays;
+                    }
+
+                    // Rest goes to LOP
+                    lopDays = remaining;
+                }
+
+                document.getElementById('inputCompOffDays').value = compOffDays;
+                document.getElementById('inputPaidDays').value = paidDays;
+                document.getElementById('inputLopDays').value = lopDays.toFixed(1);
+            }
+
+            let url = "{% url 'leave_application_approve' 0 %}".replace('0', pk);
+            document.getElementById('approveForm').action = url;
+            bootstrap.Modal.getOrCreateInstance(document.getElementById('approveLeaveModal')).show();
+        }
+
+        function syncSingleDayInputs() {
+            const category = document.getElementById('singleDaySelect').value;
+            const deductCheckbox = document.getElementById('deductSandwichDays');
+            const effectiveTotal = getEffectiveBaseDays() + (deductCheckbox.checked ? currentBridgeDays : 0);
+
+            if (category === 'paid') {
+                document.getElementById('inputPaidDays').value = effectiveTotal;
+                document.getElementById('inputLopDays').value = 0;
+                document.getElementById('inputCompOffDays').value = 0;
+            } else {
+                document.getElementById('inputPaidDays').value = 0;
+                document.getElementById('inputLopDays').value = effectiveTotal;
+                document.getElementById('inputCompOffDays').value = 0;
+            }
+        }
+
+        function updateSplitDays() {
+            let compOff = parseFloat(document.getElementById('inputCompOffDays').value) || 0;
+            let paid = parseFloat(document.getElementById('inputPaidDays').value) || 0;
+            let lop = parseFloat(document.getElementById('inputLopDays').value) || 0;
+
+            const deductCheckbox = document.getElementById('deductSandwichDays');
+            const effectiveTotal = getEffectiveBaseDays() + (deductCheckbox.checked ? currentBridgeDays : 0);
+
+            // Update single day inputs if visible
+            if (document.getElementById('oneDayContainer').style.display === 'block') {
+                syncSingleDayInputs();
+                return;
+            }
+
+            // Validate comp-off doesn't exceed available balance
+            if (compOff > currentCompOffRemaining) {
+                alert(`Employee only has ${currentCompOffRemaining} comp-off days available. You cannot use more than the available balance.`);
+                compOff = currentCompOffRemaining;
+                document.getElementById('inputCompOffDays').value = compOff;
+            }
+
+            // Validate paid doesn't exceed available balance
+            if (paid > currentRegularRemaining) {
+                alert(`Employee only has ${currentRegularRemaining} regular leaves remaining. You cannot approve more than the available balance as Paid.`);
+                paid = currentRegularRemaining;
+                document.getElementById('inputPaidDays').value = paid;
+            }
+
+            // Ensure comp-off + paid never exceeds effective total.
+            // If it does, reduce paid first, then comp-off as fallback.
+            if ((compOff + paid) > effectiveTotal) {
+                let overflow = (compOff + paid) - effectiveTotal;
+                if (paid >= overflow) {
+                    paid = paid - overflow;
+                    overflow = 0;
+                } else {
+                    overflow = overflow - paid;
+                    paid = 0;
+                }
+                if (overflow > 0) {
+                    compOff = Math.max(0, compOff - overflow);
+                }
+                document.getElementById('inputCompOffDays').value = compOff.toFixed(1);
+                document.getElementById('inputPaidDays').value = paid.toFixed(1);
+            }
+
+            // Auto-adjust LOP to always match effective total exactly.
+            lop = Math.max(0, effectiveTotal - compOff - paid);
+            document.getElementById('inputLopDays').value = lop.toFixed(1);
+        }
+
+        function validateSplitDays() {
+            let compOff = parseFloat(document.getElementById('inputCompOffDays').value) || 0;
+            let paid = parseFloat(document.getElementById('inputPaidDays').value) || 0;
+            let lop = parseFloat(document.getElementById('inputLopDays').value) || 0;
+
+            const deductCheckbox = document.getElementById('deductSandwichDays');
+            const effectiveTotal = getEffectiveBaseDays() + (deductCheckbox.checked ? currentBridgeDays : 0);
+
+            // Validate totals
+            const total = compOff + paid + lop;
+            if (Math.abs(total - effectiveTotal) > 0.01) {
+                alert(`The sum of Comp-Off (${compOff}),Paid (${paid}),and LOP (${lop}) days must equal the total leave duration (${effectiveTotal.toFixed(1)}).`);
+                return false;
+            }
+
+            // Validate balances
+            if (compOff > currentCompOffRemaining) {
+                alert(`Comp-Off days (${compOff}) cannot exceed available balance (${currentCompOffRemaining}).`);
+                return false;
+            }
+
+            if (paid > currentRegularRemaining) {
+                alert(`Paid days (${paid}) cannot exceed available regular leave balance (${currentRegularRemaining}).`);
+                return false;
+            }
+
+            // Disable button to prevent double-click
+            const submitBtn = document.querySelector('#approveForm button[type="submit"]');
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Processing...';
+
+            return true;
+        }
+
+        function openRejectModal(pk, name) {
+            // Reset button state
+            const submitBtn = document.querySelector('#rejectForm button[type="submit"]');
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = 'Confirm Rejection';
+
+            document.getElementById('rejectEmployeeName').innerText = name;
+            let url = "{% url 'leave_application_reject' 0 %}".replace('0', pk);
+            document.getElementById('rejectForm').action = url;
+            bootstrap.Modal.getOrCreateInstance(document.getElementById('rejectLeaveModal')).show();
+        }
+
+        // Handle Reject Form Submit
+        document.getElementById('rejectForm').onsubmit = function () {
+            const submitBtn = document.querySelector('#rejectForm button[type="submit"]');
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Processing...';
+            return true;
+        };
+
+        function openCancelApproveModal(pk, name, paidDays) {
+            document.getElementById('cancelApproveEmployeeName').innerText = name;
+            document.getElementById('cancelPaidDays').innerText = paidDays;
+            let url = "{% url 'leave_application_cancel_approve' 0 %}".replace('0', pk);
+            document.getElementById('approveCancelForm').action = url;
+            bootstrap.Modal.getOrCreateInstance(document.getElementById('approveCancelModal')).show();
+        }
+
+        function openCancelRejectModal(pk, name) {
+            document.getElementById('cancelRejectEmployeeName').innerText = name;
+            let url = "{% url 'leave_application_cancel_reject' 0 %}".replace('0', pk);
+            document.getElementById('rejectCancelForm').action = url;
+            bootstrap.Modal.getOrCreateInstance(document.getElementById('rejectCancelModal')).show();
+        }
+    </script>
+    {% endblock %}

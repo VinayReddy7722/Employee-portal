@@ -1,0 +1,90 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="card detail-card">
+        <div class="card-header detail-card-header d-flex justify-content-between align-items-center">
+            <h2 class="mb-0">Pay Details</h2>
+            <div>
+                <a href="{% url 'employee_dashboard' pay.employee.pk %}#more" class="btn btn-outline-light btn-sm">Back</a>
+                {% if request.user.is_superuser or request.user.is_staff %}
+                <a href="{% url 'pay_update' pay.pk %}" class="btn btn-warning btn-sm">Edit</a>
+                <a href="{% url 'pay_delete' pay.pk %}" class="btn btn-danger btn-sm">Delete</a>
+                {% endif %}
+            </div>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table detail-table">
+                    <tbody>
+                        <tr>
+                            <th>Employee</th>
+                            <td>{{ pay.employee.first_name }} {{ pay.employee.last_name }}</td>
+                        </tr>
+                        {% if pay.pay_code %}
+                        <tr>
+                            <th>Pay Code</th>
+                            <td>{{ pay.pay_code }}</td>
+                        </tr>
+                        {% endif %}
+                        {% if pay.effective_date %}
+                        <tr>
+                            <th>Effective Date</th>
+                            <td>{{ pay.effective_date|date:"M d, Y" }}</td>
+                        </tr>
+                        {% endif %}
+                        <tr>
+                            <th>Annual CTC</th>
+                            <td>₹{{ pay.salary|floatformat:2 }}</td>
+                        </tr>
+                        <tr>
+                            <th>Pay Frequency</th>
+                            <td>{{ pay.get_pay_frequency_display }}</td>
+                        </tr>
+                        {% if pay.bonus %}
+                        <tr>
+                            <th>Bonus</th>
+                            <td>₹{{ pay.bonus|floatformat:2 }}</td>
+                        </tr>
+                        {% endif %}
+                        <tr>
+                            <th>Currency</th>
+                            <td>{{ pay.currency }}</td>
+                        </tr>
+                        {% if pay.rate_card %}
+                        <tr>
+                            <th>Rate Card</th>
+                            <td>{{ pay.rate_card }}</td>
+                        </tr>
+                        {% endif %}
+                        <tr>
+                            <th>Includes Employer PF</th>
+                            <td>{% if pay.includes_employer_pf %}Yes{% else %}No{% endif %}</td>
+                        </tr>
+                        {% if pay.uan %}
+                        <tr>
+                            <th>UAN</th>
+                            <td>{{ pay.uan }}</td>
+                        </tr>
+                        {% endif %}
+                        {% if pay.esic %}
+                        <tr>
+                            <th>ESIC</th>
+                            <td>{{ pay.esic }}</td>
+                        </tr>
+                        {% endif %}
+                        <tr>
+                            <th>Created</th>
+                            <td>{{ pay.insert_date_time|date:"M d, Y H:i" }}</td>
+                        </tr>
+                        <tr>
+                            <th>Last Updated</th>
+                            <td>{{ pay.update_date_time|date:"M d, Y H:i" }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

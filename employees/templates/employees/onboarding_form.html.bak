@@ -1,0 +1,2311 @@
+{% load static %}
+{% load custom_filters %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Welcome to the Team | Employee Onboarding</title>
+
+    <!-- Fonts & Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <link rel="stylesheet" type="text/css" href="https://npmcdn.com/flatpickr/dist/themes/airbnb.css">
+
+    <style>
+        :root {
+            --primary-navy: #071c45;
+            --primary-blue: #0a2a66;
+            --accent-pink: #f74360;
+            --bg-light: #f4f7fe;
+            --text-dark: #1e293b;
+            --text-muted: #64748b;
+            --glass-bg: rgba(255, 255, 255, 0.9);
+            --card-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
+            --gradient: linear-gradient(135deg, var(--primary-navy) 0%, var(--primary-blue) 58%, var(--accent-pink) 100%);
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: var(--bg-light);
+            color: var(--text-dark);
+            overflow-x: hidden;
+        }
+
+        /* Hero Section */
+        .hero-banner {
+            background: var(--gradient);
+            padding: 80px 0 160px;
+            text-align: center;
+            color: white;
+            position: relative;
+            clip-path: ellipse(150% 100% at 50% 0%);
+        }
+
+        .hero-banner img {
+            background: white;
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .hero-banner h1 {
+            font-weight: 800;
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+        }
+
+        .hero-banner p {
+            font-weight: 400;
+            font-size: 1.1rem;
+            opacity: 0.9;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* Main Container */
+        .main-content {
+            margin-top: -70px;
+            position: relative;
+            z-index: 10;
+        }
+
+        /* Cards & Sections */
+        .section-card {
+            background: white;
+            border: none;
+            border-radius: 20px;
+            box-shadow: var(--card-shadow);
+            margin-bottom: 35px;
+            overflow: hidden;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            scroll-margin-top: 100px;
+        }
+
+        .section-header {
+            padding: 24px 30px;
+            background: #fff;
+            border-bottom: 1px solid #f1f5f9;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .section-header h3 {
+            margin: 0;
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--primary-blue);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .section-header h3 i {
+            color: var(--accent-pink);
+            font-size: 1.1rem;
+        }
+
+        .section-body {
+            padding: 30px;
+        }
+
+        /* Form Elements */
+        label {
+            font-weight: 500;
+            font-size: 0.9rem;
+            margin-bottom: 8px;
+            color: var(--text-dark);
+        }
+
+        .form-control,
+        .form-select {
+            padding: 12px 16px;
+            border-radius: 10px;
+            border: 1px solid #e2e8f0;
+            font-size: 0.95rem;
+            transition: all 0.2s ease;
+            background-color: #fcfcfd;
+        }
+
+        .form-control:focus,
+        .form-select:focus {
+            border-color: var(--primary-blue);
+            box-shadow: 0 0 0 4px rgba(10, 42, 102, 0.1);
+            background-color: #fff;
+        }
+
+        .input-group .form-select:first-child {
+            border-top-right-radius: 0;
+            border-bottom-right-radius: 0;
+        }
+
+        .input-group .form-select:last-child {
+            border-top-left-radius: 0;
+            border-bottom-left-radius: 0;
+        }
+
+        /* Dynamic Rows */
+        .dynamic-row {
+            background: #f8fafc;
+            border-radius: 16px;
+            padding: 25px;
+            margin-bottom: 25px;
+            position: relative;
+            border: 1px solid #f1f5f9;
+            transition: all 0.3s ease;
+        }
+
+        .dynamic-row:hover {
+            border-color: #e2e8f0;
+            background: #f1f5f9;
+        }
+
+        .remove-btn {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: #fee2e2;
+            color: #ef4444;
+            border: none;
+            width: 32px;
+            height: 32px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .remove-btn:hover {
+            background: #ef4444;
+            color: white;
+            transform: scale(1.1);
+        }
+
+        /* Buttons */
+        .btn-add {
+            background: rgba(10, 42, 102, 0.05);
+            color: var(--primary-blue);
+            border: 1px dashed rgba(10, 42, 102, 0.3);
+            padding: 8px 16px;
+            font-weight: 600;
+            border-radius: 10px;
+            transition: all 0.2s ease;
+        }
+
+        .btn-add:hover {
+            background: var(--primary-blue);
+            color: white;
+            border-color: var(--primary-blue);
+        }
+
+        .btn-submit {
+            background: var(--gradient);
+            color: white;
+            border: none;
+            padding: 16px 48px;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 1.1rem;
+            box-shadow: 0 10px 20px rgba(247, 67, 96, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 30px rgba(247, 67, 96, 0.3);
+            color: white;
+        }
+
+        /* Checkbox Styling */
+        .form-check-input:checked {
+            background-color: var(--accent-pink);
+            border-color: var(--accent-pink);
+        }
+
+        /* Minimal Professional Flatpickr */
+        .flatpickr-calendar {
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            border-radius: 8px;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        .flatpickr-day.selected {
+            background: var(--primary-blue) !important;
+            border-color: var(--primary-blue) !important;
+        }
+
+        .flatpickr-day.today {
+            border-color: var(--accent-pink) !important;
+        }
+
+        .flatpickr-current-month {
+            font-weight: 700 !important;
+        }
+
+        /* Error States */
+        .invalid-feedback {
+            color: #ef4444 !important;
+            font-size: 0.85rem;
+            margin-top: 8px;
+            font-weight: 600;
+            display: none;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .is-invalid~.invalid-feedback {
+            display: flex !important;
+        }
+
+        .is-invalid {
+            border-color: #ef4444 !important;
+            background-color: #fffafb !important;
+        }
+
+        /* Progress Sidebar (Visual Only) */
+        .progress-nav {
+            position: sticky;
+            top: 130px;
+            padding-top: 50px;
+        }
+
+        .nav-step {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 18px;
+            color: var(--primary-blue);
+            text-decoration: none;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            padding: 12px 18px;
+            border-radius: 15px;
+            background: rgba(10, 42, 102, 0.03);
+            border: 1px solid rgba(10, 42, 102, 0.05);
+        }
+
+        .nav-step:hover {
+            background: rgba(10, 42, 102, 0.08);
+            transform: translateX(5px);
+            color: var(--primary-blue);
+        }
+
+        .nav-step .step-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 10px;
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+            font-weight: 700;
+            font-size: 0.85rem;
+            flex-shrink: 0;
+            transition: all 0.3s ease;
+            color: var(--primary-blue);
+            border: 1px solid rgba(10, 42, 102, 0.1);
+        }
+
+        .nav-step span:not(.step-icon) {
+            font-size: 0.9rem;
+            font-weight: 600;
+            letter-spacing: 0.3px;
+        }
+
+        .nav-step.active {
+            color: white;
+            background: var(--primary-blue);
+            box-shadow: 0 10px 20px rgba(10, 42, 102, 0.15);
+            border-color: var(--primary-blue);
+        }
+
+        .nav-step.active span:not(.step-icon) {
+            color: white !important;
+        }
+
+        .nav-step.active .step-icon {
+            background: white;
+            color: var(--primary-blue);
+            transform: scale(1.1);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        @media (max-width: 991px) {
+            .progress-nav {
+                display: none;
+            }
+
+            .hero-banner h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <section class="hero-banner animate__animated animate__fadeIn">
+        <div class="container">
+            <img src="{% static 'images/mlopslogo.png' %}" alt="Company Logo" height="60">
+            <h1>Welcome to the Team!</h1>
+            <p>We’re excited to have you join us. Please complete the onboarding form to help us process your onboarding
+                smoothly.</p>
+        </div>
+    </section>
+
+    <div class="container main-content">
+        <div class="row">
+            <!-- Sidebar Navigation -->
+            <div class="col-lg-3 d-none d-lg-block">
+                <div class="progress-nav animate__animated animate__fadeInLeft">
+                    <a href="#basic-info" class="nav-step active">
+                        <span class="step-icon">1</span>
+                        <span>Basic Information</span>
+                    </a>
+                    <a href="#family-info" class="nav-step">
+                        <span class="step-icon">2</span>
+                        <span>Family & Emergency</span>
+                    </a>
+                    <a href="#education-info" class="nav-step">
+                        <span class="step-icon">3</span>
+                        <span>Education Details</span>
+                    </a>
+                    <a href="#employment-info" class="nav-step">
+                        <span class="step-icon">4</span>
+                        <span>Past Employment</span>
+                    </a>
+                    <a href="#document-info" class="nav-step">
+                        <span class="step-icon">5</span>
+                        <span>Documents</span>
+                    </a>
+                    <a href="#bank-info" class="nav-step">
+                        <span class="step-icon">6</span>
+                        <span>Banking Details</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Form Content -->
+            <div class="col-lg-9 animate__animated animate__fadeInUp">
+                {% if messages %}
+                <div class="mb-4">
+                    {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert"
+                        style="border-radius: 15px;">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                <form method="POST" id="onboardingForm" enctype="multipart/form-data" novalidate>
+                    {% csrf_token %}
+
+                    <!-- Basic Information -->
+                    <div class="card section-card" id="basic-info">
+                        <div class="section-header">
+                            <h3><i class="fas fa-user"></i> Basic Information</h3>
+                        </div>
+                        <div class="section-body">
+                            <div class="row">
+                                <div class="col-md-4 mb-4">
+                                    <label>First Name *</label>
+                                    <input type="text" name="first_name" class="form-control" required
+                                        value="{{ form_data.first_name|default:"" }}">
+                                </div>
+                                <div class="col-md-4 mb-4">
+                                    <label>Last Name *</label>
+                                    <input type="text" name="last_name" class="form-control" required
+                                        value="{{ form_data.last_name }}">
+                                </div>
+                                <div class="col-md-4 mb-4">
+                                    <label>Phone Number *</label>
+                                    <input type="text" name="phone_number" class="form-control" required
+                                        placeholder="10-digit number" maxlength="10"
+                                        oninput="this.value = this.value.replace(/[^0-9]/g, '')"
+                                        value="{{ form_data.phone_number }}">
+
+                                </div>
+                                <div class="col-md-4 mb-4">
+                                    <label>Email Address *</label>
+                                    <input type="text" name="email" class="form-control" value="{{ session.email }}"
+                                        required readonly style="background-color: #f1f5f9;">
+                                </div>
+                                <div class="col-md-4 mb-4">
+                                    <label>Designation *</label>
+                                    <input type="text" name="designation" class="form-control" required
+                                        value="{{ session.designation }}" readonly style="background-color: #f1f5f9;">
+                                </div>
+                                <div class="col-md-4 mb-4">
+                                    <label>Date of Birth *</label>
+                                    <div class="input-group">
+                                        <input type="text" name="date_of_birth" class="form-control edu-date" required
+                                            placeholder="DD/MM/YYYY" pattern="\d{2}/\d{2}/\d{4}"
+                                            title="Enter date as DD/MM/YYYY" value="{{ form_data.date_of_birth }}">
+                                        <span class="input-group-text"><i class="fas fa-calendar-alt"></i></span>
+                                    </div>
+                                </div>
+                                <div class="col-md-6 mb-4">
+                                    <label>PAN Number *</label>
+                                    <input type="text" name="pan_number" class="form-control" required
+                                        placeholder="ABCDE1234F" maxlength="10"
+                                        oninput="this.value = this.value.toUpperCase()"
+                                        value="{{ form_data.pan_number }}">
+                                    <div class="invalid-feedback"><i class="fas fa-exclamation-circle"></i> Invalid PAN
+                                        format (e.g., ABCDE1234F)</div>
+                                </div>
+                                <div class="col-md-6 mb-4">
+                                    <label>Aadhar Number *</label>
+                                    <input type="text" name="aadhar_number" class="form-control" required
+                                        placeholder="12-digit number" maxlength="12" inputmode="numeric"
+                                        oninput="this.value = this.value.replace(/[^0-9]/g, '')"
+                                        value="{{ form_data.aadhar_number }}">
+                                    <div class="invalid-feedback"><i class="fas fa-exclamation-circle"></i> Aadhar must
+                                        be a 12-digit number</div>
+                                </div>
+                                <div class="col-md-4 mb-4">
+                                    <label>UAN Number</label>
+                                    <input type="text" name="uan_number" class="form-control"
+                                        value="{{ form_data.uan_number }}">
+                                </div>
+                                <div class="col-md-4 mb-4">
+                                    <label>Date of Joining *</label>
+                                    <div class="input-group">
+                                        <input type="text" name="date_of_joining" class="form-control" required
+                                            placeholder="DD/MM/YYYY" value="{{ session.date_of_joining|date:" d/m/Y" }}"
+                                            readonly style="background-color: #f1f5f9;">
+                                        <span class="input-group-text"><i class="fas fa-calendar-alt"></i></span>
+                                    </div>
+                                </div>
+                                <div class="col-md-12 mb-4">
+                                    <label>Passport Size Photo *</label>
+                                    {% if profile_pic_preview %}
+                                    <div class="mb-3 text-center">
+                                        <img src="{{ profile_pic_preview }}" alt="Profile Preview" class="img-thumbnail"
+                                            style="max-height: 200px; border-radius: 10px;">
+                                        <input type="hidden" name="existing_profile_pic_base64"
+                                            value="{{ profile_pic_preview }}">
+                                    </div>
+                                    {% endif %}
+                                    <input type="file" name="profile_picture" class="form-control" accept="image/*" {% if not profile_pic_preview %}required{% endif %}>
+                                    <small class="text-muted mt-1 d-block">Recommended: Square format, professional background.</small>
+                                </div>
+
+                                <div class="col-md-12 mb-2 mt-2">
+                                    <h5
+                                        style="font-size: 1rem; font-weight: 700; color: var(--primary-blue); border-bottom: 1px solid #f1f5f9; padding-bottom: 10px; margin-bottom: 20px;">
+                                        Address Details</h5>
+                                </div>
+
+                                <div class="col-md-12 mb-4">
+                                    <label>Current Address *</label>
+                                    <textarea name="address" class="form-control" rows="2" required
+                                        placeholder="House No, Street, Landmark...">{{ form_data.address }}</textarea>
+                                </div>
+                                <div class="col-md-6 mb-4">
+                                    <label>City *</label>
+                                    <input type="text" name="city" class="form-control" required
+                                        value="{{ form_data.city }}">
+                                </div>
+                                <div class="col-md-6 mb-4">
+                                    <label>State *</label>
+                                    <input type="text" name="state" class="form-control" required
+                                        value="{{ form_data.state }}">
+                                </div>
+
+                                <div class="col-md-12 mb-3">
+                                    <div class="form-check custom-checkbox">
+                                        <input class="form-check-input" type="checkbox" id="same_as_current"
+                                            onchange="copyAddress()">
+                                        <label class="form-check-label ms-2" for="same_as_current">
+                                            Permanent address same as current address
+                                        </label>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-12 mb-4">
+                                    <label>Permanent Address *</label>
+                                    <textarea name="permanent_address" class="form-control" rows="2"
+                                        required>{{ form_data.permanent_address }}</textarea>
+                                </div>
+                                <div class="col-md-6 mb-4">
+                                    <label>Permanent City *</label>
+                                    <input type="text" name="permanent_city" class="form-control" required
+                                        value="{{ form_data.permanent_city }}">
+                                </div>
+                                <div class="col-md-6 mb-4">
+                                    <label>Permanent State *</label>
+                                    <input type="text" name="permanent_state" class="form-control" required
+                                        value="{{ form_data.permanent_state }}">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Family Details -->
+                    <div class="card section-card" id="family-info">
+                        <div class="section-header">
+                            <h3><i class="fas fa-users"></i> Family Details</h3>
+                        </div>
+                        <div class="section-body" id="family-container">
+                            {% if preview_data.family %}
+                            {% for name, rel, contact in preview_data.family %}
+                            <div class="dynamic-row row">
+                                {% if not preview_mode %}
+                                <button type="button" class="remove-btn" onclick="this.parentElement.remove()"
+                                    title="Remove">
+                                    <i class="fas fa-times"></i>
+                                </button>
+                                {% endif %}
+                                <div class="col-md-4 mb-3">
+                                    <label>Member Name *</label>
+                                    <input type="text" name="fam_member_name[]" class="form-control" required
+                                        value="{{ name }}">
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label>Relationship *</label>
+                                    <input type="text" name="fam_relationship[]" class="form-control" required
+                                        value="{{ rel }}">
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label>Contact Number *</label>
+                                    <input type="text" name="fam_contact[]" class="form-control" required
+                                        placeholder="10-digit number" maxlength="10"
+                                        oninput="this.value = this.value.replace(/[^0-9]/g, '')" value="{{ contact }}">
+                                </div>
+                            </div>
+                            {% endfor %}
+                            {% else %}
+                            <div class="dynamic-row row">
+                                <div class="col-md-4 mb-3">
+                                    <label>Member Name *</label>
+                                    <input type="text" name="fam_member_name[]" class="form-control" required>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label>Relationship *</label>
+                                    <input type="text" name="fam_relationship[]" class="form-control" required>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label>Contact Number *</label>
+                                    <input type="text" name="fam_contact[]" class="form-control" required
+                                        placeholder="10-digit number" maxlength="10"
+                                        oninput="this.value = this.value.replace(/[^0-9]/g, '')">
+                                </div>
+                            </div>
+                            {% endif %}
+                        </div>
+                        {% if not preview_mode %}
+                        <div class="px-4 pb-4 text-end">
+                            <button type="button" class="btn btn-add"
+                                onclick="addDynamicRow('family-container', 'family-template')">
+                                <i class="fas fa-plus me-1"></i> Add Member
+                            </button>
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Emergency Contacts -->
+                    <div class="card section-card" id="emergency-info">
+                        <div class="section-header">
+                            <h3><i class="fas fa-ambulance"></i> Emergency Contacts</h3>
+                        </div>
+                        <div class="section-body" id="emergency-container">
+                            {% if preview_data.emergency %}
+                            {% for name, rel, phone, email in preview_data.emergency %}
+                            <div class="dynamic-row row">
+                                {% if not preview_mode %}
+                                <button type="button" class="remove-btn" onclick="this.parentElement.remove()"
+                                    title="Remove">
+                                    <i class="fas fa-times"></i>
+                                </button>
+                                {% endif %}
+                                <div class="col-md-3 mb-3">
+                                    <label>Contact Name *</label>
+                                    <input type="text" name="emg_contact_name[]" class="form-control" required
+                                        value="{{ name }}">
+                                </div>
+                                <div class="col-md-3 mb-3">
+                                    <label>Relationship *</label>
+                                    <input type="text" name="emg_relationship[]" class="form-control" required
+                                        value="{{ rel }}">
+                                </div>
+                                <div class="col-md-3 mb-3">
+                                    <label>Contact Number *</label>
+                                    <input type="text" name="emg_contact_number[]" class="form-control" required
+                                        placeholder="10-digit number" maxlength="10"
+                                        oninput="this.value = this.value.replace(/[^0-9]/g, '')" value="{{ phone }}">
+                                </div>
+                                <div class="col-md-3 mb-3">
+                                    <label>Email Address</label>
+                                    <input type="email" name="emg_email[]" class="form-control" value="{{ email }}">
+                                </div>
+                            </div>
+                            {% endfor %}
+                            {% else %}
+                            <div class="dynamic-row row">
+                                <div class="col-md-12 mb-3">
+                                    <div class="form-check custom-checkbox">
+                                        <input class="form-check-input" type="checkbox" id="same_as_family"
+                                            onchange="copyFamilyToEmergency()">
+                                        <label class="form-check-label ms-2" for="same_as_family">
+                                            Same from family details
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="col-md-3 mb-3">
+                                    <label>Contact Name *</label>
+                                    <input type="text" name="emg_contact_name[]" class="form-control" required>
+                                </div>
+                                <div class="col-md-3 mb-3">
+                                    <label>Relationship *</label>
+                                    <input type="text" name="emg_relationship[]" class="form-control" required>
+                                </div>
+                                <div class="col-md-3 mb-3">
+                                    <label>Contact Number *</label>
+                                    <input type="text" name="emg_contact_number[]" class="form-control" required
+                                        placeholder="10-digit number" maxlength="10"
+                                        oninput="this.value = this.value.replace(/[^0-9]/g, '')">
+                                </div>
+                                <div class="col-md-3 mb-3">
+                                    <label>Email Address</label>
+                                    <input type="email" name="emg_email[]" class="form-control">
+                                </div>
+                            </div>
+                            {% endif %}
+                        </div>
+                        {% if not preview_mode %}
+                        <div class="px-4 pb-4 text-end">
+                            <button type="button" class="btn btn-add"
+                                onclick="addDynamicRow('emergency-container', 'emergency-template')">
+                                <i class="fas fa-plus me-1"></i> Add Contact
+                            </button>
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Education Details -->
+                    <div class="card section-card" id="education-info">
+                        <div class="section-header">
+                            <h3><i class="fas fa-graduation-cap"></i> Education Details</h3>
+                        </div>
+                        <div class="section-body" id="education-container">
+                            {% if preview_data.education %}
+                            {% for inst, deg, major, start, grad in preview_data.education %}
+                            <div class="dynamic-row row">
+                                {% if not preview_mode %}
+                                <button type="button" class="remove-btn" onclick="this.parentElement.remove()"
+                                    title="Remove">
+                                    <i class="fas fa-times"></i>
+                                </button>
+                                {% endif %}
+                                <div class="col-md-4 mb-3">
+                                    <label>Institution / University *</label>
+                                    <input type="text" name="edu_institution[]" class="form-control" required
+                                        value="{{ inst }}">
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label>Degree *</label>
+                                    <input type="text" name="edu_degree[]" class="form-control" required
+                                        value="{{ deg }}">
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label>Major *</label>
+                                    <input type="text" name="edu_major[]" class="form-control" required
+                                        value="{{ major }}">
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label>Start Date</label>
+                                    <div class="input-group">
+                                        <input type="text" name="edu_start_date[]" class="form-control edu-date"
+                                            placeholder="DD/MM/YYYY" pattern="\d{2}/\d{2}/\d{4}"
+                                            title="Enter date as DD/MM/YYYY" value="{{ start }}">
+                                        <span class="input-group-text"><i class="fas fa-calendar-alt"></i></span>
+                                    </div>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label>Graduation Date *</label>
+                                    <div class="input-group">
+                                        <input type="text" name="edu_graduation_date[]" class="form-control edu-date"
+                                            placeholder="DD/MM/YYYY" pattern="\d{2}/\d{2}/\d{4}"
+                                            title="Enter date as DD/MM/YYYY" required value="{{ grad }}">
+                                        <span class="input-group-text"><i class="fas fa-calendar-alt"></i></span>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                            {% else %}
+                            <div class="dynamic-row row">
+                                <div class="col-md-4 mb-3">
+                                    <label>Institution / University *</label>
+                                    <input type="text" name="edu_institution[]" class="form-control" required>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label>Degree *</label>
+                                    <input type="text" name="edu_degree[]" class="form-control" required>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label>Major *</label>
+                                    <input type="text" name="edu_major[]" class="form-control" required>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label>Start Date</label>
+                                    <div class="input-group">
+                                        <input type="text" name="edu_start_date[]" class="form-control edu-date"
+                                            placeholder="DD/MM/YYYY" pattern="\d{2}/\d{2}/\d{4}"
+                                            title="Enter date as DD/MM/YYYY">
+                                        <span class="input-group-text"><i class="fas fa-calendar-alt"></i></span>
+                                    </div>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label>Graduation Date *</label>
+                                    <div class="input-group">
+                                        <input type="text" name="edu_graduation_date[]" class="form-control edu-date"
+                                            placeholder="DD/MM/YYYY" pattern="\d{2}/\d{2}/\d{4}"
+                                            title="Enter date as DD/MM/YYYY" required>
+                                        <span class="input-group-text"><i class="fas fa-calendar-alt"></i></span>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endif %}
+                        </div>
+                        {% if not preview_mode %}
+                        <div class="px-4 pb-4 text-end">
+                            <button type="button" class="btn btn-add"
+                                onclick="addDynamicRow('education-container', 'education-template')">
+                                <i class="fas fa-plus me-1"></i> Add Education
+                            </button>
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Employment Details -->
+                    <div class="card section-card" id="employment-info">
+                        <div class="section-header">
+                            <h3><i class="fas fa-briefcase"></i> Past Employment</h3>
+                        </div>
+                        <div class="section-body" id="employment-container">
+                            {% if preview_data.employment %}
+                            {% for company, design, desc, s_month, s_year, e_month, e_year in preview_data.employment %}
+                            <div class="dynamic-row row">
+                                {% if not preview_mode %}
+                                <button type="button" class="remove-btn" onclick="this.parentElement.remove()"
+                                    title="Remove">
+                                    <i class="fas fa-times"></i>
+                                </button>
+                                {% endif %}
+                                <div class="col-md-4 mb-3">
+                                    <label>Previous Company</label>
+                                    <input type="text" name="emp_previous_company[]" class="form-control"
+                                        value="{{ company }}">
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label>Designation</label>
+                                    <input type="text" name="emp_designation[]" class="form-control"
+                                        value="{{ design }}">
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label>Description</label>
+                                    <input type="text" name="emp_description[]" class="form-control" value="{{ desc }}">
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label>Start Month/Year</label>
+                                    <div class="input-group">
+                                        <select name="emp_start_month_val[]" class="form-select">
+                                            <option value="{{ s_month }}">{{ s_month }}</option>
+                                            <option value="01">Jan</option>
+                                            <option value="02">Feb</option>
+                                            <option value="03">Mar</option>
+                                            <option value="04">Apr</option>
+                                            <option value="05">May</option>
+                                            <option value="06">Jun</option>
+                                            <option value="07">Jul</option>
+                                            <option value="08">Aug</option>
+                                            <option value="09">Sep</option>
+                                            <option value="10">Oct</option>
+                                            <option value="11">Nov</option>
+                                            <option value="12">Dec</option>
+                                        </select>
+                                        <select name="emp_start_year_val[]" class="form-select">
+                                            <option value="{{ s_year }}">{{ s_year }}</option>
+                                            {% for y in years %}<option value="{{ y }}">{{ y }}</option>{% endfor %}
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label>End Month/Year</label>
+                                    <div class="input-group">
+                                        <select name="emp_end_month_val[]" class="form-select">
+                                            <option value="{{ e_month }}">{{ e_month }}</option>
+                                            <option value="01">Jan</option>
+                                            <option value="02">Feb</option>
+                                            <option value="03">Mar</option>
+                                            <option value="04">Apr</option>
+                                            <option value="05">May</option>
+                                            <option value="06">Jun</option>
+                                            <option value="07">Jul</option>
+                                            <option value="08">Aug</option>
+                                            <option value="09">Sep</option>
+                                            <option value="10">Oct</option>
+                                            <option value="11">Nov</option>
+                                            <option value="12">Dec</option>
+                                        </select>
+                                        <select name="emp_end_year_val[]" class="form-select">
+                                            <option value="{{ e_year }}">{{ e_year }}</option>
+                                            {% for y in years %}<option value="{{ y }}">{{ y }}</option>{% endfor %}
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                            {% else %}
+                            <div class="dynamic-row row">
+                                <div class="col-md-4 mb-3">
+                                    <label>Previous Company</label>
+                                    <input type="text" name="emp_previous_company[]" class="form-control">
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label>Designation</label>
+                                    <input type="text" name="emp_designation[]" class="form-control">
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label>Description</label>
+                                    <input type="text" name="emp_description[]" class="form-control">
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label>Start Month/Year</label>
+                                    <div class="input-group">
+                                        <select name="emp_start_month_val[]" class="form-select">
+                                            <option value="">Month</option>
+                                            <option value="01">Jan</option>
+                                            <option value="02">Feb</option>
+                                            <option value="03">Mar</option>
+                                            <option value="04">Apr</option>
+                                            <option value="05">May</option>
+                                            <option value="06">Jun</option>
+                                            <option value="07">Jul</option>
+                                            <option value="08">Aug</option>
+                                            <option value="09">Sep</option>
+                                            <option value="10">Oct</option>
+                                            <option value="11">Nov</option>
+                                            <option value="12">Dec</option>
+                                        </select>
+                                        <select name="emp_start_year_val[]" class="form-select">
+                                            <option value="">Year</option>
+                                            {% for y in years %}<option value="{{ y }}">{{ y }}</option>{% endfor %}
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label>End Month/Year</label>
+                                    <div class="input-group">
+                                        <select name="emp_end_month_val[]" class="form-select">
+                                            <option value="">Month</option>
+                                            <option value="01">Jan</option>
+                                            <option value="02">Feb</option>
+                                            <option value="03">Mar</option>
+                                            <option value="04">Apr</option>
+                                            <option value="05">May</option>
+                                            <option value="06">Jun</option>
+                                            <option value="07">Jul</option>
+                                            <option value="08">Aug</option>
+                                            <option value="09">Sep</option>
+                                            <option value="10">Oct</option>
+                                            <option value="11">Nov</option>
+                                            <option value="12">Dec</option>
+                                        </select>
+                                        <select name="emp_end_year_val[]" class="form-select">
+                                            <option value="">Year</option>
+                                            {% for y in years %}<option value="{{ y }}">{{ y }}</option>{% endfor %}
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endif %}
+                        </div>
+                        {% if not preview_mode %}
+                        <div class="px-4 pb-4 text-end">
+                            <button type="button" class="btn btn-add"
+                                onclick="addDynamicRow('employment-container', 'employment-template')">
+                                <i class="fas fa-plus me-1"></i> Add Experience
+                            </button>
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Documents Section -->
+                    <div class="card section-card" id="document-info">
+                        <div class="section-header">
+                            <h3><i class="fas fa-file-alt"></i> Documents</h3>
+                        </div>
+                        <div class="section-body" id="document-container">
+                            {% if preview_data.documents %}
+                            {% for type, desc, b64 in preview_data.documents %}
+                            <div class="dynamic-row row">
+                                {% if not preview_mode and type != 'Adhaar Card' and type != 'PAN Card' and type != 'Voter ID / License' and type != 'Educational Certificates' and type != 'UAN Card' and type != 'PF PASSBOOK' and type != 'Previous Company Docs' and type != 'Payslips' %}
+                                <button type="button" class="remove-btn" onclick="this.parentElement.remove()"
+                                    title="Remove">
+                                    <i class="fas fa-times"></i>
+                                </button>
+                                {% endif %}
+                                <div class="col-md-4 mb-3">
+                                    <label>Document Type *</label>
+                                    <input type="text" name="doc_type[]" class="form-control" required
+                                        value="{{ type }}" {% if type == 'Adhaar Card' or type == 'PAN Card' or type == 'Voter ID / License' or type == 'Educational Certificates' or type == 'UAN Card' or type == 'PF PASSBOOK' or type == 'Previous Company Docs' or type == 'Payslips' %}readonly{% endif %}>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label>File Upload *</label>
+                                    <div class="input-group">
+                                        {% if b64 %}
+                                        <span class="input-group-text bg-success text-white"><i
+                                                class="fas fa-check"></i></span>
+                                        <input type="text" class="form-control" readonly value="File ready for upload">
+                                        <input type="hidden" name="existing_doc_file_base64[]" value="{{ b64 }}">
+                                        {% else %}
+                                        <span class="input-group-text bg-warning text-dark"><i
+                                                class="fas fa-exclamation-triangle"></i></span>
+                                        <input type="text" class="form-control" readonly value="No file selected">
+                                        <input type="hidden" name="existing_doc_file_base64[]" value="">
+                                        {% endif %}
+                                    </div>
+                                    <input type="file" name="doc_file[]" class="form-control mt-2"
+                                        accept=".pdf,.doc,.docx" onchange="validateFile(this)">
+                                    <small class="text-muted d-block mt-1">Previous file will be used if none
+                                        selected.</small>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label>Description</label>
+                                    <input type="text" name="doc_description[]" class="form-control" value="{{ desc }}">
+                                </div>
+                            </div>
+                            {% endfor %}
+                            {% else %}
+                            <!-- Mandatory Documents -->
+                            <div class="dynamic-row row">
+                                <div class="col-md-4 mb-3">
+                                    <label>Document Type *</label>
+                                    <input type="text" name="doc_type[]" class="form-control" value="Adhaar Card"
+                                        readonly required>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label>File Upload *</label>
+                                    <input type="file" name="doc_file[]" class="form-control" accept=".pdf,.doc,.docx"
+                                        onchange="validateFile(this)" required>
+                                    <small class="text-muted d-block mt-1" style="font-size: 0.75rem;">Supported only
+                                        PDF and DOC formats</small>
+                                    <div class="invalid-feedback file-error">Select only PDF and DOC formats</div>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label>Description</label>
+                                    <input type="text" name="doc_description[]" class="form-control" placeholder="">
+                                </div>
+                            </div>
+
+                            <div class="dynamic-row row">
+                                <div class="col-md-4 mb-3">
+                                    <label>Document Type *</label>
+                                    <input type="text" name="doc_type[]" class="form-control" value="PAN Card" readonly
+                                        required>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label>File Upload *</label>
+                                    <input type="file" name="doc_file[]" class="form-control" accept=".pdf,.doc,.docx"
+                                        onchange="validateFile(this)" required>
+                                    <small class="text-muted d-block mt-1" style="font-size: 0.75rem;">Supported only
+                                        PDF and DOC formats</small>
+                                    <div class="invalid-feedback file-error">Select only PDF and DOC formats</div>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label>Description</label>
+                                    <input type="text" name="doc_description[]" class="form-control" placeholder="">
+                                </div>
+                            </div>
+
+                            <div class="dynamic-row row">
+                                <div class="col-md-4 mb-3">
+                                    <label>Document Type *</label>
+                                    <input type="text" name="doc_type[]" class="form-control" value="Voter ID / License"
+                                        readonly required>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label>File Upload *</label>
+                                    <input type="file" name="doc_file[]" class="form-control" accept=".pdf,.doc,.docx"
+                                        onchange="validateFile(this)" required>
+                                    <small class="text-muted d-block mt-1" style="font-size: 0.75rem;">Supported only
+                                        PDF and DOC formats</small>
+                                    <div class="invalid-feedback file-error">Select only PDF and DOC formats</div>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label>Description</label>
+                                    <input type="text" name="doc_description[]" class="form-control" placeholder="">
+                                </div>
+                            </div>
+
+                            <div class="dynamic-row row">
+                                <div class="col-md-4 mb-3">
+                                    <label>Document Type *</label>
+                                    <input type="text" name="doc_type[]" class="form-control"
+                                        value="Educational Certificates" readonly required>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label>File Upload *</label>
+                                    <input type="file" name="doc_file[]" class="form-control" accept=".pdf,.doc,.docx"
+                                        onchange="validateFile(this)" required multiple>
+                                    <small class="text-muted d-block mt-1" style="font-size: 0.75rem;">Supported only
+                                        PDF and DOC formats. <strong>You can upload multiple docs at
+                                            once.</strong></small>
+                                    <div class="invalid-feedback file-error">Select only PDF and DOC formats</div>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label>Description</label>
+                                    <input type="text" name="doc_description[]" class="form-control" placeholder="">
+                                </div>
+                            </div>
+                            {% endif %}
+                        </div>
+                        {% if not preview_mode %}
+                        <div class="px-4 pb-4 text-end">
+                            <button type="button" class="btn btn-add"
+                                onclick="addDynamicRow('document-container', 'document-template')">
+                                <i class="fas fa-plus me-1"></i> Add Document
+                            </button>
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Bank Details -->
+                    <div class="card section-card" id="bank-info">
+                        <div class="section-header">
+                            <h3><i class="fas fa-university"></i> Bank Details</h3>
+                        </div>
+                        <div class="section-body" id="bank-container">
+                            {% if preview_data.bank %}
+                            {% for holder, bank, acc, cntry, atyp, ifsc, brnch in preview_data.bank %}
+                            <div class="dynamic-row row">
+                                {% if not preview_mode %}
+                                <button type="button" class="remove-btn" onclick="this.parentElement.remove()"
+                                    title="Remove">
+                                    <i class="fas fa-times"></i>
+                                </button>
+                                {% endif %}
+                                <div class="col-md-4 mb-3">
+                                    <label>Account Holder Name *</label>
+                                    <input type="text" name="bnk_account_holder_name[]" class="form-control" required
+                                        value="{{ holder }}">
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label>Bank Name *</label>
+                                    <input type="text" name="bnk_bank_name[]" class="form-control" required
+                                        value="{{ bank }}">
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label>Account Number *</label>
+                                    <input type="text" name="bnk_account_number[]" class="form-control" required
+                                        value="{{ acc }}">
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label>Country *</label>
+                                    <select name="bnk_country[]" class="form-control" required>
+                                        <option value="">-- Select Country --</option>
+                                        <option value="AF" {% if cntry == 'AF' %}selected{% endif %}>Afghanistan</option>
+                                        <option value="AL" {% if cntry == 'AL' %}selected{% endif %}>Albania</option>
+                                        <option value="DZ" {% if cntry == 'DZ' %}selected{% endif %}>Algeria</option>
+                                        <option value="AR" {% if cntry == 'AR' %}selected{% endif %}>Argentina</option>
+                                        <option value="AU" {% if cntry == 'AU' %}selected{% endif %}>Australia</option>
+                                        <option value="AT" {% if cntry == 'AT' %}selected{% endif %}>Austria</option>
+                                        <option value="AZ" {% if cntry == 'AZ' %}selected{% endif %}>Azerbaijan</option>
+                                        <option value="BH" {% if cntry == 'BH' %}selected{% endif %}>Bahrain</option>
+                                        <option value="BD" {% if cntry == 'BD' %}selected{% endif %}>Bangladesh</option>
+                                        <option value="BE" {% if cntry == 'BE' %}selected{% endif %}>Belgium</option>
+                                        <option value="BR" {% if cntry == 'BR' %}selected{% endif %}>Brazil</option>
+                                        <option value="BG" {% if cntry == 'BG' %}selected{% endif %}>Bulgaria</option>
+                                        <option value="CA" {% if cntry == 'CA' %}selected{% endif %}>Canada</option>
+                                        <option value="CL" {% if cntry == 'CL' %}selected{% endif %}>Chile</option>
+                                        <option value="CN" {% if cntry == 'CN' %}selected{% endif %}>China</option>
+                                        <option value="CO" {% if cntry == 'CO' %}selected{% endif %}>Colombia</option>
+                                        <option value="HR" {% if cntry == 'HR' %}selected{% endif %}>Croatia</option>
+                                        <option value="CY" {% if cntry == 'CY' %}selected{% endif %}>Cyprus</option>
+                                        <option value="CZ" {% if cntry == 'CZ' %}selected{% endif %}>Czech Republic
+                                        </option>
+                                        <option value="DK" {% if cntry == 'DK' %}selected{% endif %}>Denmark</option>
+                                        <option value="EG" {% if cntry == 'EG' %}selected{% endif %}>Egypt</option>
+                                        <option value="EE" {% if cntry == 'EE' %}selected{% endif %}>Estonia</option>
+                                        <option value="ET" {% if cntry == 'ET' %}selected{% endif %}>Ethiopia</option>
+                                        <option value="FI" {% if cntry == 'FI' %}selected{% endif %}>Finland</option>
+                                        <option value="FR" {% if cntry == 'FR' %}selected{% endif %}>France</option>
+                                        <option value="GE" {% if cntry == 'GE' %}selected{% endif %}>Georgia</option>
+                                        <option value="DE" {% if cntry == 'DE' %}selected{% endif %}>Germany</option>
+                                        <option value="GH" {% if cntry == 'GH' %}selected{% endif %}>Ghana</option>
+                                        <option value="GR" {% if cntry == 'GR' %}selected{% endif %}>Greece</option>
+                                        <option value="HK" {% if cntry == 'HK' %}selected{% endif %}>Hong Kong</option>
+                                        <option value="HU" {% if cntry == 'HU' %}selected{% endif %}>Hungary</option>
+                                        <option value="IS" {% if cntry == 'IS' %}selected{% endif %}>Iceland</option>
+                                        <option value="IN" {% if cntry == 'IN' %}selected{% endif %}>India</option>
+                                        <option value="ID" {% if cntry == 'ID' %}selected{% endif %}>Indonesia</option>
+                                        <option value="IR" {% if cntry == 'IR' %}selected{% endif %}>Iran</option>
+                                        <option value="IQ" {% if cntry == 'IQ' %}selected{% endif %}>Iraq</option>
+                                        <option value="IE" {% if cntry == 'IE' %}selected{% endif %}>Ireland</option>
+                                        <option value="IL" {% if cntry == 'IL' %}selected{% endif %}>Israel</option>
+                                        <option value="IT" {% if cntry == 'IT' %}selected{% endif %}>Italy</option>
+                                        <option value="JP" {% if cntry == 'JP' %}selected{% endif %}>Japan</option>
+                                        <option value="JO" {% if cntry == 'JO' %}selected{% endif %}>Jordan</option>
+                                        <option value="KZ" {% if cntry == 'KZ' %}selected{% endif %}>Kazakhstan</option>
+                                        <option value="KE" {% if cntry == 'KE' %}selected{% endif %}>Kenya</option>
+                                        <option value="KR" {% if cntry == 'KR' %}selected{% endif %}>South Korea</option>
+                                        <option value="KW" {% if cntry == 'KW' %}selected{% endif %}>Kuwait</option>
+                                        <option value="LV" {% if cntry == 'LV' %}selected{% endif %}>Latvia</option>
+                                        <option value="LB" {% if cntry == 'LB' %}selected{% endif %}>Lebanon</option>
+                                        <option value="LT" {% if cntry == 'LT' %}selected{% endif %}>Lithuania</option>
+                                        <option value="LU" {% if cntry == 'LU' %}selected{% endif %}>Luxembourg</option>
+                                        <option value="MY" {% if cntry == 'MY' %}selected{% endif %}>Malaysia</option>
+                                        <option value="MV" {% if cntry == 'MV' %}selected{% endif %}>Maldives</option>
+                                        <option value="MT" {% if cntry == 'MT' %}selected{% endif %}>Malta</option>
+                                        <option value="MX" {% if cntry == 'MX' %}selected{% endif %}>Mexico</option>
+                                        <option value="MA" {% if cntry == 'MA' %}selected{% endif %}>Morocco</option>
+                                        <option value="NL" {% if cntry == 'NL' %}selected{% endif %}>Netherlands</option>
+                                        <option value="NZ" {% if cntry == 'NZ' %}selected{% endif %}>New Zealand</option>
+                                        <option value="NG" {% if cntry == 'NG' %}selected{% endif %}>Nigeria</option>
+                                        <option value="NO" {% if cntry == 'NO' %}selected{% endif %}>Norway</option>
+                                        <option value="OM" {% if cntry == 'OM' %}selected{% endif %}>Oman</option>
+                                        <option value="PK" {% if cntry == 'PK' %}selected{% endif %}>Pakistan</option>
+                                        <option value="PE" {% if cntry == 'PE' %}selected{% endif %}>Peru</option>
+                                        <option value="PH" {% if cntry == 'PH' %}selected{% endif %}>Philippines</option>
+                                        <option value="PL" {% if cntry == 'PL' %}selected{% endif %}>Poland</option>
+                                        <option value="PT" {% if cntry == 'PT' %}selected{% endif %}>Portugal</option>
+                                        <option value="QA" {% if cntry == 'QA' %}selected{% endif %}>Qatar</option>
+                                        <option value="RO" {% if cntry == 'RO' %}selected{% endif %}>Romania</option>
+                                        <option value="RU" {% if cntry == 'RU' %}selected{% endif %}>Russia</option>
+                                        <option value="SA" {% if cntry == 'SA' %}selected{% endif %}>Saudi Arabia</option>
+                                        <option value="SG" {% if cntry == 'SG' %}selected{% endif %}>Singapore</option>
+                                        <option value="SK" {% if cntry == 'SK' %}selected{% endif %}>Slovakia</option>
+                                        <option value="SI" {% if cntry == 'SI' %}selected{% endif %}>Slovenia</option>
+                                        <option value="ZA" {% if cntry == 'ZA' %}selected{% endif %}>South Africa</option>
+                                        <option value="ES" {% if cntry == 'ES' %}selected{% endif %}>Spain</option>
+                                        <option value="LK" {% if cntry == 'LK' %}selected{% endif %}>Sri Lanka</option>
+                                        <option value="SE" {% if cntry == 'SE' %}selected{% endif %}>Sweden</option>
+                                        <option value="CH" {% if cntry == 'CH' %}selected{% endif %}>Switzerland</option>
+                                        <option value="TW" {% if cntry == 'TW' %}selected{% endif %}>Taiwan</option>
+                                        <option value="TH" {% if cntry == 'TH' %}selected{% endif %}>Thailand</option>
+                                        <option value="TN" {% if cntry == 'TN' %}selected{% endif %}>Tunisia</option>
+                                        <option value="TR" {% if cntry == 'TR' %}selected{% endif %}>Turkey</option>
+                                        <option value="UA" {% if cntry == 'UA' %}selected{% endif %}>Ukraine</option>
+                                        <option value="AE" {% if cntry == 'AE' %}selected{% endif %}>United Arab Emirates
+                                        </option>
+                                        <option value="UK" {% if cntry == 'UK' %}selected{% endif %}>United Kingdom
+                                        </option>
+                                        <option value="US" {% if cntry == 'US' %}selected{% endif %}>United States
+                                        </option>
+                                        <option value="UY" {% if cntry == 'UY' %}selected{% endif %}>Uruguay</option>
+                                        <option value="UZ" {% if cntry == 'UZ' %}selected{% endif %}>Uzbekistan</option>
+                                        <option value="VE" {% if cntry == 'VE' %}selected{% endif %}>Venezuela</option>
+                                        <option value="VN" {% if cntry == 'VN' %}selected{% endif %}>Vietnam</option>
+                                        <option value="YE" {% if cntry == 'YE' %}selected{% endif %}>Yemen</option>
+                                        <option value="ZM" {% if cntry == 'ZM' %}selected{% endif %}>Zambia</option>
+                                        <option value="ZW" {% if cntry == 'ZW' %}selected{% endif %}>Zimbabwe</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label>Account Type *</label>
+                                    <select name="bnk_account_type[]" class="form-control" required>
+                                        <option value="{{ atyp }}">{{ atyp }}</option>
+                                        <option value="Savings">Savings</option>
+                                        <option value="Current">Current</option>
+                                        <option value="Checking">Checking</option>
+                                        <option value="Salary">Salary</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label>IFSC Code *</label>
+                                    <input type="text" name="bnk_ifsc_code[]" class="form-control" required
+                                        value="{{ ifsc }}">
+                                </div>
+                                <div class="col-md-12 mb-3">
+                                    <label>Branch Address</label>
+                                    <textarea name="bnk_branch_address[]" class="form-control"
+                                        rows="2">{{ brnch }}</textarea>
+                                </div>
+                            </div>
+                            {% endfor %}
+                            {% else %}
+                            <div class="dynamic-row row">
+                                <div class="col-md-4 mb-3">
+                                    <label>Account Holder Name *</label>
+                                    <input type="text" name="bnk_account_holder_name[]" class="form-control" required>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label>Bank Name *</label>
+                                    <input type="text" name="bnk_bank_name[]" class="form-control" required>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label>Account Number *</label>
+                                    <input type="text" name="bnk_account_number[]" class="form-control" required>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label>Country *</label>
+                                    <select name="bnk_country[]" class="form-control" required>
+                                        <option value="">-- Select Country --</option>
+                                        <option value="AF">Afghanistan</option>
+                                        <option value="AL">Albania</option>
+                                        <option value="DZ">Algeria</option>
+                                        <option value="AR">Argentina</option>
+                                        <option value="AU">Australia</option>
+                                        <option value="AT">Austria</option>
+                                        <option value="AZ">Azerbaijan</option>
+                                        <option value="BH">Bahrain</option>
+                                        <option value="BD">Bangladesh</option>
+                                        <option value="BE">Belgium</option>
+                                        <option value="BR">Brazil</option>
+                                        <option value="BG">Bulgaria</option>
+                                        <option value="CA">Canada</option>
+                                        <option value="CL">Chile</option>
+                                        <option value="CN">China</option>
+                                        <option value="CO">Colombia</option>
+                                        <option value="HR">Croatia</option>
+                                        <option value="CY">Cyprus</option>
+                                        <option value="CZ">Czech Republic</option>
+                                        <option value="DK">Denmark</option>
+                                        <option value="EG">Egypt</option>
+                                        <option value="EE">Estonia</option>
+                                        <option value="ET">Ethiopia</option>
+                                        <option value="FI">Finland</option>
+                                        <option value="FR">France</option>
+                                        <option value="GE">Georgia</option>
+                                        <option value="DE">Germany</option>
+                                        <option value="GH">Ghana</option>
+                                        <option value="GR">Greece</option>
+                                        <option value="HK">Hong Kong</option>
+                                        <option value="HU">Hungary</option>
+                                        <option value="IS">Iceland</option>
+                                        <option value="IN" selected>India</option>
+                                        <option value="ID">Indonesia</option>
+                                        <option value="IR">Iran</option>
+                                        <option value="IQ">Iraq</option>
+                                        <option value="IE">Ireland</option>
+                                        <option value="IL">Israel</option>
+                                        <option value="IT">Italy</option>
+                                        <option value="JP">Japan</option>
+                                        <option value="JO">Jordan</option>
+                                        <option value="KZ">Kazakhstan</option>
+                                        <option value="KE">Kenya</option>
+                                        <option value="KR">South Korea</option>
+                                        <option value="KW">Kuwait</option>
+                                        <option value="LV">Latvia</option>
+                                        <option value="LB">Lebanon</option>
+                                        <option value="LT">Lithuania</option>
+                                        <option value="LU">Luxembourg</option>
+                                        <option value="MY">Malaysia</option>
+                                        <option value="MV">Maldives</option>
+                                        <option value="MT">Malta</option>
+                                        <option value="MX">Mexico</option>
+                                        <option value="MA">Morocco</option>
+                                        <option value="NL">Netherlands</option>
+                                        <option value="NZ">New Zealand</option>
+                                        <option value="NG">Nigeria</option>
+                                        <option value="NO">Norway</option>
+                                        <option value="OM">Oman</option>
+                                        <option value="PK">Pakistan</option>
+                                        <option value="PE">Peru</option>
+                                        <option value="PH">Philippines</option>
+                                        <option value="PL">Poland</option>
+                                        <option value="PT">Portugal</option>
+                                        <option value="QA">Qatar</option>
+                                        <option value="RO">Romania</option>
+                                        <option value="RU">Russia</option>
+                                        <option value="SA">Saudi Arabia</option>
+                                        <option value="SG">Singapore</option>
+                                        <option value="SK">Slovakia</option>
+                                        <option value="SI">Slovenia</option>
+                                        <option value="ZA">South Africa</option>
+                                        <option value="ES">Spain</option>
+                                        <option value="LK">Sri Lanka</option>
+                                        <option value="SE">Sweden</option>
+                                        <option value="CH">Switzerland</option>
+                                        <option value="TW">Taiwan</option>
+                                        <option value="TH">Thailand</option>
+                                        <option value="TN">Tunisia</option>
+                                        <option value="TR">Turkey</option>
+                                        <option value="UA">Ukraine</option>
+                                        <option value="AE">United Arab Emirates</option>
+                                        <option value="UK">United Kingdom</option>
+                                        <option value="US">United States</option>
+                                        <option value="UY">Uruguay</option>
+                                        <option value="UZ">Uzbekistan</option>
+                                        <option value="VE">Venezuela</option>
+                                        <option value="VN">Vietnam</option>
+                                        <option value="YE">Yemen</option>
+                                        <option value="ZM">Zambia</option>
+                                        <option value="ZW">Zimbabwe</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label>Account Type *</label>
+                                    <select name="bnk_account_type[]" class="form-control" required>
+                                        <option value="Savings">Savings</option>
+                                        <option value="Current">Current</option>
+                                        <option value="Checking">Checking</option>
+                                        <option value="Salary">Salary</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label>IFSC Code *</label>
+                                    <input type="text" name="bnk_ifsc_code[]" class="form-control" required>
+                                </div>
+                                <div class="col-md-12 mb-3">
+                                    <label>Branch Address</label>
+                                    <textarea name="bnk_branch_address[]" class="form-control" rows="2"></textarea>
+                                </div>
+                            </div>
+                            {% endif %}
+                        </div>
+                        {% if not preview_mode %}
+                        <div class="px-4 pb-4 text-end">
+                            <button type="button" class="btn btn-add"
+                                onclick="addDynamicRow('bank-container', 'bank-template')">
+                                <i class="fas fa-plus me-1"></i> Add Bank
+                            </button>
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="text-center mt-5 mb-5 pb-5">
+                        {% if preview_mode %}
+                        <div class="alert alert-info mb-4">
+                            <i class="fas fa-info-circle me-2"></i> Please review your details before final submission.
+                        </div>
+                        <input type="hidden" name="action" value="save">
+                        <!-- Hidden fields to preserve data for final save -->
+                        {% for key, value in form_data.items %}
+                        {% if "[]" in key %}
+                        {% for item in form_data|get_list:key %}
+                        <input type="hidden" name="{{ key }}" value="{{ item }}">
+                        {% endfor %}
+                        {% else %}
+                        <input type="hidden" name="{{ key }}" value="{{ value }}">
+                        {% endif %}
+                        {% endfor %}
+
+                        <button type="submit" name="action" value="edit" class="btn btn-secondary px-5 py-3 me-3">
+                            <i class="fas fa-edit me-2"></i> Edit Details
+                        </button>
+                        <button type="submit" name="action" value="save" class="btn btn-submit px-5 py-3 no-validate">
+                            Confirm & Next <i class="fas fa-arrow-right ms-2"></i>
+                        </button>
+                        {% else %}
+                        <button type="submit" name="action" value="preview" class="btn btn-submit px-5 py-3">
+                            Preview Details <i class="fas fa-eye ms-2"></i>
+                        </button>
+                        {% endif %}
+                        <p class="text-muted mt-3 small">Step 1 of 3: Personal Information</p>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- TEMPLATES -->
+    <template id="employment-template">
+        <div class="dynamic-row row animate__animated animate__fadeIn">
+            <button type="button" class="remove-btn" onclick="this.parentElement.remove()" title="Remove">
+                <i class="fas fa-times"></i>
+            </button>
+            <div class="col-md-4 mb-3">
+                <label>Previous Company</label>
+                <input type="text" name="emp_previous_company[]" class="form-control">
+            </div>
+            <div class="col-md-4 mb-3">
+                <label>Designation</label>
+                <input type="text" name="emp_designation[]" class="form-control">
+            </div>
+            <div class="col-md-4 mb-3">
+                <label>Description</label>
+                <input type="text" name="emp_description[]" class="form-control">
+            </div>
+            <div class="col-md-6 mb-3">
+                <label>Start Month/Year</label>
+                <div class="input-group">
+                    <select name="emp_start_month_val[]" class="form-select">
+                        <option value="">Month</option>
+                        <option value="01">Jan</option>
+                        <option value="02">Feb</option>
+                        <option value="03">Mar</option>
+                        <option value="04">Apr</option>
+                        <option value="05">May</option>
+                        <option value="06">Jun</option>
+                        <option value="07">Jul</option>
+                        <option value="08">Aug</option>
+                        <option value="09">Sep</option>
+                        <option value="10">Oct</option>
+                        <option value="11">Nov</option>
+                        <option value="12">Dec</option>
+                    </select>
+                    <select name="emp_start_year_val[]" class="form-select">
+                        <option value="">Year</option>
+                        {% for y in years %}<option value="{{ y }}">{{ y }}</option>{% endfor %}
+                    </select>
+                </div>
+            </div>
+            <div class="col-md-6 mb-3">
+                <label>End Month/Year</label>
+                <div class="input-group">
+                    <select name="emp_end_month_val[]" class="form-select">
+                        <option value="">Month</option>
+                        <option value="01">Jan</option>
+                        <option value="02">Feb</option>
+                        <option value="03">Mar</option>
+                        <option value="04">Apr</option>
+                        <option value="05">May</option>
+                        <option value="06">Jun</option>
+                        <option value="07">Jul</option>
+                        <option value="08">Aug</option>
+                        <option value="09">Sep</option>
+                        <option value="10">Oct</option>
+                        <option value="11">Nov</option>
+                        <option value="12">Dec</option>
+                    </select>
+                    <select name="emp_end_year_val[]" class="form-select">
+                        <option value="">Year</option>
+                        {% for y in years %}<option value="{{ y }}">{{ y }}</option>{% endfor %}
+                    </select>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <template id="family-template">
+        <div class="dynamic-row row animate__animated animate__fadeIn">
+            <button type="button" class="remove-btn" onclick="this.parentElement.remove()" title="Remove">
+                <i class="fas fa-times"></i>
+            </button>
+            <div class="col-md-4 mb-3">
+                <label>Member Name *</label>
+                <input type="text" name="fam_member_name[]" class="form-control" required>
+            </div>
+            <div class="col-md-4 mb-3">
+                <label>Relationship *</label>
+                <input type="text" name="fam_relationship[]" class="form-control" required>
+            </div>
+            <div class="col-md-4 mb-3">
+                <label>Contact Number *</label>
+                <input type="text" name="fam_contact[]" class="form-control" required placeholder="10-digit number"
+                    maxlength="10" oninput="this.value = this.value.replace(/[^0-9]/g, '')">
+            </div>
+        </div>
+    </template>
+
+    <template id="education-template">
+        <div class="dynamic-row row animate__animated animate__fadeIn">
+            <button type="button" class="remove-btn" onclick="this.parentElement.remove()" title="Remove">
+                <i class="fas fa-times"></i>
+            </button>
+            <div class="col-md-4 mb-3">
+                <label>Institution / University *</label>
+                <input type="text" name="edu_institution[]" class="form-control" required>
+            </div>
+            <div class="col-md-4 mb-3">
+                <label>Degree *</label>
+                <input type="text" name="edu_degree[]" class="form-control" required>
+            </div>
+            <div class="col-md-4 mb-3">
+                <label>Major *</label>
+                <input type="text" name="edu_major[]" class="form-control" required>
+            </div>
+            <div class="col-md-6 mb-3">
+                <label>Start Date</label>
+                <div class="input-group">
+                    <input type="text" name="edu_start_date[]" class="form-control edu-date" placeholder="DD/MM/YYYY"
+                        pattern="\d{2}/\d{2}/\d{4}" title="Enter date as DD/MM/YYYY">
+                    <span class="input-group-text"><i class="fas fa-calendar-alt"></i></span>
+                </div>
+            </div>
+            <div class="col-md-6 mb-3">
+                <label>Graduation Date *</label>
+                <div class="input-group">
+                    <input type="text" name="edu_graduation_date[]" class="form-control edu-date"
+                        placeholder="DD/MM/YYYY" pattern="\d{2}/\d{2}/\d{4}" title="Enter date as DD/MM/YYYY" required>
+                    <span class="input-group-text"><i class="fas fa-calendar-alt"></i></span>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <template id="emergency-template">
+        <div class="dynamic-row row animate__animated animate__fadeIn">
+            <button type="button" class="remove-btn" onclick="this.parentElement.remove()" title="Remove">
+                <i class="fas fa-times"></i>
+            </button>
+            <div class="col-md-3 mb-3">
+                <label>Contact Name *</label>
+                <input type="text" name="emg_contact_name[]" class="form-control" required>
+            </div>
+            <div class="col-md-3 mb-3">
+                <label>Relationship *</label>
+                <input type="text" name="emg_relationship[]" class="form-control" required>
+            </div>
+            <div class="col-md-3 mb-3">
+                <label>Contact Number *</label>
+                <input type="text" name="emg_contact_number[]" class="form-control" required
+                    placeholder="10-digit number" maxlength="10"
+                    oninput="this.value = this.value.replace(/[^0-9]/g, '')">
+            </div>
+            <div class="col-md-3 mb-3">
+                <label>Email Address</label>
+                <input type="email" name="emg_email[]" class="form-control">
+            </div>
+        </div>
+    </template>
+
+    <template id="bank-template">
+        <div class="dynamic-row row animate__animated animate__fadeIn">
+            <button type="button" class="remove-btn" onclick="this.parentElement.remove()" title="Remove">
+                <i class="fas fa-times"></i>
+            </button>
+            <div class="col-md-4 mb-3">
+                <label>Account Holder Name *</label>
+                <input type="text" name="bnk_account_holder_name[]" class="form-control" required>
+            </div>
+            <div class="col-md-4 mb-3">
+                <label>Bank Name *</label>
+                <input type="text" name="bnk_bank_name[]" class="form-control" required>
+            </div>
+            <div class="col-md-4 mb-3">
+                <label>Account Number *</label>
+                <input type="text" name="bnk_account_number[]" class="form-control" required>
+            </div>
+            <div class="col-md-3 mb-3">
+                <label>Country *</label>
+                <select name="bnk_country[]" class="form-control" required>
+                    <option value="">-- Select Country --</option>
+                    <option value="AF">Afghanistan</option>
+                    <option value="AL">Albania</option>
+                    <option value="DZ">Algeria</option>
+                    <option value="AR">Argentina</option>
+                    <option value="AU">Australia</option>
+                    <option value="AT">Austria</option>
+                    <option value="AZ">Azerbaijan</option>
+                    <option value="BH">Bahrain</option>
+                    <option value="BD">Bangladesh</option>
+                    <option value="BE">Belgium</option>
+                    <option value="BR">Brazil</option>
+                    <option value="BG">Bulgaria</option>
+                    <option value="CA">Canada</option>
+                    <option value="CL">Chile</option>
+                    <option value="CN">China</option>
+                    <option value="CO">Colombia</option>
+                    <option value="HR">Croatia</option>
+                    <option value="CY">Cyprus</option>
+                    <option value="CZ">Czech Republic</option>
+                    <option value="DK">Denmark</option>
+                    <option value="EG">Egypt</option>
+                    <option value="EE">Estonia</option>
+                    <option value="ET">Ethiopia</option>
+                    <option value="FI">Finland</option>
+                    <option value="FR">France</option>
+                    <option value="GE">Georgia</option>
+                    <option value="DE">Germany</option>
+                    <option value="GH">Ghana</option>
+                    <option value="GR">Greece</option>
+                    <option value="HK">Hong Kong</option>
+                    <option value="HU">Hungary</option>
+                    <option value="IS">Iceland</option>
+                    <option value="IN" selected>India</option>
+                    <option value="ID">Indonesia</option>
+                    <option value="IR">Iran</option>
+                    <option value="IQ">Iraq</option>
+                    <option value="IE">Ireland</option>
+                    <option value="IL">Israel</option>
+                    <option value="IT">Italy</option>
+                    <option value="JP">Japan</option>
+                    <option value="JO">Jordan</option>
+                    <option value="KZ">Kazakhstan</option>
+                    <option value="KE">Kenya</option>
+                    <option value="KR">South Korea</option>
+                    <option value="KW">Kuwait</option>
+                    <option value="LV">Latvia</option>
+                    <option value="LB">Lebanon</option>
+                    <option value="LT">Lithuania</option>
+                    <option value="LU">Luxembourg</option>
+                    <option value="MY">Malaysia</option>
+                    <option value="MV">Maldives</option>
+                    <option value="MT">Malta</option>
+                    <option value="MX">Mexico</option>
+                    <option value="MA">Morocco</option>
+                    <option value="NL">Netherlands</option>
+                    <option value="NZ">New Zealand</option>
+                    <option value="NG">Nigeria</option>
+                    <option value="NO">Norway</option>
+                    <option value="OM">Oman</option>
+                    <option value="PK">Pakistan</option>
+                    <option value="PE">Peru</option>
+                    <option value="PH">Philippines</option>
+                    <option value="PL">Poland</option>
+                    <option value="PT">Portugal</option>
+                    <option value="QA">Qatar</option>
+                    <option value="RO">Romania</option>
+                    <option value="RU">Russia</option>
+                    <option value="SA">Saudi Arabia</option>
+                    <option value="SG">Singapore</option>
+                    <option value="SK">Slovakia</option>
+                    <option value="SI">Slovenia</option>
+                    <option value="ZA">South Africa</option>
+                    <option value="ES">Spain</option>
+                    <option value="LK">Sri Lanka</option>
+                    <option value="SE">Sweden</option>
+                    <option value="CH">Switzerland</option>
+                    <option value="TW">Taiwan</option>
+                    <option value="TH">Thailand</option>
+                    <option value="TN">Tunisia</option>
+                    <option value="TR">Turkey</option>
+                    <option value="UA">Ukraine</option>
+                    <option value="AE">United Arab Emirates</option>
+                    <option value="UK">United Kingdom</option>
+                    <option value="US">United States</option>
+                    <option value="UY">Uruguay</option>
+                    <option value="UZ">Uzbekistan</option>
+                    <option value="VE">Venezuela</option>
+                    <option value="VN">Vietnam</option>
+                    <option value="YE">Yemen</option>
+                    <option value="ZM">Zambia</option>
+                    <option value="ZW">Zimbabwe</option>
+                </select>
+            </div>
+            <div class="col-md-3 mb-3">
+                <label>Account Type *</label>
+                <select name="bnk_account_type[]" class="form-control" required>
+                    <option value="Savings">Savings</option>
+                    <option value="Current">Current</option>
+                    <option value="Checking">Checking</option>
+                    <option value="Salary">Salary</option>
+                </select>
+            </div>
+            <div class="col-md-3 mb-3">
+                <label>IFSC Code *</label>
+                <input type="text" name="bnk_ifsc_code[]" class="form-control" required>
+            </div>
+            <div class="col-md-12 mb-3">
+                <label>Branch Address</label>
+                <textarea name="bnk_branch_address[]" class="form-control" rows="2"></textarea>
+            </div>
+        </div>
+    </template>
+
+    <template id="document-template">
+        <div class="dynamic-row row animate__animated animate__fadeIn">
+            <button type="button" class="remove-btn" onclick="this.parentElement.remove()" title="Remove">
+                <i class="fas fa-times"></i>
+            </button>
+            <div class="col-md-4 mb-3">
+                <label>Document Type *</label>
+                <input type="text" name="doc_type[]" class="form-control" required>
+            </div>
+            <div class="col-md-4 mb-3">
+                <label>File Upload *</label>
+                <input type="file" name="doc_file[]" class="form-control" accept=".pdf,.doc,.docx"
+                    onchange="validateFile(this)" required>
+                <small class="text-muted d-block mt-1" style="font-size: 0.75rem;">Supported only PDF and DOC
+                    formats</small>
+                <div class="invalid-feedback file-error">Select only PDF and DOC formats</div>
+            </div>
+            <div class="col-md-4 mb-3">
+                <label>Description</label>
+                <input type="text" name="doc_description[]" class="form-control">
+            </div>
+        </div>
+    </template>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <script>
+        // Auto-format DD/MM/YYYY for date fields and Initialize Flatpickr
+        function initEduDateInputs() {
+            document.querySelectorAll('.edu-date').forEach(function (input) {
+                if (input.dataset.eduDateInit) return;
+                input.dataset.eduDateInit = '1';
+
+                // Initialize Flatpickr
+                const fp = flatpickr(input, {
+                    dateFormat: "d/m/Y",
+                    allowInput: true,
+                    disableMobile: true,
+                    monthSelectorType: "dropdown",
+                    yearSelectorType: "dropdown",
+                    animate: true,
+                    showMonths: 1,
+                    showOtherMonths: true,
+                    prevArrow: "<i class='fas fa-chevron-left'></i>",
+                    nextArrow: "<i class='fas fa-chevron-right'></i>"
+                });
+
+                // Trigger Flatpickr when clicking the calendar icon
+                const icon = input.parentElement.querySelector('.input-group-text');
+                if (icon) {
+                    icon.style.cursor = 'pointer';
+                    icon.addEventListener('click', function () {
+                        fp.open();
+                    });
+                }
+
+                input.addEventListener('input', function (e) {
+                    let v = this.value.replace(/\D/g, '').substring(0, 8);
+                    if (v.length >= 5) v = v.substring(0, 2) + '/' + v.substring(2, 4) + '/' + v.substring(4);
+                    else if (v.length >= 3) v = v.substring(0, 2) + '/' + v.substring(2);
+                    this.value = v;
+                });
+            });
+        }
+        document.addEventListener('DOMContentLoaded', initEduDateInputs);
+        // Re-init when dynamic rows are added
+        const _origAdd = window.addDynamicRow;
+        document.addEventListener('DOMContentLoaded', function () {
+            const origAdd = window.addDynamicRow;
+            if (origAdd) {
+                window.addDynamicRow = function (containerId, templateId) {
+                    origAdd(containerId, templateId);
+                    setTimeout(() => {
+                        initEduDateInputs();
+                        initRealTimeValidation();
+                    }, 50);
+                };
+            }
+        });
+
+        // Real-time Validation Function
+        function validateField(field) {
+            let isValid = true;
+            let errorMessage = "";
+
+            const val = field.value.trim();
+
+            if (field.hasAttribute('required') && !val) {
+                isValid = false;
+                errorMessage = "This field is required";
+            } else if ((field.name === 'phone_number' || field.name === 'fam_contact[]' || field.name === 'emg_contact_number[]') && val && !/^\d{10}$/.test(val)) {
+                isValid = false;
+                errorMessage = "Must be 10 digits";
+            } else if (field.name === 'pan_number' && val && !/^[A-Z]{5}[0-9]{4}[A-Z]{1}$/.test(val)) {
+                isValid = false;
+                errorMessage = "Invalid PAN format";
+            } else if (field.name === 'aadhar_number' && val && !/^\d{12}$/.test(val)) {
+                isValid = false;
+                errorMessage = "Must be 12 digits";
+            } else if (field.name === 'uan_number' && val && !/^\d{12}$/.test(val)) {
+                isValid = false;
+                errorMessage = "Must be 12 digits";
+            }
+
+            // Find feedback element (handle input-group case)
+            let container = field.parentElement;
+            if (container.classList.contains('input-group')) {
+                container = container.parentElement;
+            }
+
+            let feedback = container.querySelector('.invalid-feedback');
+            if (!feedback) {
+                feedback = document.createElement('div');
+                feedback.className = 'invalid-feedback';
+                container.appendChild(feedback);
+            }
+
+            if (!isValid) {
+                field.classList.add('is-invalid');
+                feedback.innerHTML = `<i class="fas fa-exclamation-circle"></i> ${errorMessage}`;
+                feedback.style.display = 'flex';
+            } else {
+                field.classList.remove('is-invalid');
+                feedback.style.display = 'none';
+            }
+            return isValid;
+        }
+
+        // Attach listeners to a single field
+        function attachValidationListeners(field) {
+            if (field.dataset.validationInit) return;
+            field.dataset.validationInit = '1';
+
+            field.addEventListener('blur', function () {
+                validateField(this);
+            });
+            field.addEventListener('input', function () {
+                if (this.classList.contains('is-invalid')) {
+                    validateField(this);
+                }
+            });
+        }
+
+        // Attach to all current fields
+        function initRealTimeValidation() {
+            document.querySelectorAll('.form-control, .form-select').forEach(attachValidationListeners);
+        }
+
+        document.addEventListener('DOMContentLoaded', initRealTimeValidation);
+
+        {% if preview_mode %}
+        // Disable all inputs in preview mode except the action/save buttons
+        document.addEventListener('DOMContentLoaded', function () {
+            document.querySelectorAll('#onboardingForm input:not([type="hidden"]), #onboardingForm textarea, #onboardingForm select').forEach(el => {
+                el.readOnly = true;
+                el.disabled = true;
+                // Add a visual cue
+                el.style.backgroundColor = '#f8fafc';
+                el.style.cursor = 'not-allowed';
+            });
+
+            // Hide the "Add Row" buttons in preview mode
+            document.querySelectorAll('.btn-add, .remove-btn').forEach(btn => {
+                btn.style.display = 'none';
+            });
+
+            // Scroll to top when entering preview mode
+            setTimeout(() => {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }, 100);
+        });
+        {% endif %}
+
+        function addDynamicRow(containerId, templateId) {
+            const container = document.getElementById(containerId);
+            const template = document.getElementById(templateId);
+            const clone = template.content.cloneNode(true);
+            container.appendChild(clone);
+        }
+
+        function copyAddress() {
+            const checkbox = document.getElementById('same_as_current');
+            const fields = [
+                { src: 'address', dest: 'permanent_address' },
+                { src: 'city', dest: 'permanent_city' },
+                { src: 'state', dest: 'permanent_state' }
+            ];
+
+            if (checkbox.checked) {
+                fields.forEach(f => {
+                    const srcEl = document.querySelector(`[name="${f.src}"]`);
+                    const destEl = document.querySelector(`[name="${f.dest}"]`);
+                    if (srcEl && destEl) {
+                        destEl.value = srcEl.value;
+                        validateField(destEl); // Clear validation error if any
+                    }
+                });
+            }
+        }
+
+        function copyFamilyToEmergency() {
+            const checkbox = document.getElementById('same_as_family');
+            if (checkbox.checked) {
+                const famNames = document.querySelectorAll('[name="fam_member_name[]"]');
+                const famRels = document.querySelectorAll('[name="fam_relationship[]"]');
+                const famContacts = document.querySelectorAll('[name="fam_contact[]"]');
+
+                if (famNames.length > 0) {
+                    let emgNames = document.querySelectorAll('[name="emg_contact_name[]"]');
+                    while (emgNames.length < famNames.length) {
+                        addDynamicRow('emergency-container', 'emergency-template');
+                        emgNames = document.querySelectorAll('[name="emg_contact_name[]"]');
+                    }
+
+                    const emgRels = document.querySelectorAll('[name="emg_relationship[]"]');
+                    const emgContacts = document.querySelectorAll('[name="emg_contact_number[]"]');
+
+                    for (let i = 0; i < famNames.length; i++) {
+                        emgNames[i].value = famNames[i].value;
+                        emgRels[i].value = famRels[i].value;
+                        emgContacts[i].value = famContacts[i].value;
+
+                        validateField(emgNames[i]);
+                        validateField(emgRels[i]);
+                        validateField(emgContacts[i]);
+                    }
+                }
+            }
+        }
+
+        // Add real-time listeners for copy functionality
+        document.addEventListener('DOMContentLoaded', function () {
+            ['address', 'city', 'state'].forEach(name => {
+                const el = document.querySelector(`[name="${name}"]`);
+                if (el) el.addEventListener('input', copyAddress);
+            });
+
+            // For family details, we use delegation since rows are dynamic
+            document.getElementById('family-container').addEventListener('input', copyFamilyToEmergency);
+        });
+
+        function addConditionalDocument(type) {
+            const container = document.getElementById('document-container');
+            // Check if already exists (by type name)
+            const existing = Array.from(container.querySelectorAll('[name="doc_type[]"]')).find(input => input.value === type);
+            if (existing) return;
+
+            const isBulkType = ['Educational Certificates', 'Previous Company Docs', 'Payslips'].includes(type);
+            const multipleAttr = isBulkType ? 'multiple' : '';
+            const bulkHint = isBulkType ? '<br><strong>You can upload multiple docs at once.</strong>' : '';
+
+            const row = document.createElement('div');
+            row.className = 'dynamic-row row animate__animated animate__fadeIn';
+            row.dataset.conditional = 'true'; // Mark it so we can find it later
+            row.innerHTML = `
+                <div class="col-md-4 mb-3">
+                    <label>Document Type *</label>
+                    <input type="text" name="doc_type[]" class="form-control" value="${type}" readonly required>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label>File Upload *</label>
+                    <input type="file" name="doc_file[]" class="form-control" accept=".pdf,.doc,.docx"
+                        onchange="validateFile(this)" required ${multipleAttr}>
+                    <small class="text-muted d-block mt-1" style="font-size: 0.75rem;">Supported only PDF and DOC formats.${bulkHint}</small>
+                    <div class="invalid-feedback file-error">Select only PDF and DOC formats</div>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label>Description</label>
+                    <input type="text" name="doc_description[]" class="form-control" placeholder="">
+                </div>
+            `;
+            container.appendChild(row);
+        }
+
+        function removeConditionalDocument(type) {
+            const container = document.getElementById('document-container');
+            const rows = container.querySelectorAll('.dynamic-row');
+            rows.forEach(row => {
+                const typeInput = row.querySelector('[name="doc_type[]"]');
+                const fileInput = row.querySelector('[name="doc_file[]"]');
+                const existingFile = row.querySelector('[name="existing_doc_file_base64[]"]');
+
+                // Only remove if it's the right type, marked as conditional, AND has no file uploaded/selected
+                if (typeInput && typeInput.value === type && row.dataset.conditional === 'true') {
+                    const hasSelectedFile = fileInput && fileInput.value;
+                    const hasExistingFile = existingFile && existingFile.value;
+                    if (!hasSelectedFile && !hasExistingFile) {
+                        row.remove();
+                    }
+                }
+            });
+        }
+
+        function updateConditionalDocuments() {
+            // 1. UAN logic
+            const uanInput = document.querySelector('[name="uan_number"]');
+            if (uanInput) {
+                const uan = uanInput.value.trim();
+                if (uan) {
+                    addConditionalDocument('UAN Card');
+                    addConditionalDocument('PF PASSBOOK');
+                } else {
+                    removeConditionalDocument('UAN Card');
+                    removeConditionalDocument('PF PASSBOOK');
+                }
+            }
+
+            // 2. Employment logic
+            const empNames = document.querySelectorAll('[name="emp_previous_company[]"]');
+            let hasEmp = false;
+            empNames.forEach(input => { if (input.value.trim()) hasEmp = true; });
+
+            if (hasEmp) {
+                addConditionalDocument('Previous Company Docs');
+                addConditionalDocument('Payslips');
+            } else {
+                removeConditionalDocument('Previous Company Docs');
+                removeConditionalDocument('Payslips');
+            }
+        }
+
+        // Initialize listeners for conditional docs
+        document.addEventListener('DOMContentLoaded', function () {
+            // Listen for UAN changes
+            const uanField = document.querySelector('[name="uan_number"]');
+            if (uanField) {
+                uanField.addEventListener('input', updateConditionalDocuments);
+            }
+
+            // Listen for employment company name changes (using delegation)
+            const empContainer = document.getElementById('employment-container');
+            if (empContainer) {
+                empContainer.addEventListener('input', function (e) {
+                    if (e.target.name === 'emp_previous_company[]') {
+                        updateConditionalDocuments();
+                    }
+                });
+
+                // Handle row removals for employment
+                const observer = new MutationObserver((mutations) => {
+                    mutations.forEach((mutation) => {
+                        if (mutation.type === 'childList') {
+                            updateConditionalDocuments();
+                        }
+                    });
+                });
+                observer.observe(empContainer, { childList: true });
+            }
+
+            // Initial run
+            updateConditionalDocuments();
+        });
+
+        // Wrap existing addDynamicRow to include conditional document check
+        (function () {
+            const originalAddRow = window.addDynamicRow;
+            window.addDynamicRow = function (containerId, templateId) {
+                if (typeof originalAddRow === 'function') {
+                    originalAddRow(containerId, templateId);
+                } else {
+                    // Fallback
+                    const container = document.getElementById(containerId);
+                    const template = document.getElementById(templateId);
+                    const clone = template.content.cloneNode(true);
+                    container.appendChild(clone);
+                }
+                setTimeout(updateConditionalDocuments, 50);
+            };
+        })();
+
+        function validateFile(input) {
+            const files = input.files;
+            const allowedExtensions = /(\.pdf|\.doc|\.docx)$/i;
+            const feedback = input.parentElement.querySelector('.invalid-feedback');
+
+            if (files.length === 0) return;
+
+            // Check extensions for all files
+            for (let i = 0; i < files.length; i++) {
+                if (!allowedExtensions.exec(files[i].name)) {
+                    input.value = '';
+                    input.classList.add('is-invalid');
+                    if (feedback) {
+                        feedback.innerHTML = '<i class="fas fa-exclamation-circle"></i> Invalid format. Please select PDF or DOC.';
+                        feedback.style.display = 'flex';
+                    }
+                    return;
+                }
+            }
+
+            input.classList.remove('is-invalid');
+            if (feedback) feedback.style.display = 'none';
+
+            // Handle Bulk Upload Logic
+            if (files.length > 1) {
+                const type = input.closest('.dynamic-row').querySelector('[name="doc_type[]"]').value;
+                const container = document.getElementById('document-container');
+                const currentRow = input.closest('.dynamic-row');
+
+                // Keep only the first file in the current input
+                const dt = new DataTransfer();
+                dt.items.add(files[0]);
+                input.files = dt.files;
+
+                // Create new rows for the remaining files
+                let lastInsertedRow = currentRow;
+                for (let i = 1; i < files.length; i++) {
+                    const newRow = document.createElement('div');
+                    newRow.className = 'dynamic-row row animate__animated animate__fadeIn';
+                    // Mark as conditional if the original was
+                    if (currentRow.dataset.conditional === 'true') newRow.dataset.conditional = 'true';
+
+                    newRow.innerHTML = `
+                        <button type="button" class="remove-btn" onclick="this.parentElement.remove()" title="Remove">
+                            <i class="fas fa-times"></i>
+                        </button>
+                        <div class="col-md-4 mb-3">
+                            <label>Document Type *</label>
+                            <input type="text" name="doc_type[]" class="form-control" value="${type}" required ${currentRow.querySelector('[name="doc_type[]"]').hasAttribute('readonly') ? 'readonly' : ''}>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label>File Upload *</label>
+                            <input type="file" name="doc_file[]" class="form-control" accept=".pdf,.doc,.docx"
+                                onchange="validateFile(this)" required>
+                            <small class="text-muted d-block mt-1" style="font-size: 0.75rem;">Supported only PDF and DOC formats.</small>
+                            <div class="invalid-feedback file-error">Select only PDF and DOC formats</div>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label>Description</label>
+                            <input type="text" name="doc_description[]" class="form-control" placeholder="">
+                        </div>
+                    `;
+
+                    // Insert the file into the new row's input using DataTransfer
+                    const newFileInput = newRow.querySelector('[name="doc_file[]"]');
+                    const newDt = new DataTransfer();
+                    newDt.items.add(files[i]);
+                    newFileInput.files = newDt.files;
+
+                    // Insert after the last inserted row to maintain order
+                    lastInsertedRow.after(newRow);
+                    lastInsertedRow = newRow;
+                }
+                
+                // Auto-scroll to the last new row so the user sees the expanded fields
+                setTimeout(() => {
+                    lastInsertedRow.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }, 100);
+            }
+        }
+
+        // Form Validation & Smooth Scroll
+        document.getElementById('onboardingForm').addEventListener('submit', function (e) {
+            // Skip validation if the clicked button has 'no-validate' class
+            const submitter = e.submitter;
+            if (submitter && submitter.classList.contains('no-validate')) {
+                return;
+            }
+
+            let isValid = true;
+            let firstError = null;
+
+            // Reset states
+            document.querySelectorAll('.is-invalid').forEach(el => {
+                el.classList.remove('is-invalid');
+                if (el.parentElement) el.parentElement.classList.remove('animate__animated', 'animate__headShake');
+            });
+
+            // 1. Required Fields Validation
+            const requiredFields = document.querySelectorAll('[required]');
+            requiredFields.forEach(field => {
+                if (!field.value.trim()) {
+                    isValid = false;
+                    field.classList.add('is-invalid');
+
+                    // Find or create error feedback element
+                    let feedback = field.parentElement.querySelector('.invalid-feedback');
+                    if (!feedback) {
+                        feedback = document.createElement('div');
+                        feedback.className = 'invalid-feedback';
+                        field.parentElement.appendChild(feedback);
+                    }
+                    feedback.innerHTML = '<i class="fas fa-exclamation-circle"></i> Please enter this field';
+
+                    if (!firstError) firstError = field;
+                }
+            });
+
+            // 2. Specific Validation (PAN Number)
+            const panInput = document.querySelector('[name="pan_number"]');
+            if (panInput && panInput.value && !/^[A-Z]{5}[0-9]{4}[A-Z]{1}$/.test(panInput.value)) {
+                isValid = false;
+                panInput.classList.add('is-invalid');
+                if (!firstError) firstError = panInput;
+            }
+
+            // 2. Specific Validation (All Phone/Contact Numbers)
+            const phoneFields = document.querySelectorAll('[name="phone_number"], [name="fam_contact[]"], [name="emg_contact_number[]"]');
+            phoneFields.forEach(field => {
+                if (field.value && !/^\d{10}$/.test(field.value)) {
+                    isValid = false;
+                    field.classList.add('is-invalid');
+                    let feedback = field.parentElement.querySelector('.invalid-feedback');
+                    if (!feedback) {
+                        feedback = document.createElement('div');
+                        feedback.className = 'invalid-feedback';
+                        field.parentElement.appendChild(feedback);
+                    }
+                    feedback.innerHTML = '<i class="fas fa-exclamation-circle"></i> Must be exactly 10 digits';
+                    if (!firstError) firstError = field;
+                }
+            });
+
+            // 3. Aadhar & UAN Validation
+            const aadharInput = document.querySelector('[name="aadhar_number"]');
+            if (aadharInput && aadharInput.value && !/^\d{12}$/.test(aadharInput.value)) {
+                isValid = false;
+                aadharInput.classList.add('is-invalid');
+                if (!firstError) firstError = aadharInput;
+            }
+
+            const uanInput = document.querySelector('[name="uan_number"]');
+            if (uanInput && uanInput.value && !/^\d{12}$/.test(uanInput.value)) {
+                isValid = false;
+                uanInput.classList.add('is-invalid');
+                if (!firstError) firstError = uanInput;
+            }
+
+            if (!isValid) {
+                e.preventDefault();
+                if (firstError) {
+                    // Find the best container to scroll to
+                    const errorTarget = firstError.closest('.col-md-4, .col-md-6, .col-md-12') || firstError.parentElement;
+
+                    // Smooth scroll with offset
+                    const offset = 120;
+                    const bodyRect = document.body.getBoundingClientRect().top;
+                    const elementRect = errorTarget.getBoundingClientRect().top;
+                    const elementPosition = elementRect - bodyRect;
+                    const offsetPosition = elementPosition - offset;
+
+                    window.scrollTo({
+                        top: offsetPosition,
+                        behavior: 'smooth'
+                    });
+
+                    // Highlight all invalid fields with a shake
+                    document.querySelectorAll('.is-invalid').forEach(el => {
+                        const container = el.closest('.col-md-4, .col-md-6, .col-md-12') || el.parentElement;
+                        container.classList.add('animate__animated', 'animate__headShake');
+                        setTimeout(() => {
+                            container.classList.remove('animate__animated', 'animate__headShake');
+                        }, 1000);
+                    });
+
+                    // Focus the first error field
+                    setTimeout(() => firstError.focus(), 800);
+                }
+                return false;
+            }
+        });
+
+        // Sidebar Active State on Scroll
+        window.addEventListener('scroll', () => {
+            const sections = ['basic-info', 'family-info', 'emergency-info', 'education-info', 'employment-info', 'document-info', 'bank-info'];
+            const navLinks = document.querySelectorAll('.nav-step');
+
+            let current = '';
+
+            // Detect which section is most visible in the viewport
+            sections.forEach(section => {
+                const element = document.getElementById(section);
+                if (element) {
+                    const rect = element.getBoundingClientRect();
+                    // If the top of the section is within the top half of the screen
+                    if (rect.top <= 200) {
+                        current = section;
+                    }
+                }
+            });
+
+            // Fallback: if we are at the very bottom of the page, highlight the last item
+            if ((window.innerHeight + window.scrollY) >= document.body.offsetHeight - 50) {
+                current = sections[sections.length - 1];
+            }
+
+            navLinks.forEach(link => {
+                link.classList.remove('active');
+                const href = link.getAttribute('href');
+                // Highlight the merged link if either sub-section is active
+                if (href === `#${current}` || (current === 'emergency-info' && href === '#family-info')) {
+                    link.classList.add('active');
+                }
+            });
+        });
+
+        // Manual Click Handler to ensure active state updates immediately
+        document.querySelectorAll('.nav-step').forEach(link => {
+            link.addEventListener('click', function () {
+                document.querySelectorAll('.nav-step').forEach(l => l.classList.remove('active'));
+                this.classList.add('active');
+            });
+        });
+    </script>
+</body>
+
+</html>

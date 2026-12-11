@@ -1,0 +1,157 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>BG Consent - MLOPS Solutions Pvt. Ltd</title>
+    <style>
+        @page {
+            size: A4;
+            margin: 2.5cm 1.5cm 4.5cm 1.5cm;
+
+            @frame header {
+                -pdf-frame-content: header_content;
+                left: 1.5cm;
+                width: 18cm;
+                top: 0.5cm;
+                height: 1.5cm;
+            }
+
+            @frame footer {
+                -pdf-frame-content: footer_content;
+                left: 0;
+                width: 21cm;
+                bottom: 0;
+                height: 4.5cm;
+            }
+        }
+
+        body {
+            font-family: 'Helvetica', 'Arial', sans-serif;
+            font-size: 10pt;
+            line-height: 1.5;
+            color: #000;
+        }
+
+        .logo {
+            width: 120px;
+        }
+
+        .page-num-footer {
+            text-align: left;
+            padding-left: 1.5cm;
+            color: #000;
+            font-size: 8.5pt;
+            margin-bottom: -15pt;
+            position: relative;
+            z-index: 10;
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 12pt;
+            font-weight: bold;
+            margin-top: 10pt;
+            margin-bottom: 20pt;
+            text-transform: uppercase;
+        }
+
+        h2 {
+            font-size: 11pt;
+            font-weight: bold;
+            margin-top: 15pt;
+            margin-bottom: 10pt;
+        }
+
+        p {
+            text-align: justify;
+            margin-bottom: 12pt;
+        }
+
+        .signature-section {
+            margin-top: 30pt;
+        }
+
+        .sig-block {
+            margin-top: 20pt;
+        }
+
+        .page-break {
+            page-break-before: always;
+        }
+    </style>
+</head>
+<body>
+    <!-- Static content for frames -->
+    <div id="header_content" style="padding-top: 10pt;">
+        <img src="{% static 'img/company_logo.png' %}" width="120" height="35">
+    </div>
+
+    <div id="footer_content" style="margin: 0; padding: 0;">
+        <table style="width: 100%; margin-bottom: 5pt;">
+            <tr>
+                <td style="text-align: left; vertical-align: bottom;">
+                    <div class="page-num-footer">Page <pdf:pagenumber></div>
+                </td>
+            </tr>
+        </table>
+        <img src="{% static 'img/footer.png' %}" style="width: 210mm; height: 30mm; margin: 0; padding: 0; display: block;">
+    </div>
+
+    <div style="margin-bottom: 10pt;">
+        Date: {{ current_date }}
+    </div>
+
+    <h1>ACKNOWLEDGMENT AND AUTHORIZATION FOR BACKGROUND CHECK</h1>
+
+    <p>I acknowledge receipt and the opportunity to review the separate document entitled DISCLOSURE REGARDING BACKGROUND INVESTIGATION and certify that I have read and understood this document.</p>
+
+    <p>I hereby authorize the obtaining of “consumer reports” and/or “investigative consumer reports” by the Company at any time after receipt of this authorization and throughout my employment, if applicable.</p>
+
+    <p>To this end, I hereby authorize, without reservation, any law enforcement agency, administrator, state or federal agency, institution, school or university (public or private), information service bureau, employer, or insurance company to furnish any and all background information requested by the Company or its agent. I understand that the results of this investigation may be used in decisions about my employment status, where legally permissible. I agree that a facsimile (“fax”), electronic or photographic copy of this Authorization shall be as valid as the original.</p>
+
+    <p>You will also receive a copy of the following documents entitled A SUMMARY OF YOUR RIGHTS UNDER THE FAIR CREDIT REPORTING ACT and the DISCLOSURE AND AUTHORIZATION FOR BACKGROUND CHECK for your review and record keeping.</p>
+
+    <div class="signature-section">
+        <div class="sig-block">
+            Signature: <img src="{{ signature_data }}" style="height: 50pt; max-width: 200pt; width: auto; vertical-align: middle;">
+        </div>
+        <div class="sig-block">
+            Name: <strong>{{ name }}</strong>
+        </div>
+        <div class="sig-block">
+            Date: <strong>{{ current_date }}</strong>
+        </div>
+    </div>
+
+    <!-- PAGE 2 -->
+    <div class="page-break"></div>
+
+    <div style="font-style: italic; margin-bottom: 5pt; font-weight: bold;">Disclosure Document</div>
+    
+    <div style="margin-bottom: 10pt;">
+        Date: {{ current_date }}
+    </div>
+
+    <h1>DISCLOSURE REGARDING BACKGROUND INVESTIGATION</h1>
+
+    <p>MLOPS ("the Company") may obtain information about you from a third-party consumer reporting agency for employment purposes. Thus, you may be the subject of a "consumer report" and/or an "investigative consumer report" which may include information about your character, general reputation, personal characteristics, and/or mode of living, and which can involve personal interviews with sources such as your neighbours, friends, or associates. These reports may contain information regarding your criminal history, social security verification, motor vehicle records ("driving records"), verification of your education or employment history, or other background checks.</p>
+
+    <p>You have the right, upon written request made within a reasonable time, to request whether a consumer report has been run about you, and disclosure of the nature and scope of any investigative consumer report and to request a copy of your report. Please be advised that the nature and scope of the most common form of investigative consumer report is an employment history or verification. The scope of this disclosure is all encompassing, however, allowing the Company to obtain from any outside organization all manner of consumer reports throughout the course of your employment to the extent permitted by law.</p>
+
+    <div class="signature-section">
+        <div class="sig-block">
+            Signature: <img src="{{ signature_data }}" style="height: 50pt; max-width: 200pt; width: auto; vertical-align: middle;">
+        </div>
+        <div class="sig-block">
+            Name: <strong>{{ name }}</strong>
+        </div>
+        <div class="sig-block">
+            Date: <strong>{{ current_date }}</strong>
+        </div>
+    </div>
+
+</body>
+
+</html>

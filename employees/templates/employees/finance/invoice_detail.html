@@ -1,0 +1,153 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Invoice Details - ERMS{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    {% include 'employees/includes/main_tabs.html' %}
+
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h2 class="mb-0">
+                        <i class="fas fa-file-invoice text-info me-2"></i>
+                        Invoice Details
+                    </h2>
+                    <p class="text-muted mt-1">Invoice #{{ invoice.invoice_number }}</p>
+                </div>
+                <div>
+                    {% if invoice.tax_invoice %}
+                    <a href="{% url 'tax_invoice_detail' invoice.tax_invoice.id %}" class="btn btn-success me-2">
+                        <i class="fas fa-file-invoice-dollar me-1"></i>View Official Tax Invoice
+                    </a>
+                    <a href="{% url 'tax_invoice_pdf' invoice.tax_invoice.id %}" download class="btn btn-outline-danger me-2">
+                        <i class="fas fa-file-pdf me-1"></i>Download PDF
+                    </a>
+                    {% endif %}
+                    {% if perms.employees.change_invoice and not invoice.tax_invoice %}
+                    <a href="{% url 'invoice_edit' invoice.id %}" class="btn btn-primary me-2">
+                        <i class="fas fa-edit me-1"></i>Edit
+                    </a>
+                    {% endif %}
+                    <a href="{% url 'invoice_list' %}" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left me-1"></i>Back to Invoices
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card shadow mb-4">
+                <div class="card-header">
+                    <h6 class="m-0 font-weight-bold text-info">Invoice Information</h6>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label fw-bold">Client</label>
+                            <p class="mb-0">{{ invoice.client.company_name }}</p>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label fw-bold">Project</label>
+                            {% if invoice.project %}
+                            <p class="mb-0">{{ invoice.project.name }}</p>
+                            {% else %}
+                            <p class="mb-0">N/A</p>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label fw-bold">Employee (Manpower)</label>
+                            {% if invoice.employee %}
+                            <p class="mb-0">{{ invoice.employee.full_name }}</p>
+                            {% else %}
+                            <p class="mb-0">N/A</p>
+                            {% endif %}
+                        </div>
+                    </div>
+
+
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label fw-bold">Issue Date</label>
+                            <p class="mb-0">{{ invoice.issue_date|date:"d M Y" }}</p>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label fw-bold">Due Date</label>
+                            <p class="mb-0">{{ invoice.due_date|date:"d M Y" }}</p>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label fw-bold">Status</label>
+                            <p class="mb-0">
+                                <span
+                                    class="badge {% if invoice.status == 'paid' %}bg-success{% elif invoice.status == 'partially_paid' %}bg-warning text-dark{% elif invoice.status == 'overdue' %}bg-danger{% elif invoice.status == 'sent' %}bg-info{% elif invoice.status == 'draft' %}bg-secondary{% else %}bg-warning{% endif %} fs-5">
+                                    {{ invoice.get_status_display }}
+                                </span>
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="row border-top pt-3 mt-3">
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label fw-bold text-muted">Taxable Amount</label>
+                            <p class="mb-0 h5">₹{{ invoice.amount|floatformat:2 }}</p>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label fw-bold text-muted">GST (18%)</label>
+                            <p class="mb-0 h5 text-secondary">₹{{ invoice.gst_amount|floatformat:2 }}</p>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label fw-bold text-primary">Total Amount (incl. GST)</label>
+                            <p class="mb-0 h5 text-primary fw-bold">₹{{ invoice.total_amount|floatformat:2 }}</p>
+                        </div>
+                    </div>
+
+                    {% if invoice.paid_amount > 0 or invoice.status == 'partially_paid' %}
+                    <div class="row border-top pt-3 mt-2">
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label fw-bold text-success">Paid Amount</label>
+                            <p class="mb-0 h5 text-success fw-bold">₹{{ invoice.paid_amount|floatformat:2 }}</p>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label fw-bold text-danger">Balance Due</label>
+                            <p class="mb-0 h5 text-danger fw-bold">₹{{ invoice.balance_due|floatformat:2 }}</p>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            {% if invoice.payment_date %}
+                            <label class="form-label fw-bold text-muted">Received Date</label>
+                            <p class="mb-0">{{ invoice.payment_date|date:"d M Y" }}</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endif %}
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label fw-bold">Created By</label>
+                            <p class="mb-0">{{ invoice.created_by.get_full_name }}</p>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label fw-bold">Created On</label>
+                            <p class="mb-0">{{ invoice.created_at|date:"d M Y" }}</p>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Notes</label>
+                        <p class="mb-0">{{ invoice.notes|default:'No notes available.' }}</p>
+                    </div>
+
+                    {% if invoice.invoice_file %}
+                    <div class="mb-3">
+                        <a href="{{ invoice.invoice_file.url }}" target="_blank" class="btn btn-outline-info">
+                            <i class="fas fa-download me-1"></i>Download Invoice File
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

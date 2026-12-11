@@ -1,0 +1,110 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Receivable Details - ERMS{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    {% include 'employees/includes/main_tabs.html' %}
+
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h2 class="mb-0"><i class="fas fa-hand-holding-usd text-primary me-2"></i>Receivable Details</h2>
+                    <p class="text-muted mt-1">Receivable #{{ receivable.id }}</p>
+                </div>
+                <a href="{% url 'receivable_list' %}" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left me-1"></i>Back to Receivables
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Finance Sub-navigation -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <div class="d-flex justify-content-center flex-wrap">
+                        <a href="{% url 'finance_dashboard' %}" class="btn btn-outline-primary me-2 mb-2">
+                            <i class="fas fa-tachometer-alt me-1"></i>Dashboard
+                        </a>
+                        <a href="{% url 'receivable_list' %}" class="btn btn-outline-primary active me-2 mb-2">
+                            <i class="fas fa-hand-holding-usd me-1"></i>Receivables
+                        </a>
+                        <a href="{% url 'invoice_list' %}" class="btn btn-outline-success me-2 mb-2">
+                            <i class="fas fa-file-invoice me-1"></i>Invoices
+                        </a>
+                        <a href="{% url 'expense_list' %}" class="btn btn-outline-info me-2 mb-2">
+                            <i class="fas fa-shopping-cart me-1"></i>Expenses
+                        </a>
+                        <a href="{% url 'compliance_list' %}" class="btn btn-outline-warning me-2 mb-2">
+                            <i class="fas fa-gavel me-1"></i>Compliance
+                        </a>
+                        <a href="{% url 'finance_reports' %}" class="btn btn-outline-secondary me-2 mb-2">
+                            <i class="fas fa-chart-bar me-1"></i>Reports
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow mb-4">
+                <div class="card-header">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        <i class="fas fa-info-circle me-2"></i>Receivable Information
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Company Name</label>
+                            <p class="mb-0">{{ receivable.company.company_name }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Category</label>
+                            <p class="mb-0">{{ receivable.category.name }}</p>
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Amount (₹)</label>
+                            <p class="mb-0 h5 text-primary">₹{{ receivable.amount|floatformat:2 }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Date</label>
+                            <p class="mb-0">{{ receivable.receivable_date }}</p>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Status</label>
+                        <p class="mb-0">
+                            <span class="badge {% if receivable.status == 'received' %}bg-success{% else %}bg-secondary{% endif %} fs-5">
+                                {{ receivable.get_status_display }}
+                            </span>
+                        </p>
+                    </div>
+                    {% if receivable.receipt %}
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Receipt</label>
+                        <p>
+                            <a href="{{ receivable.receipt.url }}" target="_blank" class="btn btn-outline-info btn-sm">
+                                <i class="fas fa-file me-1"></i>View Receipt
+                            </a>
+                        </p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+<style>
+    .form-label {font-weight: 600; color: #495057;}
+</style>

@@ -1,0 +1,221 @@
+{% extends 'employees/base.html' %}
+
+{% block content %}
+<style>
+    :root {
+        --primary-color: #0f172a;
+        --accent-color: #3b82f6;
+        --glass-bg: rgba(255, 255, 255, 0.9);
+    }
+
+    .generate-container {
+        max-width: 600px;
+        margin: 40px auto;
+    }
+
+    .card {
+        border: none;
+        border-radius: 20px;
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+        background: var(--glass-bg);
+        backdrop-filter: blur(10px);
+        overflow: hidden;
+    }
+
+    .card-header-gradient {
+        background: linear-gradient(135deg, var(--primary-color) 0%, #1e293b 100%);
+        padding: 30px;
+        color: white;
+        text-align: center;
+        border-bottom: 4px solid var(--accent-color);
+    }
+
+    .card-header-gradient h2 {
+        margin: 0;
+        font-weight: 700;
+        font-size: 1.5rem;
+    }
+
+    .form-label {
+        font-weight: 600;
+        color: var(--primary-color);
+        margin-bottom: 8px;
+    }
+
+    .form-control, .form-select {
+        border-radius: 10px;
+        padding: 12px 15px;
+        border: 1px solid #e2e8f0;
+        transition: all 0.3s ease;
+    }
+
+    .form-control:focus, .form-select:focus {
+        border-color: var(--accent-color);
+        box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1);
+    }
+
+    .input-group-text {
+        border-radius: 0 10px 10px 0;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-left: none;
+        color: var(--accent-color);
+    }
+
+    .btn-generate {
+        background: linear-gradient(135deg, var(--accent-color) 0%, var(--primary-color) 100%);
+        border: none;
+        border-radius: 10px;
+        padding: 12px;
+        font-weight: 700;
+        color: white;
+        width: 100%;
+        margin-top: 10px;
+        transition: all 0.3s ease;
+    }
+
+    .btn-generate:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(59, 130, 246, 0.3);
+        color: white;
+    }
+
+    .flatpickr-calendar {
+        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1) !important;
+        border-radius: 8px !important;
+    }
+
+    .flatpickr-day.selected {
+        background: var(--accent-color) !important;
+        border-color: var(--accent-color) !important;
+    }
+
+    .flatpickr-day.today {
+        border-color: var(--primary-color) !important;
+    }
+
+    .flatpickr-current-month {
+        font-weight: 700 !important;
+    }
+
+    .success-box {
+        background: #f0fdf4;
+        border: 1px solid #bbf7d0;
+        border-radius: 15px;
+        padding: 20px;
+        margin-top: 30px;
+    }
+</style>
+
+<div class="generate-container animate__animated animate__fadeIn">
+    <div class="card">
+        <div class="card-header-gradient">
+            <h2><i class="fas fa-sign-out-alt me-2"></i>Generate Exit Form Link</h2>
+            <p class="mb-0 opacity-75 small mt-2">Valid for 7 days from generation</p>
+        </div>
+
+        <div class="card-body p-4">
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+
+            <form method="POST">
+                {% csrf_token %}
+                <div class="mb-3">
+                    <label for="employee_id" class="form-label">Select Employee</label>
+                    <select class="form-select" id="employee_id" name="employee_id" required>
+                        <option value="">-- Choose Employee --</option>
+                        {% for emp in active_employees %}
+                            <option value="{{ emp.id }}" {% if employee and employee.id == emp.id %}selected{% endif %}>
+                                {{ emp.full_name }} ({{ emp.employee_id }} - {{ emp.designation }})
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="mb-4">
+                    <label for="last_working_day" class="form-label">Last Working Day</label>
+                    <div class="input-group">
+                        <input type="text" class="form-control lwd-date" id="last_working_day" name="last_working_day"
+                            required placeholder="DD/MM/YYYY">
+                        <span class="input-group-text"><i class="fas fa-calendar-alt"></i></span>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-generate">
+                    Generate Exit Link <i class="fas fa-magic ms-2"></i>
+                </button>
+            </form>
+
+            {% if link %}
+            <div class="success-box animate__animated animate__pulse">
+                <h5 class="text-success fw-bold mb-3"><i class="fas fa-check-circle me-2"></i>Link Generated!</h5>
+                <p class="text-muted small mb-2">Share this uniquely generated link with <strong>{{ employee.full_name }}</strong>:
+                </p>
+                <div class="input-group">
+                    <input type="text" class="form-control" id="exitLink" value="{{ link }}" readonly
+                        style="font-size: 0.85rem;">
+                    <button class="btn btn-primary" type="button" onclick="copyLink()">
+                        <i class="fas fa-copy me-1"></i> Copy
+                    </button>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+<link rel="stylesheet" type="text/css" href="https://npmcdn.com/flatpickr/dist/themes/airbnb.css">
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script>
+    $(document).ready(function () {
+        flatpickr(".lwd-date", {
+            dateFormat: "d/m/Y",
+            allowInput: true,
+            altInput: true,
+            altFormat: "d/m/Y",
+            disableMobile: "true",
+            monthSelectorType: "dropdown",
+            yearSelectorType: "dropdown",
+            animate: true,
+            showMonths: 1,
+            showOtherMonths: true,
+            prevArrow: "<i class='fas fa-chevron-left'></i>",
+            nextArrow: "<i class='fas fa-chevron-right'></i>"
+        });
+
+        // Auto-scroll to link if generated
+        const successBox = document.querySelector('.success-box');
+        if (successBox) {
+            setTimeout(() => {
+                successBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }, 300);
+        }
+    });
+
+    function copyLink() {
+        var copyText = document.getElementById("exitLink");
+        if (copyText) {
+            copyText.select();
+            copyText.setSelectionRange(0, 99999);
+            navigator.clipboard.writeText(copyText.value);
+
+            const btn = event.currentTarget;
+            const originalHtml = btn.innerHTML;
+            btn.innerHTML = '<i class="fas fa-check me-1"></i> Copied!';
+            btn.classList.replace('btn-primary', 'btn-success');
+
+            setTimeout(() => {
+                btn.innerHTML = originalHtml;
+                btn.classList.replace('btn-success', 'btn-primary');
+            }, 2000);
+        }
+    }
+</script>
+{% endblock %}

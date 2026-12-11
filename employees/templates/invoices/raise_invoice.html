@@ -1,0 +1,1129 @@
+{% extends 'employees/base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            {% if is_edit %}
+            <h2 class="fw-bold mb-1" style="color: #0a2a66;"><i
+                    class="fas fa-edit text-warning me-2"></i> Edit Tax Invoice - {{ edit_invoice.invoice_number }}</h2>
+            <p class="text-muted mb-0">Modify client, employees, and services for this tax invoice</p>
+            {% else %}
+            <h2 class="fw-bold mb-1" style="color: #0a2a66;"><i
+                    class="fas fa-file-invoice-dollar text-success me-2"></i> Raise Invoice</h2>
+            <p class="text-muted mb-0">Select client, location, add employees and generate tax invoice automatically</p>
+            {% endif %}
+        </div>
+        <a href="{% url 'invoice_list' %}" class="btn btn-outline-secondary rounded-pill"><i
+                class="fas fa-arrow-left me-1"></i> Back to Invoices</a>
+    </div>
+
+    {% if messages %}
+    <div class="mb-3">
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <form method="post" id="raiseInvoiceForm" {% if is_edit %}action="{% url 'tax_invoice_edit' edit_invoice.pk %}"{% endif %}>
+        {% csrf_token %}
+
+        <!-- Invoice Header -->
+        <div class="card border-0 shadow-sm rounded-4 mb-4">
+            <div class="card-header bg-white border-0 pt-4 px-4">
+                <h5 class="fw-bold text-primary mb-0"><i class="fas fa-info-circle me-2"></i> Invoice Details</h5>
+            </div>
+            <div class="card-body p-4">
+                <div class="row">
+                    <div class="col-md-4 mb-3" id="invoiceNumberCol">
+                        <label class="form-label small fw-bold">Invoice Number</label>
+                        <div class="input-group">
+                            <input type="text" name="invoice_number" id="invoiceNumberInput" class="form-control"
+                                value="{{ next_invoice_number }}" placeholder="e.g. MLOPS/26-27/004">
+                            <span class="input-group-text bg-light text-muted" style="cursor: help;"
+                                title="Auto-generated. You can edit this to use a custom number.">
+                                <i class="fas fa-magic"></i>
+                            </span>
+                        </div>
+                        <small class="text-muted">Auto-generated. Edit to override.</small>
+                    </div>
+                    <div id="periodFieldsContainer" style="display: contents;">
+                        <div class="col-md-2 mb-3">
+                            <label class="form-label small fw-bold">Period Start Date *</label>
+                            <input type="date" name="period_start" id="periodStartDate" class="form-control" value="{{ default_period_start }}" required>
+                        </div>
+                        <div class="col-md-2 mb-3">
+                            <label class="form-label small fw-bold">Period End Date *</label>
+                            <input type="date" name="period_end" id="periodEndDate" class="form-control" value="{{ default_period_end }}" required>
+                        </div>
+                    </div>
+                    <div class="col-md-4 mb-3" id="invoiceDateCol">
+                        <label class="form-label small fw-bold">Date of Invoice</label>
+                        <input type="date" name="invoice_date" class="form-control" value="{{ today }}">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Client & Location -->
+        <div class="card border-0 shadow-sm rounded-4 mb-4">
+            <div class="card-header bg-white border-0 pt-4 px-4">
+                <h5 class="fw-bold text-primary mb-0"><i class="fas fa-building me-2"></i> Client Details</h5>
+            </div>
+            <div class="card-body p-4">
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label small fw-bold">Client Company *</label>
+                        <select name="client_company" id="clientCompanySelect" class="form-select" required>
+                            <option value="">-- Select Client Company --</option>
+                            {% for company in client_companies %}
+                            <option value="{{ company.pk }}" {% if edit_client_id and company.pk == edit_client_id %}selected{% endif %}>{{ company.company_name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label small fw-bold">Location *</label>
+                        <!-- Single location auto-display -->
+                        <div id="locationSingle" style="display: none;">
+                            <input type="text" id="locationNameDisplay" class="form-control" readonly>
+                        </div>
+                        <!-- Multiple location dropdown -->
+                        <div id="locationMultiple" style="display: none;">
+                            <select id="locationDropdown" class="form-select">
+                                <option value="">-- Select Location --</option>
+                            </select>
+                        </div>
+                        <!-- No locations -->
+                        <div id="locationNone" style="display: none;">
+                            <input type="text" class="form-control text-muted"
+                                value="No locations found for this company" readonly>
+                        </div>
+                        <input type="hidden" name="client_location" id="clientLocationHidden" value="">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Employee Line Items -->
+        <div class="card border-0 shadow-sm rounded-4 mb-4">
+            <div class="card-header bg-white border-0 pt-4 px-4 d-flex justify-content-between align-items-center">
+                <h5 class="fw-bold text-primary mb-0"><i class="fas fa-users me-2"></i> Employees / Services</h5>
+                <button type="button" id="addEmployeeBtn" class="btn btn-outline-success rounded-pill btn-sm px-3"
+                    disabled>
+                    <i class="fas fa-plus me-1"></i> Add Employee
+                </button>
+            </div>
+            <div class="card-body p-4">
+                <div class="table-responsive">
+                    <table class="table table-bordered align-middle" id="employeeTable">
+                        <thead class="table-light">
+                            <tr class="small text-muted" id="tableHeaderRow">
+                                <th style="width: 200px;" id="thDescription">Description of Services</th>
+                                <th style="width: 280px;" id="thCandidateName">Employee Name</th>
+                                <th id="thDesignation">Designation</th>
+                                <th style="width: 130px;" id="thCol4">Date of Joining</th>
+                                <th style="width: 130px;" id="thCol5">Monthly CTC</th>
+                                <th style="width: 100px;" id="thCol6">Days Worked</th>
+                                <th style="width: 50px;"></th>
+                            </tr>
+                        </thead>
+                        <tbody id="employeeTableBody">
+                            <!-- Dynamic rows added here by JS -->
+                        </tbody>
+                    </table>
+                </div>
+                <div id="noEmployeeMsg" class="text-center text-muted py-4">
+                    <i class="fas fa-info-circle me-1"></i> Select a client and location first, then click <strong>"Add
+                        Employee"</strong> to add line items.
+                </div>
+            </div>
+        </div>
+
+        {% if is_edit %}
+        <!-- Payment & Status (Edit Mode Only) -->
+        <div class="card border-0 shadow-sm rounded-4 mb-4">
+            <div class="card-header bg-white border-0 pt-4 px-4">
+                <h5 class="fw-bold text-primary mb-0"><i class="fas fa-credit-card me-2"></i> Payment & Status</h5>
+            </div>
+            <div class="card-body p-4">
+                <div class="row">
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label small fw-bold">Status</label>
+                        <select name="invoice_status" id="invoiceStatusSelect" class="form-select">
+                            <option value="draft" {% if edit_finance_invoice.status == 'draft' %}selected{% endif %}>Draft</option>
+                            <option value="sent" {% if edit_finance_invoice.status == 'sent' %}selected{% endif %}>Sent</option>
+                            <option value="partially_paid" {% if edit_finance_invoice.status == 'partially_paid' %}selected{% endif %}>Partially Paid</option>
+                            <option value="paid" {% if edit_finance_invoice.status == 'paid' %}selected{% endif %}>Received</option>
+                            <option value="overdue" {% if edit_finance_invoice.status == 'overdue' %}selected{% endif %}>Overdue</option>
+                            <option value="cancelled" {% if edit_finance_invoice.status == 'cancelled' %}selected{% endif %}>Cancelled</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label small fw-bold">Due Date</label>
+                        <input type="date" name="due_date" class="form-control" value="{{ edit_finance_invoice.due_date|date:'Y-m-d' }}">
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label small fw-bold">Received Date</label>
+                        <input type="date" name="payment_date" id="paymentDateInput" class="form-control" value="{{ edit_finance_invoice.payment_date|date:'Y-m-d' }}">
+                        <small class="text-muted">Date payment was received</small>
+                    </div>
+                </div>
+
+                <!-- Displayed in bottom of status when status is Received (or Partially Paid) -->
+                <div class="row" id="receivedPaymentFields" style="display: none;">
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label small fw-bold">Raised Taxable Amount (₹)</label>
+                        <input type="text" id="raisedAmountDisplay" class="form-control bg-light fw-bold" value="{{ edit_invoice.subtotal|default:edit_finance_invoice.amount|default:'0.00' }}" readonly>
+                        <small class="text-muted">Taxable value of raised invoice</small>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label small fw-bold">TDS (if applicable) (%)</label>
+                        <div class="input-group">
+                            <input type="number" name="tds_rate" id="tdsRateInput" class="form-control" step="0.01" min="0" max="100" placeholder="e.g. 2">
+                            <span class="input-group-text bg-white fw-bold">%</span>
+                        </div>
+                        <small class="text-muted" id="tdsCalculatedAmountHint">Optional: TDS % (e.g. 2%)</small>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <label class="form-label small fw-bold text-success">Paid Amount (₹) <span class="text-danger">*</span></label>
+                        <input type="number" name="paid_amount" id="paidAmountInput" class="form-control fw-bold text-success" step="0.01" min="0" value="{{ edit_finance_invoice.paid_amount|default:'' }}">
+                        <small class="text-muted">Auto: Taxable - TDS + GST (18%) &amp; editable</small>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-12 mb-3">
+                        <label class="form-label small fw-bold">Description</label>
+                        <textarea name="description" class="form-control" rows="2" placeholder="Invoice description or notes">{{ edit_finance_invoice.description|default:'' }}</textarea>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Submit -->
+        <div class="text-end mb-5">
+            <a href="{% url 'invoice_list' %}" class="btn btn-light rounded-pill px-4 me-2">Cancel</a>
+            <button type="submit" class="btn btn-success rounded-pill px-5 fw-bold fs-6" id="submitBtn" disabled>
+                <i class="fas fa-check-circle me-1"></i> {% if is_edit %}Update Tax Invoice{% else %}Generate Tax Invoice{% endif %}
+            </button>
+        </div>
+    </form>
+</div>
+
+<style>
+    #employeeTable select.form-select,
+    #employeeTable input.form-control {
+        font-size: 0.875rem;
+        padding: 0.35rem 0.5rem;
+    }
+
+    #employeeTable .employee-search-wrapper {
+        position: relative;
+    }
+
+    #employeeTable .employee-search-wrapper .dropdown-menu {
+        max-height: 250px;
+        overflow-y: auto;
+        width: 100%;
+        font-size: 0.85rem;
+    }
+</style>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const clientSelect = document.getElementById('clientCompanySelect');
+
+        // Edit mode data
+        const isEditMode = {% if is_edit %}true{% else %}false{% endif %};
+        const editClientId = '{{ edit_client_id|default:"" }}';
+        const editLocationId = '{{ edit_location_id|default:"" }}';
+        let editLineItems = [];
+        {% if edit_line_items_json %}
+        try { editLineItems = JSON.parse('{{ edit_line_items_json|escapejs }}'); } catch(e) { editLineItems = []; }
+        {% endif %}
+        const locationSingle = document.getElementById('locationSingle');
+        const locationMultiple = document.getElementById('locationMultiple');
+        const locationNone = document.getElementById('locationNone');
+        const locationNameDisplay = document.getElementById('locationNameDisplay');
+        const locationDropdown = document.getElementById('locationDropdown');
+        const locationHidden = document.getElementById('clientLocationHidden');
+        const addBtn = document.getElementById('addEmployeeBtn');
+        const submitBtn = document.getElementById('submitBtn');
+        const tbody = document.getElementById('employeeTableBody');
+        const noMsg = document.getElementById('noEmployeeMsg');
+
+        // We'll populate this dynamically when a client is selected
+        let currentServices = [];
+
+        // Global fallback services (from DB)
+        const globalServices = [
+            {% for s in services %}
+        { id: {{ s.pk }}, name: "{{ s.service_name|escapejs }}", sac: "{{ s.sac_code|escapejs }}" },
+        {% endfor %}
+    ];
+
+    // Cache employees list for current company+location
+    let availableEmployees = [];
+    let rowCounter = 0;
+    let currentBillingType = 'percentage';
+
+    function formatINR(val) {
+        const num = parseFloat(val || 0);
+        return num.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function updateHeaderTitles() {
+        const rows = tbody.querySelectorAll('tr.invoice-item-row');
+        if (rows.length === 0) {
+            if (currentBillingType === 'rate_card') {
+                document.getElementById('thDescription').innerText = "Description of Services";
+                document.getElementById('thCandidateName').innerText = "Candidate Name";
+                document.getElementById('thCol4').innerText = "Rate for Hour";
+                document.getElementById('thCol5').innerText = "No of Worked (Hours)";
+                document.getElementById('thCol6').innerText = "Monthly CTC (Basic Value)";
+                document.getElementById('thCol6').style.width = "160px";
+            } else {
+                document.getElementById('thDescription').innerText = "Description of Services";
+                document.getElementById('thCandidateName').innerText = "Employee Name";
+                document.getElementById('thCol4').innerText = "Date of Joining";
+                document.getElementById('thCol5').innerText = "Monthly CTC";
+                document.getElementById('thCol6').innerText = "Days Worked";
+                document.getElementById('thCol6').style.width = "130px";
+            }
+            togglePeriodFields(false);
+            return;
+        }
+
+        let hasRateCard = false;
+        let hasSourcing = false;
+        let hasRegular = false;
+
+        rows.forEach(r => {
+            const mode = r.dataset.mode;
+            if (mode === 'rate_card') hasRateCard = true;
+            else if (mode === 'sourcing') hasSourcing = true;
+            else hasRegular = true;
+        });
+
+        // Determine if sourcing-only (FT candidates) — hide period fields
+        const isSourcingOnly = hasSourcing && !hasRateCard && !hasRegular;
+        togglePeriodFields(isSourcingOnly);
+
+        if (hasRateCard && !hasSourcing && !hasRegular) {
+            document.getElementById('thDescription').innerText = "Description of Services";
+            document.getElementById('thCandidateName').innerText = "Candidate Name";
+            document.getElementById('thCol4').innerText = "Rate for Hour";
+            document.getElementById('thCol5').innerText = "No of Worked (Hours)";
+            document.getElementById('thCol6').innerText = "Monthly CTC (Basic Value)";
+            document.getElementById('thCol6').style.width = "160px";
+        } else if (isSourcingOnly) {
+            document.getElementById('thDescription').innerText = "Description of Services";
+            document.getElementById('thCandidateName').innerText = "Candidate Name";
+            document.getElementById('thCol4').innerText = "Date of Joining";
+            document.getElementById('thCol5').innerText = "Annual CTC";
+            document.getElementById('thCol6').innerText = "Sourcing Fee";
+            document.getElementById('thCol6').style.width = "140px";
+        } else if (hasRegular && !hasRateCard && !hasSourcing) {
+            document.getElementById('thDescription').innerText = "Description of Services";
+            document.getElementById('thCandidateName').innerText = "Employee Name";
+            document.getElementById('thCol4').innerText = "Date of Joining";
+            document.getElementById('thCol5').innerText = "Monthly CTC";
+            document.getElementById('thCol6').innerText = "Days Worked";
+            document.getElementById('thCol6').style.width = "130px";
+        } else {
+            // Mixed rows
+            document.getElementById('thDescription').innerText = "Description of Services";
+            document.getElementById('thCandidateName').innerText = "Candidate / Employee";
+            document.getElementById('thCol4').innerText = "Rate/Hr | DOJ";
+            document.getElementById('thCol5').innerText = "Hours | CTC";
+            document.getElementById('thCol6').innerText = "Basic Value | Fee | Days";
+            document.getElementById('thCol6').style.width = "160px";
+        }
+    }
+
+    // Toggle period fields visibility for sourcing-only invoices (FT Candidates)
+    function togglePeriodFields(hide) {
+        const container = document.getElementById('periodFieldsContainer');
+        const periodStart = document.getElementById('periodStartDate');
+        const periodEnd = document.getElementById('periodEndDate');
+        const invNumCol = document.getElementById('invoiceNumberCol');
+        const invDateCol = document.getElementById('invoiceDateCol');
+
+        if (hide) {
+            container.style.display = 'none';
+            periodStart.removeAttribute('required');
+            periodEnd.removeAttribute('required');
+            periodStart.value = '';
+            periodEnd.value = '';
+            invNumCol.className = 'col-md-6 mb-3';
+            invDateCol.className = 'col-md-6 mb-3';
+        } else {
+            container.style.display = 'contents';
+            periodStart.setAttribute('required', 'required');
+            periodEnd.setAttribute('required', 'required');
+            invNumCol.className = 'col-md-4 mb-3';
+            invDateCol.className = 'col-md-4 mb-3';
+        }
+    }
+
+    // ============ CLIENT CHANGE -> FETCH LOCATIONS ============
+    clientSelect.addEventListener('change', function () {
+        const companyId = this.value;
+        if (!isEditMode || !this._editInitDone) {
+            resetLocations();
+            resetEmployees();
+        }
+        this._editInitDone = false;
+
+        if (!companyId) return;
+
+        fetch(`/employees/api/company/${companyId}/locations/`)
+            .then(r => r.json())
+            .then(data => {
+                const locations = data.locations || data;
+                currentBillingType = data.billing_type || 'percentage';
+
+                // Load client-specific services, fallback to global if none exist
+                if (data.billing_services && data.billing_services.length > 0) {
+                    currentServices = data.billing_services.map(s => ({
+                        id: 'bs_' + s.bs_id,
+                        name: s.service_name,
+                        sac: s.sac_code,
+                        payroll_fee_percentage: s.payroll_fee_percentage,
+                        billing_type: s.billing_type
+                    }));
+                } else {
+                    currentServices = globalServices.map(s => ({
+                        id: 'srv_' + s.id,
+                        name: s.name,
+                        sac: s.sac,
+                        payroll_fee_percentage: 0,
+                        billing_type: currentBillingType
+                    }));
+                }
+
+                updateHeaderTitles();
+
+                if (locations.length === 0) {
+                    locationNone.style.display = 'block';
+                    locationSingle.style.display = 'none';
+                    locationMultiple.style.display = 'none';
+                    locationHidden.value = '';
+                } else if (locations.length === 1) {
+                    locationSingle.style.display = 'block';
+                    locationMultiple.style.display = 'none';
+                    locationNone.style.display = 'none';
+                    locationNameDisplay.value = locations[0].city + (locations[0].state ? ', ' + locations[0].state : '');
+                    locationHidden.value = locations[0].id;
+                    onLocationSelected(companyId, locations[0].id);
+                } else {
+                    locationSingle.style.display = 'none';
+                    locationMultiple.style.display = 'block';
+                    locationNone.style.display = 'none';
+                    locationDropdown.innerHTML = '<option value="">-- Select Location --</option>';
+                    locations.forEach(loc => {
+                        const opt = document.createElement('option');
+                        opt.value = loc.id;
+                        opt.textContent = loc.city + (loc.state ? ', ' + loc.state : '');
+                        // Auto-select in edit mode
+                        if (isEditMode && String(loc.id) === String(editLocationId)) {
+                            opt.selected = true;
+                        }
+                        locationDropdown.appendChild(opt);
+                    });
+                    // In edit mode, auto-trigger location selection
+                    if (isEditMode && editLocationId) {
+                        locationHidden.value = editLocationId;
+                        onLocationSelected(companyId, editLocationId);
+                    }
+                }
+            })
+            .catch(err => console.error('Error fetching locations:', err));
+    });
+
+    // ============ LOCATION DROPDOWN CHANGE ============
+    locationDropdown.addEventListener('change', function () {
+        const locId = this.value;
+        locationHidden.value = locId;
+        if (locId) {
+            onLocationSelected(clientSelect.value, locId);
+        } else {
+            resetEmployees();
+        }
+    });
+
+    // ============ ON LOCATION SELECTED -> FETCH EMPLOYEES ============
+    function onLocationSelected(companyId, locationId) {
+        addBtn.disabled = false;
+        submitBtn.disabled = false;
+        fetchEmployeesForDateRange(companyId, locationId);
+    }
+
+    function fetchEmployeesForDateRange(companyId, locationId) {
+        if (!companyId) companyId = clientSelect.value;
+        if (!locationId) locationId = locationHidden.value;
+        if (!companyId || !locationId) return;
+
+        const startDate = document.getElementById('periodStartDate').value;
+        const endDate = document.getElementById('periodEndDate').value;
+        let params = '';
+        if (startDate && endDate) {
+            params = `?start_date=${startDate}&end_date=${endDate}`;
+        }
+        fetch(`/employees/api/company/${companyId}/location/${locationId}/employees/${params}`)
+            .then(r => r.json())
+            .then(employees => {
+                availableEmployees = employees;
+                updateExistingRowHours();
+
+                // In edit mode, populate rows from existing line items
+                if (isEditMode && editLineItems.length > 0 && tbody.children.length === 0) {
+                    populateEditRows();
+                }
+            })
+            .catch(err => console.error('Error fetching employees:', err));
+    }
+
+    function updateExistingRowHours() {
+        const rows = tbody.querySelectorAll('tr.invoice-item-row');
+        rows.forEach(r => {
+            if (r.dataset.mode !== 'rate_card') return;
+            const empSelect = r.querySelector('.employee-select');
+            if (!empSelect || !empSelect.value) return;
+            const empId = empSelect.value;
+            const emp = availableEmployees.find(e => String(e.id) === String(empId));
+            if (emp) {
+                const hoursInput = r.querySelector('.hours-worked-field');
+                if (hoursInput) hoursInput.value = emp.total_timesheet_hours || 0;
+                const opt = empSelect.querySelector(`option[value="${empId}"]`);
+                if (opt) opt.dataset.hours = emp.total_timesheet_hours || 0;
+                updateRowTotals(r);
+            }
+        });
+    }
+
+    // Re-fetch employees when date range changes
+    document.getElementById('periodStartDate').addEventListener('change', function() {
+        fetchEmployeesForDateRange();
+    });
+    document.getElementById('periodEndDate').addEventListener('change', function() {
+        fetchEmployeesForDateRange();
+    });
+
+    // ============ RESET HELPERS ============
+    function resetLocations() {
+        locationSingle.style.display = 'none';
+        locationMultiple.style.display = 'none';
+        locationNone.style.display = 'none';
+        locationNameDisplay.value = '';
+        locationDropdown.innerHTML = '<option value="">-- Select Location --</option>';
+        locationHidden.value = '';
+    }
+
+    function resetEmployees() {
+        availableEmployees = [];
+        addBtn.disabled = true;
+        submitBtn.disabled = true;
+        tbody.innerHTML = '';
+        noMsg.style.display = 'block';
+    }
+
+    // ============ ROW MODE & TOTALS LOGIC ============
+    function applyRowMode(row, mode) {
+        row.dataset.mode = mode; // 'rate_card' | 'sourcing' | 'percentage'
+        const dojWrap = row.querySelector('.field-doj-wrap');
+        const rateWrap = row.querySelector('.field-rate-wrap');
+        const ctcWrap = row.querySelector('.field-ctc-wrap');
+        const hoursWrap = row.querySelector('.field-hours-wrap');
+        const daysWrap = row.querySelector('.field-days-wrap');
+        const sourcingWrap = row.querySelector('.field-sourcing-wrap');
+        const basicWrap = row.querySelector('.field-basic-wrap');
+
+        if (mode === 'rate_card') {
+            dojWrap.style.display = 'none';
+            rateWrap.style.display = 'block';
+
+            ctcWrap.style.display = 'none';
+            hoursWrap.style.display = 'block';
+
+            daysWrap.style.display = 'none';
+            sourcingWrap.style.display = 'none';
+            basicWrap.style.display = 'block';
+        } else if (mode === 'sourcing') {
+            dojWrap.style.display = 'block';
+            rateWrap.style.display = 'none';
+
+            ctcWrap.style.display = 'block';
+            hoursWrap.style.display = 'none';
+
+            daysWrap.style.display = 'none';
+            sourcingWrap.style.display = 'block';
+            basicWrap.style.display = 'none';
+        } else { // percentage
+            dojWrap.style.display = 'block';
+            rateWrap.style.display = 'none';
+
+            ctcWrap.style.display = 'block';
+            hoursWrap.style.display = 'none';
+
+            daysWrap.style.display = 'block';
+            sourcingWrap.style.display = 'none';
+            basicWrap.style.display = 'none';
+        }
+    }
+
+    function updateRowTotals(row) {
+        const empSelect = row.querySelector('.employee-select');
+        const svcSelect = row.querySelector('.service-select');
+        const empOpt = empSelect.options[empSelect.selectedIndex];
+        const svcOpt = svcSelect.options[svcSelect.selectedIndex];
+
+        const designationField = row.querySelector('.designation-field');
+        const dojField = row.querySelector('.doj-field');
+        const rateField = row.querySelector('.rate-field');
+        const rateHidden = row.querySelector('.rate-hidden');
+        const ctcField = row.querySelector('.ctc-field');
+        const hoursField = row.querySelector('.hours-worked-field');
+        const hoursHidden = row.querySelector('.hours-hidden');
+        const daysField = row.querySelector('.days-worked-field');
+        const daysHidden = row.querySelector('.days-hidden');
+        const basicField = row.querySelector('.basic-value-field');
+        const feeBadge = row.querySelector('.sourcing-fee-badge');
+        const feeHint = row.querySelector('.fee-amount-hint');
+
+        if (!empOpt || !empOpt.value) {
+            designationField.value = '';
+            dojField.value = '';
+            ctcField.value = '';
+            basicField.value = '';
+            if (feeHint) feeHint.textContent = '';
+            rateHidden.value = '0';
+            hoursHidden.value = '0';
+            daysHidden.value = '0';
+            return;
+        }
+
+        designationField.value = empOpt.dataset.designation || '';
+        dojField.value = empOpt.dataset.doj || '';
+
+        const mode = row.dataset.mode;
+
+        if (mode === 'rate_card') {
+            if (!rateField.value && empOpt.dataset.rate) {
+                rateField.value = empOpt.dataset.rate;
+                hoursField.value = empOpt.dataset.hours || 0;
+            }
+            const rate = parseFloat(rateField.value || 0);
+            const hours = parseFloat(hoursField.value || 0);
+            const basicValue = rate * hours;
+
+            rateHidden.value = rate.toString();
+            hoursHidden.value = hours.toString();
+            daysHidden.value = '0';
+
+            basicField.value = formatINR(basicValue);
+        } else if (mode === 'sourcing') {
+            rateHidden.value = '0';
+            hoursHidden.value = '0';
+            daysHidden.value = '0';
+
+            let feePct = 8.33;
+            if (svcOpt && svcOpt.dataset.fee && parseFloat(svcOpt.dataset.fee) > 0) {
+                feePct = parseFloat(svcOpt.dataset.fee);
+            } else {
+                const sourcingSvc = currentServices.find(s => (s.name || '').toLowerCase().includes('sourcing'));
+                if (sourcingSvc && sourcingSvc.payroll_fee_percentage > 0) {
+                    feePct = parseFloat(sourcingSvc.payroll_fee_percentage);
+                }
+            }
+            feeBadge.textContent = `Fee: ${feePct}%`;
+
+            const annualCtc = parseFloat(empOpt.dataset.annualCtc || empOpt.dataset.ctc || 0);
+            ctcField.value = formatINR(annualCtc);
+            ctcField.placeholder = "Annual CTC";
+
+            const feeAmount = (annualCtc * feePct) / 100.0;
+            if (feeHint) {
+                feeHint.textContent = `Fee: ₹${formatINR(feeAmount)}`;
+            }
+        } else { // percentage
+            rateHidden.value = '0';
+            hoursHidden.value = '0';
+
+            let days = parseInt(daysField.value);
+            if (isNaN(days)) days = 31;
+            daysHidden.value = days.toString();
+
+            const baseMonthly = parseFloat(empOpt.dataset.ctc || 0);
+            let proratedCTC = baseMonthly;
+            if (days < 31) {
+                proratedCTC = (baseMonthly / 31.0) * days;
+            }
+            ctcField.value = formatINR(proratedCTC);
+            ctcField.placeholder = "Monthly CTC";
+        }
+    }
+
+    function onEmployeeChanged(row) {
+        const empSelect = row.querySelector('.employee-select');
+        const svcSelect = row.querySelector('.service-select');
+        const empOpt = empSelect.options[empSelect.selectedIndex];
+
+        if (empOpt && empOpt.dataset.isFullTime === '1') {
+            // Auto-select Sourcing Charges service if available
+            let sourcingIdx = -1;
+            for (let i = 0; i < svcSelect.options.length; i++) {
+                const name = ((svcSelect.options[i].dataset.name || svcSelect.options[i].textContent) || '').toLowerCase();
+                if (name.includes('sourcing')) {
+                    sourcingIdx = i;
+                    break;
+                }
+            }
+            if (sourcingIdx >= 0) {
+                svcSelect.selectedIndex = sourcingIdx;
+            }
+            applyRowMode(row, 'sourcing');
+        } else {
+            const svcOpt = svcSelect.options[svcSelect.selectedIndex];
+            const svcName = ((svcOpt && (svcOpt.dataset.name || svcOpt.textContent)) || '').toLowerCase();
+            const svcBillingType = svcOpt ? (svcOpt.dataset.billingType || '') : '';
+
+            if (svcName.includes('sourcing')) {
+                applyRowMode(row, 'sourcing');
+            } else if (svcBillingType === 'rate_card') {
+                applyRowMode(row, 'rate_card');
+                row.querySelector('.rate-field').value = '';
+            } else if (svcBillingType === 'percentage') {
+                applyRowMode(row, 'percentage');
+            } else if (currentBillingType === 'rate_card') {
+                applyRowMode(row, 'rate_card');
+                row.querySelector('.rate-field').value = '';
+            } else {
+                applyRowMode(row, 'percentage');
+            }
+        }
+        updateHeaderTitles();
+        updateRowTotals(row);
+    }
+
+    function onServiceChanged(row) {
+        const empSelect = row.querySelector('.employee-select');
+        const svcSelect = row.querySelector('.service-select');
+        const empOpt = empSelect.options[empSelect.selectedIndex];
+        const svcOpt = svcSelect.options[svcSelect.selectedIndex];
+
+        const isFt = empOpt && empOpt.dataset.isFullTime === '1';
+        const svcName = ((svcOpt && (svcOpt.dataset.name || svcOpt.textContent)) || '').toLowerCase();
+        const svcBillingType = svcOpt ? (svcOpt.dataset.billingType || '') : '';
+
+        if (isFt || svcName.includes('sourcing')) {
+            applyRowMode(row, 'sourcing');
+        } else if (svcBillingType === 'rate_card') {
+            applyRowMode(row, 'rate_card');
+        } else if (svcBillingType === 'percentage') {
+            applyRowMode(row, 'percentage');
+        } else if (currentBillingType === 'rate_card') {
+            applyRowMode(row, 'rate_card');
+        } else {
+            applyRowMode(row, 'percentage');
+        }
+        updateHeaderTitles();
+        updateRowTotals(row);
+    }
+
+    // ============ ADD EMPLOYEE ROW ============
+    addBtn.addEventListener('click', function () {
+        noMsg.style.display = 'none';
+        rowCounter++;
+        const row = document.createElement('tr');
+        row.id = `empRow_${rowCounter}`;
+        row.className = 'invoice-item-row';
+        row.dataset.mode = 'percentage';
+
+        // Service dropdown
+        let serviceOptions = '';
+        if (currentServices.length !== 1) {
+            serviceOptions = '<option value="">-- Select Service --</option>';
+        }
+        currentServices.forEach(s => {
+            const serviceNameAttr = (s.name || '').replace(/"/g, '&quot;');
+            const isSelected = (currentServices.length === 1) ? 'selected' : '';
+            const feePct = (s.payroll_fee_percentage !== undefined && s.payroll_fee_percentage !== null) ? s.payroll_fee_percentage : '';
+            let label = s.name;
+            if (s.payroll_fee_percentage > 0) {
+                label += ` (${s.payroll_fee_percentage}%)`;
+            } else if (s.billing_type === 'rate_card') {
+                label += ` (Rate Card)`;
+            } else if (s.sac) {
+                label += ` (${s.sac})`;
+            }
+            serviceOptions += `<option value="${s.id}" data-name="${serviceNameAttr}" data-billing-type="${s.billing_type || ''}" data-fee="${feePct}" ${isSelected}>${label}</option>`;
+        });
+        if (currentServices.length === 0) {
+            serviceOptions = '<option value="">-- Select Service --</option>';
+        }
+
+        // Employee dropdown
+        let employeeOptions = '<option value="">-- Search Employee / Candidate --</option>';
+        availableEmployees.forEach(e => {
+            const tag = e.is_full_time ? ' (FT Candidate)' : '';
+            const isFt = e.is_full_time ? '1' : '0';
+            employeeOptions += `<option value="${e.id}" data-designation="${e.designation || ''}" data-doj="${e.date_of_joining || ''}" data-ctc="${e.monthly_ctc || 0}" data-annual-ctc="${e.annual_ctc || 0}" data-rate="${e.rate_per_hour || 0}" data-hours="${e.total_timesheet_hours || 0}" data-is-full-time="${isFt}">${e.name}${tag}</option>`;
+        });
+
+        row.innerHTML = `
+            <td style="min-width: 200px;">
+                <select name="service_id[]" class="form-select service-select" required>
+                    ${serviceOptions}
+                </select>
+            </td>
+            <td style="min-width: 240px;">
+                <select name="employee_id[]" class="form-select employee-select" data-row="${rowCounter}" required>
+                    ${employeeOptions}
+                </select>
+            </td>
+            <td>
+                <input type="text" class="form-control designation-field" placeholder="Designation" readonly>
+            </td>
+            <td class="col4-cell">
+                <div class="field-doj-wrap">
+                    <input type="text" class="form-control doj-field" placeholder="Date of Joining" readonly>
+                </div>
+                <div class="field-rate-wrap" style="display: none;">
+                    <input type="number" class="form-control rate-field" placeholder="Rate / Hr" step="0.01">
+                </div>
+                <input type="hidden" name="rate_per_hour[]" class="rate-hidden" value="0">
+            </td>
+            <td class="col5-cell">
+                <div class="field-ctc-wrap">
+                    <input type="text" class="form-control ctc-field" placeholder="CTC" readonly>
+                </div>
+                <div class="field-hours-wrap" style="display: none;">
+                    <input type="number" class="form-control hours-worked-field" value="0" step="0.5" min="0" placeholder="Hours Worked">
+                </div>
+                <input type="hidden" name="hours_worked[]" class="hours-hidden" value="0">
+            </td>
+            <td class="col6-cell text-center">
+                <div class="field-days-wrap">
+                    <input type="number" class="form-control days-worked-field text-center" value="31" min="0" max="31">
+                </div>
+                <div class="field-sourcing-wrap" style="display: none;">
+                    <span class="badge bg-success-subtle text-success border border-success-subtle fw-bold px-2 py-1 sourcing-fee-badge">Fee: 8.33%</span>
+                    <small class="text-muted d-block mt-1 fee-amount-hint"></small>
+                </div>
+                <div class="field-basic-wrap" style="display: none;">
+                    <input type="text" class="form-control basic-value-field text-end" placeholder="Basic Value" readonly>
+                </div>
+                <input type="hidden" name="days_worked[]" class="days-hidden" value="31">
+            </td>
+            <td class="text-center">
+                <button type="button" class="btn btn-sm btn-outline-danger remove-row-btn" title="Remove"><i class="fas fa-trash"></i></button>
+            </td>
+        `;
+
+        tbody.appendChild(row);
+
+        const empSelect = row.querySelector('.employee-select');
+        const svcSelect = row.querySelector('.service-select');
+        const rateField = row.querySelector('.rate-field');
+        const hoursField = row.querySelector('.hours-worked-field');
+        const daysField = row.querySelector('.days-worked-field');
+
+        empSelect.addEventListener('change', function() {
+            onEmployeeChanged(row);
+        });
+
+        svcSelect.addEventListener('change', function() {
+            onServiceChanged(row);
+        });
+
+        rateField.addEventListener('input', function() {
+            row.querySelector('.rate-hidden').value = this.value || '0';
+            updateRowTotals(row);
+        });
+
+        hoursField.addEventListener('input', function() {
+            row.querySelector('.hours-hidden').value = this.value || '0';
+            updateRowTotals(row);
+        });
+
+        daysField.addEventListener('input', function() {
+            row.querySelector('.days-hidden').value = this.value || '0';
+            updateRowTotals(row);
+        });
+
+        row.querySelector('.remove-row-btn').addEventListener('click', function() {
+            row.remove();
+            updateHeaderTitles();
+            if (tbody.children.length === 0) {
+                noMsg.style.display = 'block';
+            }
+        });
+
+        // Initialize mode based on service or company default
+        const initSvcOpt = svcSelect.options[svcSelect.selectedIndex];
+        const initSvcName = ((initSvcOpt && (initSvcOpt.dataset.name || initSvcOpt.textContent)) || '').toLowerCase();
+        const initSvcBilling = initSvcOpt ? (initSvcOpt.dataset.billingType || '') : '';
+        if (initSvcName.includes('sourcing')) {
+            applyRowMode(row, 'sourcing');
+        } else if (initSvcBilling === 'rate_card' || currentBillingType === 'rate_card') {
+            applyRowMode(row, 'rate_card');
+        } else {
+            applyRowMode(row, 'percentage');
+        }
+
+        updateHeaderTitles();
+    });
+
+    // ============ FORM VALIDATION ============
+    document.getElementById('raiseInvoiceForm').addEventListener('submit', function (e) {
+        const rows = document.querySelectorAll('tr.invoice-item-row');
+        let hasEmployee = false;
+        rows.forEach(r => {
+            const s = r.querySelector('.employee-select');
+            if (s && s.value) hasEmployee = true;
+        });
+        if (!hasEmployee) {
+            e.preventDefault();
+            alert('Please add at least one employee before generating the invoice.');
+        }
+    });
+
+    // ============ EDIT MODE: AUTO-POPULATE ============
+    function populateEditRows() {
+        // Pre-seed availableEmployees with all employees from existing line items so they exist in dropdown options
+        editLineItems.forEach(item => {
+            const empId = item.employee_id;
+            const empName = item.candidate_name;
+            if (empName && (!empId || !availableEmployees.some(e => String(e.id) === String(empId)))) {
+                availableEmployees.unshift({
+                    id: empId || '',
+                    name: empName,
+                    designation: item.designation || '',
+                    date_of_joining: item.date_of_joining || '',
+                    monthly_ctc: item.monthly_ctc || 0,
+                    annual_ctc: (item.monthly_ctc || 0) * 12,
+                    rate_per_hour: item.rate_per_hour || 0,
+                    total_timesheet_hours: item.hours_worked || 0,
+                    is_full_time: item.mode === 'sourcing' || item.is_full_time
+                });
+            }
+        });
+
+        editLineItems.forEach(item => {
+            // Click 'Add Employee' to create a new row
+            addBtn.click();
+            const row = tbody.lastElementChild;
+            if (!row) return;
+
+            // Select the service
+            const svcSelect = row.querySelector('.service-select');
+            if (svcSelect && item.service_id) {
+                let matched = false;
+                for (let i = 0; i < svcSelect.options.length; i++) {
+                    if (svcSelect.options[i].value === item.service_id) {
+                        svcSelect.selectedIndex = i;
+                        matched = true;
+                        break;
+                    }
+                }
+                if (!matched && item.service_name) {
+                    for (let i = 0; i < svcSelect.options.length; i++) {
+                        const optName = (svcSelect.options[i].dataset.name || svcSelect.options[i].textContent || '').trim();
+                        if (optName.toLowerCase().includes(item.service_name.toLowerCase()) ||
+                            item.service_name.toLowerCase().includes(optName.toLowerCase())) {
+                            svcSelect.selectedIndex = i;
+                            matched = true;
+                            break;
+                        }
+                    }
+                }
+            }
+
+            // Select the employee by ID or matching candidate_name
+            const empSelect = row.querySelector('.employee-select');
+            if (empSelect) {
+                let matched = false;
+                // 1. Try matching by employee_id
+                if (item.employee_id) {
+                    for (let i = 0; i < empSelect.options.length; i++) {
+                        if (String(empSelect.options[i].value) === String(item.employee_id)) {
+                            empSelect.selectedIndex = i;
+                            matched = true;
+                            break;
+                        }
+                    }
+                }
+                // 2. Try matching by candidate_name text
+                if (!matched && item.candidate_name) {
+                    const nameLower = item.candidate_name.toLowerCase().trim();
+                    for (let i = 0; i < empSelect.options.length; i++) {
+                        const optText = empSelect.options[i].textContent.toLowerCase().trim()
+                            .replace(' (ft candidate)', '');
+                        if (optText === nameLower || (nameLower.length > 2 && (optText.includes(nameLower) || nameLower.includes(optText)))) {
+                            empSelect.selectedIndex = i;
+                            matched = true;
+                            break;
+                        }
+                    }
+                }
+                // 3. If still not matched, dynamically create and insert option
+                if (!matched && (item.candidate_name || item.employee_id)) {
+                    const opt = document.createElement('option');
+                    opt.value = item.employee_id || '';
+                    opt.textContent = item.candidate_name || 'Employee';
+                    opt.dataset.designation = item.designation || '';
+                    opt.dataset.doj = item.date_of_joining || '';
+                    opt.dataset.ctc = item.monthly_ctc || 0;
+                    opt.dataset.annualCtc = (item.monthly_ctc || 0) * 12;
+                    opt.dataset.rate = item.rate_per_hour || 0;
+                    opt.dataset.hours = item.hours_worked || 0;
+                    opt.dataset.isFullTime = (item.mode === 'sourcing' || item.is_full_time) ? '1' : '0';
+                    empSelect.appendChild(opt);
+                    empSelect.selectedIndex = empSelect.options.length - 1;
+                }
+            }
+
+            // Apply the correct mode
+            applyRowMode(row, item.mode || 'percentage');
+
+            // Set field values based on mode
+            if (item.mode === 'rate_card') {
+                const rateField = row.querySelector('.rate-field');
+                const hoursField = row.querySelector('.hours-worked-field');
+                if (rateField) rateField.value = item.rate_per_hour || 0;
+                if (hoursField) hoursField.value = item.hours_worked || 0;
+                row.querySelector('.rate-hidden').value = item.rate_per_hour || '0';
+                row.querySelector('.hours-hidden').value = item.hours_worked || '0';
+            } else if (item.mode === 'percentage') {
+                const daysField = row.querySelector('.days-worked-field');
+                if (daysField) daysField.value = item.days_worked || 31;
+                row.querySelector('.days-hidden').value = item.days_worked || '31';
+            }
+
+            // Trigger row totals update
+            updateRowTotals(row);
+
+            // Override designation and DOJ with stored values
+            const designationField = row.querySelector('.designation-field');
+            const dojField = row.querySelector('.doj-field');
+            if (designationField && item.designation) designationField.value = item.designation;
+            if (dojField && item.date_of_joining) dojField.value = item.date_of_joining;
+
+            // For rate card, recalculate basic value display
+            if (item.mode === 'rate_card') {
+                const basicField = row.querySelector('.basic-value-field');
+                if (basicField) {
+                    const basicVal = (item.rate_per_hour || 0) * (item.hours_worked || 0);
+                    basicField.value = formatINR(basicVal);
+                }
+            }
+            // For sourcing, show CTC and fee
+            if (item.mode === 'sourcing') {
+                const ctcField = row.querySelector('.ctc-field');
+                if (ctcField) ctcField.value = formatINR(item.monthly_ctc || 0);
+                const feeBadge = row.querySelector('.sourcing-fee-badge');
+                if (feeBadge) feeBadge.textContent = `Fee: ${item.payroll_fee_rate || 8.33}%`;
+                const feeHint = row.querySelector('.fee-amount-hint');
+                if (feeHint) feeHint.textContent = `Fee: ₹${formatINR(item.fee_amount || 0)}`;
+            }
+            // For percentage, show CTC
+            if (item.mode === 'percentage') {
+                const ctcField = row.querySelector('.ctc-field');
+                if (ctcField) ctcField.value = formatINR(item.monthly_ctc || 0);
+            }
+        });
+
+        updateHeaderTitles();
+    }
+
+    if (isEditMode && editClientId) {
+        // Trigger client change to load locations, then populate line items
+        clientSelect._editInitDone = true;
+        const event = new Event('change');
+        clientSelect.dispatchEvent(event);
+    }
+
+    // ============ RECEIVED STATUS & PAYMENT AUTO-CALCULATION ============
+    const invoiceStatusSelect = document.getElementById('invoiceStatusSelect');
+    const receivedPaymentFields = document.getElementById('receivedPaymentFields');
+    const paymentDateInput = document.getElementById('paymentDateInput');
+    const tdsRateInput = document.getElementById('tdsRateInput');
+    const tdsCalculatedAmountHint = document.getElementById('tdsCalculatedAmountHint');
+    const paidAmountInput = document.getElementById('paidAmountInput');
+    const raisedAmountDisplay = document.getElementById('raisedAmountDisplay');
+
+    function getRaisedAmount() {
+        if (!raisedAmountDisplay) return 0;
+        const cleanVal = (raisedAmountDisplay.value || '').toString().replace(/,/g, '');
+        return parseFloat(cleanVal) || 0;
+    }
+
+    function getInvoiceGst18() {
+        // Use the existing GST 18% from the invoice (total_amount - subtotal)
+        const raised = getRaisedAmount();
+        return (raised * 18.0) / 100.0;
+    }
+
+    function calculatePaidAmount() {
+        const raisedTaxable = getRaisedAmount();
+        let tdsRate = 0;
+        if (tdsRateInput && tdsRateInput.value.trim() !== '') {
+            const parsedRate = parseFloat(tdsRateInput.value);
+            if (!isNaN(parsedRate)) tdsRate = parsedRate;
+        }
+        const tdsAmount = (raisedTaxable * tdsRate) / 100.0;
+        const gst18Amount = getInvoiceGst18();
+        const total = (raisedTaxable - tdsAmount) + gst18Amount;
+        const roundedTotal = Math.round(Math.max(0, total));
+
+        if (tdsCalculatedAmountHint) {
+            if (tdsRate > 0) {
+                tdsCalculatedAmountHint.textContent = `TDS (${tdsRate}%): -₹${formatINR(tdsAmount)} | GST (18%): +₹${formatINR(gst18Amount)} | Paid: ₹${formatINR(roundedTotal)}`;
+            } else {
+                tdsCalculatedAmountHint.textContent = `GST (18%): +₹${formatINR(gst18Amount)} (Optional: enter TDS %)`;
+            }
+        }
+        if (paidAmountInput) {
+            paidAmountInput.value = roundedTotal.toFixed(2);
+        }
+    }
+
+    if (tdsRateInput) {
+        tdsRateInput.addEventListener('input', calculatePaidAmount);
+    }
+
+    function handleInvoiceStatusChange() {
+        if (!invoiceStatusSelect || !receivedPaymentFields) return;
+        const status = invoiceStatusSelect.value;
+        if (status === 'paid' || status === 'partially_paid') {
+            receivedPaymentFields.style.display = 'flex';
+            if (paymentDateInput && !paymentDateInput.value) {
+                paymentDateInput.value = new Date().toISOString().split('T')[0];
+            }
+            if (paidAmountInput && (!paidAmountInput.value || parseFloat(paidAmountInput.value) === 0)) {
+                calculatePaidAmount();
+            }
+        } else {
+            receivedPaymentFields.style.display = 'none';
+        }
+    }
+
+    if (invoiceStatusSelect) {
+        invoiceStatusSelect.addEventListener('change', function() {
+            handleInvoiceStatusChange();
+            if (this.value === 'paid') {
+                calculatePaidAmount();
+            }
+        });
+        handleInvoiceStatusChange();
+    }
+});
+</script>
+{% endblock %}

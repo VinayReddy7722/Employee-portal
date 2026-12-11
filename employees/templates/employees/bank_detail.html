@@ -1,0 +1,106 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Bank Details{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="card detail-card">
+        <div class="card-header detail-card-header d-flex justify-content-between align-items-center">
+            <h2 class="mb-0">Bank Details</h2>
+            <div>
+                <a href="{% url 'employee_dashboard' bank.employee.pk %}#more"
+                    class="btn btn-outline-light btn-sm">Back</a>
+                {% if is_admin %}
+                <a href="{% url 'bank_update' bank.pk %}" class="btn btn-warning btn-sm">Edit</a>
+                <button type="button" class="btn btn-danger btn-sm" data-bs-toggle="modal"
+                    data-bs-target="#deleteBankModal">Delete</button>
+                {% endif %}
+            </div>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table detail-table">
+                    <tbody>
+                        <tr>
+                            <th>Country</th>
+                            <td>{{ bank.get_country_display }}</td>
+                        </tr>
+                        <tr>
+                            <th>Account Type</th>
+                            <td>{{ bank.get_account_type_display }}</td>
+                        </tr>
+                        <tr>
+                            <th>Account Holder Name</th>
+                            <td>{{ bank.account_holder_name|default:bank.employee.full_name }}</td>
+                        </tr>
+                        <tr>
+                            <th>Bank Name</th>
+                            <td>{{ bank.bank_name }}</td>
+                        </tr>
+                        <tr>
+                            <th>Account Number</th>
+                            <td>{{ bank.account_number }}</td>
+                        </tr>
+                        {% if bank.ifsc_code %}
+                        <tr>
+                            <th>IFSC Code</th>
+                            <td>{{ bank.ifsc_code }}</td>
+                        </tr>
+                        {% elif bank.routing_number %}
+                        <tr>
+                            <th>Routing Number</th>
+                            <td>{{ bank.routing_number }}</td>
+                        </tr>
+                        {% endif %}
+                        {% if bank.branch_address %}
+                        <tr>
+                            <th>Branch Address</th>
+                            <td>{{ bank.branch_address }}</td>
+                        </tr>
+                        {% endif %}
+                        {% if bank.swift_code %}
+                        <tr>
+                            <th>SWIFT Code</th>
+                            <td>{{ bank.swift_code }}</td>
+                        </tr>
+                        {% endif %}
+                        <tr>
+                            <th>Created</th>
+                            <td>{{ bank.insert_date_time|date:"M d, Y H:i" }}</td>
+                        </tr>
+                        <tr>
+                            <th>Last Updated</th>
+                            <td>{{ bank.update_date_time|date:"M d, Y H:i" }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_content %}
+<!-- Delete Confirmation Modal -->
+<div class="modal fade" id="deleteBankModal" tabindex="-1" aria-labelledby="deleteBankModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="post" action="{% url 'bank_delete' bank.pk %}">
+                {% csrf_token %}
+                <div class="modal-header">
+                    <h5 class="modal-title" id="deleteBankModalLabel">Confirm Delete</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body text-dark">
+                    Are you sure you want to delete bank details for <strong>{{ bank.bank_name }}</strong>?
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-danger">Delete</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

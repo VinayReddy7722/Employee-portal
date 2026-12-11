@@ -1,0 +1,318 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">{{ action }} Project Assignment</h5>
+                    <small class="text-muted">Employee: {{ employee.first_name }} {{ employee.last_name }}</small>
+                </div>
+                <div class="card-body">
+                    {% if messages %}
+                    <div class="messages mb-3">
+                        {% for message in messages %}
+                        <div class="alert alert-{{ message.tags }}">
+                            {{ message }}
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                    <div class="mb-3">
+                        <label class="form-label">Status*</label>
+                        <form method="post">
+                            {% csrf_token %}
+                            {{ form.status }}
+
+                            <div class="mb-3">
+                                <label class="form-label">Project*</label>
+                                <select name="project" id="id_project" class="form-select">
+                                    <option value="">---------</option>
+                                    {% for project in available_projects %}
+                                    <option value="{{ project.project_id }}" {% if form.project.value|stringformat:"s" == project.project_id|stringformat:"s" %}selected{% endif %}>
+                                        {{ project.project_name }}
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                                {% if form.project.errors %}
+                                <div class="text-danger small mt-1">
+                                    {{ form.project.errors|join:", " }}
+                                </div>
+                                {% endif %}
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">Company*</label>
+                                <div id="company_single"
+                                    style="display: {% if initial_companies|length == 1 %}block{% else %}none{% endif %};">
+                                    <input type="text" id="company_name_display" class="form-control"
+                                        value="{% if initial_companies|length == 1 %}{{ initial_companies.0.name }}{% endif %}"
+                                        readonly>
+                                    <input type="hidden" name="company" id="id_company"
+                                        value="{% if initial_companies|length == 1 %}{{ initial_companies.0.id }}{% endif %}">
+                                </div>
+                                <div id="company_multiple"
+                                    style="display: {% if initial_companies|length > 1 %}block{% else %}none{% endif %};">
+                                    <select name="company" id="id_company_select" class="form-select">
+                                        <option value="">---------</option>
+                                        {% for company in initial_companies %}
+                                        <option value="{{ company.id }}" {% if selected_company_id == company.id|stringformat:"s" %}selected{% endif %}>{{ company.name }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                                {% if form.company.errors %}
+                                <div class="text-danger small mt-1">
+                                    {{ form.company.errors|join:", " }}
+                                </div>
+                                {% endif %}
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">Location</label>
+                                <div id="location_single" style="display: none;">
+                                    <input type="text" id="location_name_display" class="form-control" readonly>
+                                </div>
+                                <div id="location_multiple" style="display: none;">
+                                    <select id="id_location_select" class="form-select">
+                                        <option value="">---------</option>
+                                    </select>
+                                </div>
+                                <input type="hidden" name="location" id="id_location_hidden" value="">
+                                {% if form.location.errors %}
+                                <div class="text-danger small mt-1">
+                                    {{ form.location.errors|join:", " }}
+                                </div>
+                                {% endif %}
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">Role*</label>
+                                {{ form.role }}
+                                {% if form.role.errors %}
+                                <div class="text-danger small mt-1">
+                                    {{ form.role.errors|join:", " }}
+                                </div>
+                                {% endif %}
+                            </div>
+
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <label class="form-label">Start Date*</label>
+                                    {{ form.start_date }}
+                                    {% if form.start_date.errors %}
+                                    <div class="text-danger small mt-1">
+                                        {{ form.start_date.errors|join:", " }}
+                                    </div>
+                                    {% endif %}
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label class="form-label">End Date</label>
+                                    {{ form.end_date }}
+                                    <small class="text-muted d-block">This will be set from the project's end
+                                        date</small>
+                                    {% if form.end_date.errors %}
+                                    <div class="text-danger small mt-1">
+                                        {{ form.end_date.errors|join:", " }}
+                                    </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+
+                            {% if form.non_field_errors %}
+                            <div class="alert alert-danger">
+                                {{ form.non_field_errors|join:", " }}
+                            </div>
+                            {% endif %}
+
+                            <div class="mt-3">
+                                <button type="submit" class="btn btn-primary">{{ action }}</button>
+                                <a href="{% url 'employee_dashboard' employee.pk %}#job"
+                                    class="btn btn-secondary">Cancel</a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const projectCompanies = JSON.parse('{{ project_companies_json|escapejs }}');
+            const joiningDate = "{{ employee.date_of_joining|date:'Y-m-d' }}";
+            const initialCompanyId = "{{ selected_company_id|default:''|escapejs }}";
+            const initialLocationId = "{{ form.location.value|default:''|escapejs }}";
+
+            function updateProjectDetails(selectedCompanyId = '') {
+                const projectSelect = document.getElementById('id_project');
+                const companySingle = document.getElementById('company_single');
+                const companyMultiple = document.getElementById('company_multiple');
+                const companyIdInput = document.getElementById('id_company');
+                const companyNameDisplay = document.getElementById('company_name_display');
+                const companySelect = document.getElementById('id_company_select');
+                const startDateInput = document.getElementById('id_start_date');
+                const endDateInput = document.getElementById('id_end_date');
+                const locationSingle = document.getElementById('location_single');
+                const locationMultiple = document.getElementById('location_multiple');
+                const locationIdInput = document.getElementById('id_location_hidden');
+                const locationNameDisplay = document.getElementById('location_name_display');
+                const locationSelect = document.getElementById('id_location_select');
+
+                const projectId = projectSelect.value;
+
+                if (!projectId) {
+                    companySingle.style.display = 'none';
+                    companyMultiple.style.display = 'none';
+                    companyIdInput.value = '';
+                    companyNameDisplay.value = '';
+                    if (companySelect) {
+                        companySelect.innerHTML = '<option value="">---------</option>';
+                    }
+                    if (endDateInput) {
+                        endDateInput.value = '';
+                    }
+                    if (locationSingle) locationSingle.style.display = 'none';
+                    if (locationMultiple) locationMultiple.style.display = 'none';
+                    if (locationIdInput) locationIdInput.value = '';
+                    if (locationNameDisplay) locationNameDisplay.value = '';
+                    if (locationSelect) locationSelect.innerHTML = '<option value="">---------</option>';
+                    return;
+                }
+
+                const companies = projectCompanies[String(projectId)] || [];
+
+                if (companies.length > 1) {
+                    companySingle.style.display = 'none';
+                    companyMultiple.style.display = 'block';
+                    companyIdInput.value = '';
+
+                    companySelect.innerHTML = '<option value="">---------</option>';
+                    companies.forEach(company => {
+                        const option = document.createElement('option');
+                        option.value = company.id;
+                        option.textContent = company.name;
+                        if (selectedCompanyId && String(company.id) === String(selectedCompanyId)) {
+                            option.selected = true;
+                        }
+                        companySelect.appendChild(option);
+                    });
+                } else {
+                    companySingle.style.display = 'block';
+                    companyMultiple.style.display = 'none';
+
+                    if (companies.length === 1) {
+                        companyNameDisplay.value = companies[0].name;
+                        companyIdInput.value = companies[0].id;
+                    } else {
+                        companyNameDisplay.value = '';
+                        companyIdInput.value = '';
+                    }
+                }
+
+                // Handle locations based on the determined company ID
+                let currentCompanyId = selectedCompanyId || companyIdInput.value;
+                if (!currentCompanyId && companies.length > 0) {
+                    currentCompanyId = companies[0].id;
+                }
+                updateLocationDetails(currentCompanyId, companies);
+
+                fetch(`/employees/get_project_details/${projectId}/`)
+                    .then(response => response.json())
+                    .then(projectData => {
+                        if (endDateInput) {
+                            endDateInput.value = projectData.end_date || '';
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error fetching project details:', error);
+                    });
+            }
+
+            function updateLocationDetails(companyId, companies) {
+                const locationSingle = document.getElementById('location_single');
+                const locationMultiple = document.getElementById('location_multiple');
+                const locationIdInput = document.getElementById('id_location_hidden');
+                const locationNameDisplay = document.getElementById('location_name_display');
+                const locationSelect = document.getElementById('id_location_select');
+
+                if (!companyId) {
+                    locationSingle.style.display = 'none';
+                    locationMultiple.style.display = 'none';
+                    locationIdInput.value = '';
+                    locationNameDisplay.value = '';
+                    if (locationSelect) locationSelect.innerHTML = '<option value="">---------</option>';
+                    return;
+                }
+
+                // Find the selected company from the list
+                const company = companies.find(c => String(c.id) === String(companyId));
+                const locations = company && company.locations ? company.locations : [];
+
+                if (locations.length > 1) {
+                    locationSingle.style.display = 'none';
+                    locationMultiple.style.display = 'block';
+                    locationIdInput.value = '';
+
+                    locationSelect.innerHTML = '<option value="">---------</option>';
+                    locations.forEach(loc => {
+                        const option = document.createElement('option');
+                        option.value = loc.id;
+                        option.textContent = loc.name;
+                        if (initialLocationId && String(loc.id) === String(initialLocationId)) {
+                            option.selected = true;
+                        }
+                        locationSelect.appendChild(option);
+                    });
+                } else {
+                    locationSingle.style.display = 'block';
+                    locationMultiple.style.display = 'none';
+
+                    if (locations.length === 1) {
+                        locationNameDisplay.value = locations[0].name;
+                        locationIdInput.value = locations[0].id;
+                    } else {
+                        locationNameDisplay.value = 'No Location Found';
+                        locationIdInput.value = '';
+                    }
+                }
+            }
+
+            const projectSelect = document.getElementById('id_project');
+            const startDateInput = document.getElementById('id_start_date');
+
+            if (projectSelect) {
+                projectSelect.addEventListener('change', function () {
+                    updateProjectDetails('');
+                });
+                if (projectSelect.value) {
+                    updateProjectDetails(initialCompanyId);
+                }
+            }
+
+            const companySelect = document.getElementById('id_company_select');
+            if (companySelect) {
+                companySelect.addEventListener('change', function () {
+                    const companyIdInput = document.getElementById('id_company');
+                    if (companyIdInput) {
+                        companyIdInput.value = companySelect.value;
+                    }
+                    const projectId = projectSelect ? projectSelect.value : '';
+                    const companies = projectId ? (projectCompanies[String(projectId)] || []) : [];
+                    updateLocationDetails(companySelect.value, companies);
+                });
+            }
+
+            const locationSelect = document.getElementById('id_location_select');
+            if (locationSelect) {
+                locationSelect.addEventListener('change', function () {
+                    const locationIdInput = document.getElementById('id_location_hidden');
+                    if (locationIdInput) {
+                        locationIdInput.value = locationSelect.value;
+                    }
+                });
+            }
+        });
+    </script>
+    {% endblock %}

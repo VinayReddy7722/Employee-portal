@@ -1,0 +1,244 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">{{ action }} Project Assignment</h5>
+                    {% if employee %}
+                    <small class="text-muted">Employee: {{ employee.first_name }} {{ employee.last_name }}</small>
+                    {% endif %}
+                </div>
+                <div class="card-body">
+                    {% if form.non_field_errors %}
+                    <div class="alert alert-danger">
+                        {% for error in form.non_field_errors %}
+                            {{ error }}
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+
+                    <form method="post" action="{% if employee %}{% url 'employee_project_create' employee.pk %}{% endif %}#job" novalidate>
+                        {% csrf_token %}
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Project</label>
+                            <select id="project_name_dropdown" name="project_name" class="form-control"></select>
+                        </div>
+                        <div class="mb-3" id="company_dropdown_container" style="display:none;">
+                            <label class="form-label">Company</label>
+                            <select id="company_dropdown" name="company" class="form-control"></select>
+                        </div>
+                        <div class="mb-3" id="company_name_container">
+                            <label class="form-label">Company</label>
+                            <input type="text" id="company_name_display" class="form-control" readonly>
+                            <input type="hidden" id="id_company" name="company">
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Role</label>
+                            {{ form.role }}
+                            {% if form.role.errors %}
+                            <div class="invalid-feedback d-block">
+                                {{ form.role.errors|join:", " }}
+                            </div>
+                            {% endif %}
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Start Date</label>
+                            {{ form.start_date }}
+                            {% if form.start_date.errors %}
+                            <div class="invalid-feedback d-block">
+                                {{ form.start_date.errors|join:", " }}
+                            </div>
+                            {% endif %}
+                            <small class="text-muted">This will be set from the project's start date</small>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">End Date</label>
+                            {{ form.end_date }}
+                            {% if form.end_date.errors %}
+                            <div class="invalid-feedback d-block">
+                                {{ form.end_date.errors|join:", " }}
+                            </div>
+                            {% endif %}
+                            <small class="text-muted">This will be set from the project's end date</small>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Status</label>
+                            {{ form.status }}
+                            {% if form.status.errors %}
+                            <div class="invalid-feedback d-block">
+                                {{ form.status.errors|join:", " }}
+                            </div>
+                            {% endif %}
+                        </div>
+
+                        {{ form.worked_for }}
+
+                        <div class="mt-3">
+                            <button type="submit" class="btn btn-success">
+                                <i class="fas fa-save"></i> Save Assignment
+                            </button>
+                            <a href="{% url 'employee_dashboard' employee.pk %}#job" class="btn btn-secondary">
+                                <i class="fas fa-times"></i> Cancel
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const projectNameDropdown = document.getElementById('project_name_dropdown');
+    const companyDropdownContainer = document.getElementById('company_dropdown_container');
+    const companyDropdown = document.getElementById('company_dropdown');
+    const companyNameContainer = document.getElementById('company_name_container');
+    const companyNameDisplay = document.getElementById('company_name_display');
+    const companyHidden = document.getElementById('id_company');
+    const startDateInput = document.getElementById('id_start_date');
+    const endDateInput = document.getElementById('id_end_date');
+
+    // Populate project name dropdown with unique names
+    fetch('/employees/get_unique_project_names/')
+        .then(res => res.json())
+        .then(data => {
+            projectNameDropdown.innerHTML = '<option value="">---------</option>';
+            data.project_names.forEach(name => {
+                const opt = document.createElement('option');
+                opt.value = name;
+                opt.textContent = name;
+                projectNameDropdown.appendChild(opt);
+            });
+        });
+
+    let lastCompanies = [];
+    projectNameDropdown.addEventListener('change', function() {
+        const projectName = this.value;
+        if (!projectName) {
+            companyDropdownContainer.style.display = 'none';
+            companyNameContainer.style.display = '';
+            companyNameDisplay.value = '';
+            companyHidden.value = '';
+            startDateInput.value = '';
+            endDateInput.value = '';
+            return;
+        }
+        fetch(`/employees/get_companies_by_project_name/${encodeURIComponent(projectName)}/`)
+            .then(res => res.json())
+            .then(data => {
+                lastCompanies = data.companies;
+                if (data.companies.length === 1) {
+                    // Only one company, auto-fill
+                    const company = data.companies[0];
+                    companyDropdownContainer.style.display = 'none';
+                    companyNameContainer.style.display = '';
+                    companyNameDisplay.value = company.company_name;
+                    companyHidden.value = company.id;
+                    // Fetch and fill start/end dates
+                    fetch(`/employees/get_project_details/${company.project_id}/`)
+                        .then(res => res.json())
+                        .then(details => {
+                            startDateInput.value = details.start_date || '';
+                            endDateInput.value = details.end_date || '';
+                            // Set status automatically
+                            const statusSelect = document.getElementById('id_status');
+                            if (statusSelect && details.status) {
+                                statusSelect.value = details.status;
+                            }
+                            if (details.companies && details.companies.length === 1) {
+                                companyNameDisplay.value = details.companies[0].company_name;
+                                companyHidden.value = details.companies[0].id;
+                            }
+                        });
+                } else if (data.companies.length > 1) {
+                    // Multiple companies, show dropdown
+                    companyDropdownContainer.style.display = '';
+                    companyNameContainer.style.display = 'none';
+                    companyDropdown.innerHTML = '<option value="">---------</option>';
+                    data.companies.forEach(company => {
+                        const opt = document.createElement('option');
+                        opt.value = company.id;
+                        opt.textContent = company.company_name;
+                        opt.setAttribute('data-project-id', company.project_id);
+                        companyDropdown.appendChild(opt);
+                    });
+                    companyDropdown.onchange = function() {
+                        const selectedId = this.value;
+                        const selectedCompany = lastCompanies.find(c => c.id == selectedId);
+                        companyHidden.value = selectedId;
+                        if (selectedCompany) {
+                            // Fetch and fill start/end dates
+                            fetch(`/employees/get_project_details/${selectedCompany.project_id}/`)
+                                .then(res => res.json())
+                                .then(details => {
+                                    startDateInput.value = details.start_date || '';
+                                    endDateInput.value = details.end_date || '';
+                                    // Set status automatically
+                                    const statusSelect = document.getElementById('id_status');
+                                    if (statusSelect && details.status) {
+                                        statusSelect.value = details.status;
+                                    }
+                                });
+                        } else {
+                            startDateInput.value = '';
+                            endDateInput.value = '';
+                        }
+                    };
+                    // Reset dates if no company selected
+                    startDateInput.value = '';
+                    endDateInput.value = '';
+                } else {
+                    // No companies
+                    companyDropdownContainer.style.display = 'none';
+                    companyNameContainer.style.display = '';
+                    companyNameDisplay.value = '';
+                    companyHidden.value = '';
+                    startDateInput.value = '';
+                    endDateInput.value = '';
+                }
+            });
+    });
+
+    const projectSelect = document.getElementById('id_project');
+    const companyInput = document.getElementById('id_company');
+    const startDateInput = document.getElementById('id_start_date');
+    const endDateInput = document.getElementById('id_end_date');
+
+    if (projectSelect) {
+        projectSelect.addEventListener('change', function() {
+            const projectId = this.value;
+            if (projectId) {
+                fetch(`/employees/get_project_details/${projectId}/`)
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.companies && data.companies.length > 0) {
+                            companyInput.value = data.companies[0].company_name;
+                        }
+                        startDateInput.value = data.start_date || '';
+                        endDateInput.value = data.end_date || '';
+                        // Set status automatically
+                        const statusSelect = document.getElementById('id_status');
+                        if (statusSelect && data.status) {
+                            statusSelect.value = data.status;
+                        }
+                    });
+            } else {
+                companyInput.value = '';
+                startDateInput.value = '';
+                endDateInput.value = '';
+            }
+        });
+    }
+});
+</script>
+{% endblock %} 

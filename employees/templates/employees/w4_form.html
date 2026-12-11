@@ -1,0 +1,153 @@
+﻿{% extends 'base.html' %}
+
+{% block content %}
+<style>
+    .card-header {
+        background: linear-gradient(135deg, #0a2a66, #123b83) !important;
+        padding: 0.4rem 0.8rem;
+        border-bottom: none;
+        min-height: 32px;
+        display: flex;
+        align-items: center;
+        border-top-left-radius: 4px;
+        border-top-right-radius: 4px;
+    }
+    
+    .card-header h5 {
+        margin: 0;
+        font-size: 0.85rem;
+        font-weight: 400;
+        color: white;
+        line-height: 1;
+    }
+
+    .form-label {
+        font-weight: 500;
+        color: #12213f;
+        font-size: 0.9rem;
+    }
+
+    .form-text {
+        font-size: 0.8rem;
+        color: #12213f;
+    }
+
+    .form-check-label {
+        font-size: 0.9rem;
+    }
+
+    .section-divider {
+        border-top: 1px solid rgba(10, 42, 102, 0.18);
+        margin: 1.5rem 0;
+        padding-top: 1.5rem;
+    }
+</style>
+
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">{{ action }} W-4 Details</h5>
+                </div>
+                <div class="card-body">
+                    <form method="post" action="{{ request.path }}#more" novalidate>
+                        {% csrf_token %}
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Filing Status*</label>
+                            {{ form.filing_status }}
+                            {% if form.filing_status.errors %}
+                            <div class="invalid-feedback d-block">
+                                {{ form.filing_status.errors|join:", " }}
+                            </div>
+                            {% endif %}
+                        </div>
+
+                        <div class="section-divider"></div>
+
+                        <div class="mb-3">
+                            <div class="form-check">
+                                {{ form.multiple_jobs }}
+                                <label class="form-check-label" for="{{ form.multiple_jobs.id_for_label }}">
+                                    Multiple Jobs or Spouse Works
+                                </label>
+                            </div>
+                            {% if form.multiple_jobs.errors %}
+                            <div class="invalid-feedback d-block">
+                                {{ form.multiple_jobs.errors|join:", " }}
+                            </div>
+                            {% endif %}
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Number of Dependents</label>
+                            {{ form.dependents_count }}
+                            {% if form.dependents_count.errors %}
+                            <div class="invalid-feedback d-block">
+                                {{ form.dependents_count.errors|join:", " }}
+                            </div>
+                            {% endif %}
+                            <div class="form-text">Enter the number of qualifying dependents</div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Other Income (not from jobs)</label>
+                            {{ form.other_income }}
+                            {% if form.other_income.errors %}
+                            <div class="invalid-feedback d-block">
+                                {{ form.other_income.errors|join:", " }}
+                            </div>
+                            {% endif %}
+                            <div class="form-text">Enter any non-job income you want tax withheld for</div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Deductions</label>
+                            {{ form.deductions }}
+                            {% if form.deductions.errors %}
+                            <div class="invalid-feedback d-block">
+                                {{ form.deductions.errors|join:", " }}
+                            </div>
+                            {% endif %}
+                            <div class="form-text">Enter other deductions to reduce your withholding</div>
+                        </div>
+
+                        <div class="section-divider"></div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Total Allowances</label>
+                            {{ form.total_allowances }}
+                            {% if form.total_allowances.errors %}
+                            <div class="invalid-feedback d-block">
+                                {{ form.total_allowances.errors|join:", " }}
+                            </div>
+                            {% endif %}
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Additional Withholding</label>
+                            {{ form.additional_withholding }}
+                            {% if form.additional_withholding.errors %}
+                            <div class="invalid-feedback d-block">
+                                {{ form.additional_withholding.errors|join:", " }}
+                            </div>
+                            {% endif %}
+                            <div class="form-text">Enter any additional amount you want withheld from each paycheck</div>
+                        </div>
+
+                        <div class="mt-4">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save"></i> Save
+                            </button>
+                            <button type="button" class="btn btn-secondary" onclick="window.location.href='{% url 'employee_dashboard' employee.pk %}#more'">
+                                <i class="fas fa-times"></i> Cancel
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 

@@ -1,0 +1,522 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Employee Details Form - MLOPS Solutions Pvt. Ltd</title>
+    <style>
+        @page {
+            size: A4;
+            margin: 2.5cm 1.5cm 4.5cm 1.5cm;
+
+            @frame header {
+                -pdf-frame-content: header_content;
+                left: 1.5cm;
+                width: 18cm;
+                top: 0.5cm;
+                height: 1.5cm;
+            }
+
+            @frame footer {
+                -pdf-frame-content: footer_content;
+                left: 0;
+                width: 21cm;
+                bottom: 0;
+                height: 4.5cm;
+            }
+        }
+
+        body {
+            font-family: 'Helvetica', 'Arial', sans-serif;
+            font-size: 10pt;
+            line-height: 1.5;
+            color: #000;
+        }
+
+        .logo {
+            width: 120px;
+        }
+
+        .page-num-footer {
+            text-align: left;
+            padding-left: 1.5cm;
+            color: #000;
+            font-size: 8.5pt;
+            margin-bottom: -15pt;
+            position: relative;
+            z-index: 10;
+        }
+
+        .footer-bg {
+            width: 100%;
+            height: auto;
+        }
+
+        h2 {
+            color: #1a237e;
+            font-size: 14pt;
+            border-bottom: 2px solid #1a237e;
+            padding-bottom: 4pt;
+            margin-top: 20pt;
+            margin-bottom: 10pt;
+        }
+
+        h3 {
+            color: #283593;
+            font-size: 11pt;
+            margin-top: 14pt;
+            margin-bottom: 6pt;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 12pt;
+        }
+
+        table.info-table td {
+            padding: 5pt 8pt;
+            border: 1px solid #ccc;
+            font-size: 9.5pt;
+            vertical-align: top;
+        }
+
+        table.info-table td.label {
+            background-color: #e8eaf6;
+            font-weight: bold;
+            width: 30%;
+            color: #1a237e;
+        }
+
+        table.data-table {
+            margin-top: 6pt;
+        }
+
+        table.data-table th {
+            background-color: #1a237e;
+            color: #fff;
+            padding: 6pt 8pt;
+            font-size: 9pt;
+            text-align: left;
+            border: 1px solid #1a237e;
+        }
+
+        table.data-table td {
+            padding: 5pt 8pt;
+            border: 1px solid #ccc;
+            font-size: 9pt;
+        }
+
+        table.data-table tr:nth-child(even) td {
+            background-color: #f5f5f5;
+        }
+
+        .title-block {
+            text-align: center;
+            margin-bottom: 20pt;
+        }
+
+        .title-block h1 {
+            font-size: 18pt;
+            color: #1a237e;
+            margin-bottom: 2pt;
+        }
+
+        .title-block p {
+            font-size: 9pt;
+            color: #666;
+            margin-top: 0;
+        }
+
+        .profile-pic {
+            width: 100px;
+            height: 120px;
+            border: 1px solid #ccc;
+        }
+
+        .section-empty {
+            color: #999;
+            font-style: italic;
+            font-size: 9pt;
+            padding: 6pt 0;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Header -->
+    <div id="header_content" style="padding-top: 10pt;">
+        <img src="{% static 'img/company_logo.png' %}" width="120" height="35">
+    </div>
+
+    <!-- Footer -->
+    <div id="footer_content" style="margin: 0; padding: 0;">
+        <table style="width: 100%; margin-bottom: 5pt;">
+            <tr>
+                <td style="text-align: left; vertical-align: bottom;">
+                    <div class="page-num-footer">Page <pdf:pagenumber> of <pdf:pagecount></div>
+                </td>
+            </tr>
+        </table>
+        <img src="{% static 'img/footer.png' %}"
+            style="width: 210mm; height: 30mm; margin: 0; padding: 0; display: block;">
+    </div>
+
+    <!-- Title -->
+    <div class="title-block">
+        <h1>Employee Details Form</h1>
+        <p>Generated on {{ generated_date }}</p>
+    </div>
+
+    <!-- ======================== BASIC INFORMATION ======================== -->
+    <h2>1. Basic Information</h2>
+    {% if profile_pic_data %}
+    <table width="100%" style="border: none; margin-bottom: 8pt;">
+        <tr>
+            <td width="75%" style="vertical-align: top; border: none; padding: 0;">
+                <table class="info-table" style="margin-bottom: 0;">
+                    <tr>
+                        <td class="label">Employee ID</td>
+                        <td>{{ employee_id|default:"-" }}</td>
+                    </tr>
+                    <tr>
+                        <td class="label">Full Name</td>
+                        <td>{{ name|default:"-" }}</td>
+                    </tr>
+                    <tr>
+                        <td class="label">Email</td>
+                        <td>{{ email|default:"-" }}</td>
+                    </tr>
+                    <tr>
+                        <td class="label">Phone Number</td>
+                        <td>{{ phone_number|default:"-" }}</td>
+                    </tr>
+                    <tr>
+                        <td class="label">Designation</td>
+                        <td>{{ designation|default:"-" }}</td>
+                    </tr>
+                    <tr>
+                        <td class="label">Date of Birth</td>
+                        <td>{{ date_of_birth|default:"-" }}</td>
+                    </tr>
+                    <tr>
+                        <td class="label">Date of Joining</td>
+                        <td>{{ date_of_joining|default:"-" }}</td>
+                    </tr>
+                    <tr>
+                        <td class="label">PAN Number</td>
+                        <td>{{ pan_number|default:"-" }}</td>
+                    </tr>
+                    <tr>
+                        <td class="label">Aadhar Number</td>
+                        <td>{{ aadhar_number|default:"-" }}</td>
+                    </tr>
+                    {% if uan_number %}
+                    <tr>
+                        <td class="label">UAN Number</td>
+                        <td>{{ uan_number|default:"-" }}</td>
+                    </tr>
+                    {% endif %}
+                    {% if esic %}
+                    <tr>
+                        <td class="label">ESIC Number</td>
+                        <td>{{ esic|default:"-" }}</td>
+                    </tr>
+                    {% endif %}
+                </table>
+            </td>
+            <td width="25%" style="text-align: center; vertical-align: top; border: none; padding-left: 12pt;">
+                <img src="{{ profile_pic_data }}" class="profile-pic" alt="Profile" />
+            </td>
+        </tr>
+    </table>
+    {% else %}
+    <table class="info-table" style="margin-bottom: 8pt;">
+        <tr>
+            <td class="label">Employee ID</td>
+            <td>{{ employee_id|default:"-" }}</td>
+        </tr>
+        <tr>
+            <td class="label">Full Name</td>
+            <td>{{ name|default:"-" }}</td>
+        </tr>
+        <tr>
+            <td class="label">Email</td>
+            <td>{{ email|default:"-" }}</td>
+        </tr>
+        <tr>
+            <td class="label">Phone Number</td>
+            <td>{{ phone_number|default:"-" }}</td>
+        </tr>
+        <tr>
+            <td class="label">Designation</td>
+            <td>{{ designation|default:"-" }}</td>
+        </tr>
+        <tr>
+            <td class="label">Date of Birth</td>
+            <td>{{ date_of_birth|default:"-" }}</td>
+        </tr>
+        <tr>
+            <td class="label">Date of Joining</td>
+            <td>{{ date_of_joining|default:"-" }}</td>
+        </tr>
+        <tr>
+            <td class="label">PAN Number</td>
+            <td>{{ pan_number|default:"-" }}</td>
+        </tr>
+        <tr>
+            <td class="label">Aadhar Number</td>
+            <td>{{ aadhar_number|default:"-" }}</td>
+        </tr>
+        {% if uan_number %}
+        <tr>
+            <td class="label">UAN Number</td>
+            <td>{{ uan_number|default:"-" }}</td>
+        </tr>
+        {% endif %}
+        {% if esic %}
+        <tr>
+            <td class="label">ESIC Number</td>
+            <td>{{ esic|default:"-" }}</td>
+        </tr>
+        {% endif %}
+    </table>
+    {% endif %}
+
+    <!-- Address -->
+    <h3>Current Address</h3>
+    <table class="info-table">
+        <tr>
+            <td class="label">Address</td>
+            <td>{{ address|default:"-" }}</td>
+        </tr>
+        <tr>
+            <td class="label">City</td>
+            <td>{{ city|default:"-" }}</td>
+        </tr>
+        <tr>
+            <td class="label">State</td>
+            <td>{{ state|default:"-" }}</td>
+        </tr>
+    </table>
+
+    {% if permanent_address %}
+    <h3>Permanent Address</h3>
+    <table class="info-table">
+        <tr>
+            <td class="label">Address</td>
+            <td>{{ permanent_address|default:"-" }}</td>
+        </tr>
+        <tr>
+            <td class="label">City</td>
+            <td>{{ permanent_city|default:"-" }}</td>
+        </tr>
+        <tr>
+            <td class="label">State</td>
+            <td>{{ permanent_state|default:"-" }}</td>
+        </tr>
+    </table>
+    {% endif %}
+
+    <!-- ======================== FAMILY DETAILS ======================== -->
+    <h2>2. Family Details</h2>
+    {% if family_details %}
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>S.No</th>
+                <th>Member Name</th>
+                <th>Relationship</th>
+                <th>Contact</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for fam in family_details %}
+            <tr>
+                <td>{{ forloop.counter }}</td>
+                <td>{{ fam.member_name|default:"-" }}</td>
+                <td>{{ fam.relationship|default:"-" }}</td>
+                <td>{{ fam.contact|default:"-" }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p class="section-empty">No family details provided.</p>
+    {% endif %}
+
+    <!-- ======================== EMERGENCY CONTACTS ======================== -->
+    <h2>3. Emergency Contacts</h2>
+    {% if emergency_contacts %}
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>S.No</th>
+                <th>Contact Name</th>
+                <th>Relationship</th>
+                <th>Phone</th>
+                <th>Email</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for emg in emergency_contacts %}
+            <tr>
+                <td>{{ forloop.counter }}</td>
+                <td>{{ emg.contact_name|default:"-" }}</td>
+                <td>{{ emg.relationship|default:"-" }}</td>
+                <td>{{ emg.contact_number|default:"-" }}</td>
+                <td>{{ emg.email|default:"-" }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p class="section-empty">No emergency contacts provided.</p>
+    {% endif %}
+
+    <!-- ======================== EDUCATION DETAILS ======================== -->
+    <h2>4. Education Details</h2>
+    {% if education_details %}
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>S.No</th>
+                <th>Institution</th>
+                <th>Degree</th>
+                <th>Major</th>
+                <th>Start Date</th>
+                <th>Graduation Date</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for edu in education_details %}
+            <tr>
+                <td>{{ forloop.counter }}</td>
+                <td>{{ edu.institution|default:"-" }}</td>
+                <td>{{ edu.degree|default:"-" }}</td>
+                <td>{{ edu.major|default:"-" }}</td>
+                <td>{{ edu.start_date|default:"-" }}</td>
+                <td>{{ edu.graduation_date|default:"-" }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p class="section-empty">No education details provided.</p>
+    {% endif %}
+
+    <!-- ======================== PAST EMPLOYMENT ======================== -->
+    <h2>5. Past Employment</h2>
+    {% if employment_details %}
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>S.No</th>
+                <th>Company</th>
+                <th>Designation</th>
+                <th>Description</th>
+                <th>Start</th>
+                <th>End</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for emp in employment_details %}
+            <tr>
+                <td>{{ forloop.counter }}</td>
+                <td>{{ emp.previous_company|default:"-" }}</td>
+                <td>{{ emp.designation|default:"-" }}</td>
+                <td>{{ emp.description|default:"-" }}</td>
+                <td>{{ emp.start_month|default:"-" }}</td>
+                <td>{{ emp.end_month|default:"Present" }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p class="section-empty">No past employment details provided (Fresher).</p>
+    {% endif %}
+
+    <!-- ======================== BANK DETAILS ======================== -->
+    <h2>6. Bank Details</h2>
+    {% if bank_details %}
+    {% for bank in bank_details %}
+    <table class="info-table" style="margin-bottom: 10pt;">
+        <tr>
+            <td class="label">Account Holder</td>
+            <td>{{ bank.account_holder_name|default:"-" }}</td>
+        </tr>
+        <tr>
+            <td class="label">Bank Name</td>
+            <td>{{ bank.bank_name|default:"-" }}</td>
+        </tr>
+        <tr>
+            <td class="label">Account Number</td>
+            <td>{{ bank.account_number|default:"-" }}</td>
+        </tr>
+        <tr>
+            <td class="label">Account Type</td>
+            <td>{{ bank.account_type|default:"-" }}</td>
+        </tr>
+        <tr>
+            <td class="label">IFSC Code</td>
+            <td>{{ bank.ifsc_code|default:"-" }}</td>
+        </tr>
+        <tr>
+            <td class="label">Branch Address</td>
+            <td>{{ bank.branch_address|default:"-" }}</td>
+        </tr>
+        <tr>
+            <td class="label">Country</td>
+            <td>{{ bank.country|default:"India" }}</td>
+        </tr>
+    </table>
+    {% endfor %}
+    {% else %}
+    <p class="section-empty">No bank details provided.</p>
+    {% endif %}
+
+    <!-- ======================== DECLARATION & SIGNATURE ======================== -->
+    <h2>7. Declaration &amp; Signature</h2>
+    <p style="font-size: 9pt; text-align: justify; margin-bottom: 16pt;">
+        The above details are true and best of my knowledge. I understand that any misrepresentation of facts may be called for disciplinary action.
+    </p>
+
+    <!-- Name / Signature / Date table: Signature PNG on top, headings/values on bottom line -->
+    <table width="100%" style="border: none; margin-top: 10pt; border-collapse: collapse;">
+        <tr>
+            <!-- Space above Name -->
+            <td width="33%" style="border: none; padding: 0 8pt 0 0; vertical-align: bottom;"></td>
+            <!-- Signature PNG ON TOP -->
+            <td width="37%" style="border: none; padding: 0 8pt 4pt 8pt; vertical-align: bottom;">
+                {% if signature_data %}
+                <img src="{{ signature_data }}" style="height: 38pt; max-width: 130pt; display: block;" alt="Signature">
+                {% else %}
+                <div style="height: 38pt; width: 120pt;"></div>
+                {% endif %}
+            </td>
+            <!-- Space above Date -->
+            <td width="30%" style="border: none; padding: 0 0 0 8pt; vertical-align: bottom;"></td>
+        </tr>
+        <tr>
+            <!-- Name (Bottom line) -->
+            <td style="vertical-align: top; border: none; padding: 4pt 8pt 0 0; white-space: nowrap;">
+                <span style="font-size: 9.5pt; font-weight: bold;">Name:</span>
+                <span style="font-size: 9.5pt; border-bottom: 1px solid #333; padding-bottom: 2pt; font-family: 'Helvetica', sans-serif;">&nbsp;{{ name|default:"-" }}&nbsp;</span>
+            </td>
+            <!-- Signature Heading (Bottom line) -->
+            <td style="vertical-align: top; border: none; padding: 4pt 8pt 0 8pt; white-space: nowrap;">
+                <span style="font-size: 9.5pt; font-weight: bold;">Signature:</span>
+            </td>
+            <!-- Date (Bottom line) -->
+            <td style="vertical-align: top; border: none; padding: 4pt 0 0 8pt; white-space: nowrap;">
+                <span style="font-size: 9.5pt; font-weight: bold;">Date:</span>
+                <span style="font-size: 9.5pt; border-bottom: 1px solid #333; padding-bottom: 2pt;">&nbsp;{{ generated_date }}&nbsp;</span>
+            </td>
+        </tr>
+    </table>
+
+</body>
+
+</html>

@@ -1,0 +1,447 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Finance Reports - ERMS{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    {% include 'employees/includes/main_tabs.html' %}
+
+    <!-- Finance Sub-navigation -->
+    <div class="row mb-4 mt-3">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <div class="d-flex justify-content-center flex-wrap gap-2">
+                        <a href="{% url 'finance_dashboard' %}" class="btn btn-outline-primary flex-fill text-center">
+                            <i class="fas fa-tachometer-alt me-1"></i>Dashboard
+                        </a>
+                        <a href="{% url 'invoice_list' %}" class="btn btn-outline-success flex-fill text-center">
+                            <i class="fas fa-file-invoice me-1"></i>Invoices
+                        </a>
+                        <a href="{% url 'receivable_list' %}" class="btn btn-outline-primary flex-fill text-center">
+                            <i class="fas fa-hand-holding-usd me-1"></i>Receivables
+                        </a>
+                        <a href="{% url 'expense_list' %}" class="btn btn-outline-info flex-fill text-center">
+                            <i class="fas fa-shopping-cart me-1"></i>Expenses
+                        </a>
+                        <a href="{% url 'compliance_list' %}" class="btn btn-outline-warning flex-fill text-center">
+                            <i class="fas fa-gavel me-1"></i>Compliance
+                        </a>
+                        <a href="{% url 'finance_reports' %}" class="btn btn-outline-secondary active flex-fill text-center">
+                            <i class="fas fa-chart-bar me-1"></i>Reports
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h2 class="mb-0">
+                        <i class="fas fa-chart-bar text-secondary me-2"></i>
+                        Finance Reports
+                    </h2>
+                    <p class="text-muted mt-1">Generate and export financial reports</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Report Categories -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h6 class="m-0 font-weight-bold text-secondary">
+                        <i class="fas fa-file-export me-2"></i>
+                        Available Reports
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <!-- Invoice Reports -->
+                        <div class="col-lg-4 col-md-6 mb-4">
+                            <div class="card border-left-success shadow h-100">
+                                <div class="card-body">
+                                    <div class="d-flex align-items-center">
+                                        <div class="flex-grow-1">
+                                            <h6 class="card-title mb-2">
+                                                <i class="fas fa-file-invoice text-success me-2"></i>
+                                                Invoice Reports
+                                            </h6>
+                                            <p class="card-text text-muted small mb-3">
+                                                Invoice analysis reports
+                                            </p>
+                                            <div class="btn-group-vertical w-100" role="group">
+                                                <a href="#" data-url="{% url 'finance_report_export' 'revenue' %}"
+                                                   data-report-name="Invoice Reports" data-format="Excel"
+                                                   class="btn btn-outline-success btn-sm mb-1 btn-export-trigger">
+                                                    <i class="fas fa-file-excel me-1"></i>Export to Excel
+                                                </a>
+                                                <a href="#" data-url="{% url 'finance_report_export' 'revenue_pdf' %}"
+                                                   data-report-name="Invoice Reports" data-format="PDF"
+                                                   class="btn btn-outline-danger btn-sm btn-export-trigger">
+                                                    <i class="fas fa-file-pdf me-1"></i>Export to PDF
+                                                </a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Expense Reports -->
+                        <div class="col-lg-4 col-md-6 mb-4">
+                            <div class="card border-left-info shadow h-100">
+                                <div class="card-body">
+                                    <div class="d-flex align-items-center">
+                                        <div class="flex-grow-1">
+                                            <h6 class="card-title mb-2">
+                                                <i class="fas fa-shopping-cart text-info me-2"></i>
+                                                Expense Reports
+                                            </h6>
+                                            <p class="card-text text-muted small mb-3">
+                                                Expense tracking and analysis reports
+                                            </p>
+                                            <div class="btn-group-vertical w-100" role="group">
+                                                <a href="#" data-url="{% url 'finance_report_export' 'expenses' %}"
+                                                   data-report-name="Expense Reports" data-format="Excel"
+                                                   class="btn btn-outline-info btn-sm mb-1 btn-export-trigger">
+                                                    <i class="fas fa-file-excel me-1"></i>Export to Excel
+                                                </a>
+                                                <a href="#" data-url="{% url 'finance_report_export' 'expenses_pdf' %}"
+                                                   data-report-name="Expense Reports" data-format="PDF"
+                                                   class="btn btn-outline-danger btn-sm btn-export-trigger">
+                                                    <i class="fas fa-file-pdf me-1"></i>Export to PDF
+                                                </a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Compliance Reports -->
+                        <div class="col-lg-4 col-md-6 mb-4">
+                            <div class="card border-left-warning shadow h-100">
+                                <div class="card-body">
+                                    <div class="d-flex align-items-center">
+                                        <div class="flex-grow-1">
+                                            <h6 class="card-title mb-2">
+                                                <i class="fas fa-gavel text-warning me-2"></i>
+                                                Compliance Reports
+                                            </h6>
+                                            <p class="card-text text-muted small mb-3">
+                                                Government compliance payment reports
+                                            </p>
+                                            <div class="btn-group-vertical w-100" role="group">
+                                                <a href="#" data-url="{% url 'finance_report_export' 'compliance' %}"
+                                                   data-report-name="Compliance Reports" data-format="Excel"
+                                                   class="btn btn-outline-warning btn-sm mb-1 btn-export-trigger">
+                                                    <i class="fas fa-file-excel me-1"></i>Export to Excel
+                                                </a>
+                                                <a href="#" data-url="{% url 'finance_report_export' 'compliance_pdf' %}"
+                                                   data-report-name="Compliance Reports" data-format="PDF"
+                                                   class="btn btn-outline-danger btn-sm btn-export-trigger">
+                                                    <i class="fas fa-file-pdf me-1"></i>Export to PDF
+                                                </a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Salary Reports -->
+                        <div class="col-lg-4 col-md-6 mb-4">
+                            <div class="card border-left-indigo shadow h-100">
+                                <div class="card-body">
+                                    <div class="d-flex align-items-center">
+                                        <div class="flex-grow-1">
+                                            <h6 class="card-title mb-2">
+                                                <i class="fas fa-users text-indigo me-2"></i>
+                                                Salary Reports
+                                            </h6>
+                                            <p class="card-text text-muted small mb-3">
+                                                Employee payroll and salary expenses
+                                            </p>
+                                            <div class="btn-group-vertical w-100" role="group">
+                                                <a href="#" data-url="{% url 'finance_report_export' 'salary' %}"
+                                                   data-report-name="Salary Reports" data-format="Excel"
+                                                   class="btn btn-outline-indigo btn-sm mb-1 btn-export-trigger">
+                                                    <i class="fas fa-file-excel me-1"></i>Export to Excel
+                                                </a>
+                                                <a href="#" data-url="{% url 'finance_report_export' 'salary_pdf' %}"
+                                                   data-report-name="Salary Reports" data-format="PDF"
+                                                   class="btn btn-outline-danger btn-sm btn-export-trigger">
+                                                    <i class="fas fa-file-pdf me-1"></i>Export to PDF
+                                                </a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Financial Summary -->
+                        <div class="col-lg-4 col-md-6 mb-4">
+                            <div class="card border-left-primary shadow h-100">
+                                <div class="card-body">
+                                    <div class="d-flex align-items-center">
+                                        <div class="flex-grow-1">
+                                            <h6 class="card-title mb-2">
+                                                <i class="fas fa-chart-line text-primary me-2"></i>
+                                                Financial Summary
+                                            </h6>
+                                            <p class="card-text text-muted small mb-3">
+                                                Comprehensive financial overview
+                                            </p>
+                                            <div class="btn-group-vertical w-100" role="group">
+                                                <a href="#" data-url="{% url 'finance_report_export' 'summary' %}"
+                                                   data-report-name="Financial Summary" data-format="Excel"
+                                                   class="btn btn-outline-primary btn-sm mb-1 btn-export-trigger">
+                                                    <i class="fas fa-file-excel me-1"></i>Export to Excel
+                                                </a>
+                                                <a href="#" data-url="{% url 'finance_report_export' 'summary_pdf' %}"
+                                                   data-report-name="Financial Summary" data-format="PDF"
+                                                   class="btn btn-outline-danger btn-sm btn-export-trigger">
+                                                    <i class="fas fa-file-pdf me-1"></i>Export to PDF
+                                                </a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Profit & Loss -->
+                        <div class="col-lg-4 col-md-6 mb-4">
+                            <div class="card border-left-success shadow h-100">
+                                <div class="card-body">
+                                    <div class="d-flex align-items-center">
+                                        <div class="flex-grow-1">
+                                            <h6 class="card-title mb-2">
+                                                <i class="fas fa-balance-scale text-success me-2"></i>
+                                                Profit & Loss
+                                            </h6>
+                                            <p class="card-text text-muted small mb-3">
+                                                Income and expense analysis
+                                            </p>
+                                            <div class="btn-group-vertical w-100" role="group">
+                                                <a href="#" data-url="{% url 'finance_report_export' 'pnl' %}"
+                                                   data-report-name="Profit & Loss" data-format="Excel"
+                                                   class="btn btn-outline-success btn-sm mb-1 btn-export-trigger">
+                                                    <i class="fas fa-file-excel me-1"></i>Export to Excel
+                                                </a>
+                                                <a href="#" data-url="{% url 'finance_report_export' 'pnl_pdf' %}"
+                                                   data-report-name="Profit & Loss" data-format="PDF"
+                                                   class="btn btn-outline-danger btn-sm btn-export-trigger">
+                                                    <i class="fas fa-file-pdf me-1"></i>Export to PDF
+                                                </a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Tax Reports -->
+                        <div class="col-lg-4 col-md-6 mb-4">
+                            <div class="card border-left-secondary shadow h-100">
+                                <div class="card-body">
+                                    <div class="d-flex align-items-center">
+                                        <div class="flex-grow-1">
+                                            <h6 class="card-title mb-2">
+                                                <i class="fas fa-calculator text-secondary me-2"></i>
+                                                Tax Reports
+                                            </h6>
+                                            <p class="card-text text-muted small mb-3">
+                                                Tax-related financial reports
+                                            </p>
+                                            <div class="btn-group-vertical w-100" role="group">
+                                                <a href="#" data-url="{% url 'finance_report_export' 'tax' %}"
+                                                   data-report-name="Tax Reports" data-format="Excel"
+                                                   class="btn btn-outline-secondary btn-sm mb-1 btn-export-trigger">
+                                                    <i class="fas fa-file-excel me-1"></i>Export to Excel
+                                                </a>
+                                                <a href="#" data-url="{% url 'finance_report_export' 'tax_pdf' %}"
+                                                   data-report-name="Tax Reports" data-format="PDF"
+                                                   class="btn btn-outline-danger btn-sm btn-export-trigger">
+                                                    <i class="fas fa-file-pdf me-1"></i>Export to PDF
+                                                </a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Receivables Reports (moved here) -->
+                        <div class="col-lg-4 col-md-6 mb-4">
+                            <div class="card border-left-success shadow h-100">
+                                <div class="card-body">
+                                    <div class="d-flex align-items-center">
+                                        <div class="flex-grow-1">
+                                            <h6 class="card-title mb-2">
+                                                <i class="fas fa-hand-holding-usd text-success me-2"></i>
+                                                Receivables Reports
+                                            </h6>
+                                            <p class="card-text text-muted small mb-3">
+                                                Client receivables and collections
+                                            </p>
+                                            <div class="btn-group-vertical w-100" role="group">
+                                                <a href="#" data-url="{% url 'finance_report_export' 'receivables' %}"
+                                                   data-report-name="Receivables Reports" data-format="Excel"
+                                                   class="btn btn-outline-success btn-sm mb-1 btn-export-trigger">
+                                                    <i class="fas fa-file-excel me-1"></i>Export to Excel
+                                                </a>
+                                                <a href="#" data-url="{% url 'finance_report_export' 'receivables_pdf' %}"
+                                                   data-report-name="Receivables Reports" data-format="PDF"
+                                                   class="btn btn-outline-danger btn-sm btn-export-trigger">
+                                                    <i class="fas fa-file-pdf me-1"></i>Export to PDF
+                                                </a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<style>
+    .border-left-success {
+        border-left: 0.25rem solid #198754 !important;
+    }
+
+    .border-left-info {
+        border-left: 0.25rem solid #0dcaf0 !important;
+    }
+
+    .border-left-warning {
+        border-left: 0.25rem solid #ffc107 !important;
+    }
+
+    .border-left-primary {
+        border-left: 0.25rem solid #0d6efd !important;
+    }
+
+    .border-left-indigo {
+        border-left: 0.25rem solid #6610f2 !important;
+    }
+
+    .text-indigo {
+        color: #6610f2 !important;
+    }
+
+    .btn-outline-indigo {
+        color: #6610f2;
+        border-color: #6610f2;
+    }
+
+    .btn-outline-indigo:hover {
+        color: #fff;
+        background-color: #6610f2;
+        border-color: #6610f2;
+    }
+
+
+    .card {
+        transition: transform 0.2s ease-in-out;
+    }
+
+    .card:hover {
+        transform: translateY(-2px);
+    }
+
+    .btn-group-vertical .btn {
+        margin-bottom: 2px;
+    }
+</style>
+{% endblock %}
+
+{% block extra_content %}
+    <!-- Export Date Filter Modal -->
+    <div class="modal fade" id="exportFilterModal" tabindex="-1" aria-labelledby="exportFilterModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow-lg" style="border-radius: 16px !important; overflow: hidden !important;">
+                <div class="modal-header" style="border-radius: 0 !important;">
+                    <h5 class="modal-title fw-bold" id="exportFilterModalLabel">
+                        <i class="fas fa-filter me-2 text-white"></i>Filter Report by Date
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <form id="exportFilterForm" method="GET" action="">
+                    <div class="modal-body py-4">
+                        <div class="alert alert-info py-2 px-3 mb-4 border-0 small d-flex align-items-center" style="background-color: rgba(10, 42, 102, 0.06); color: var(--brand-navy); border-radius: 12px;">
+                            <i class="fas fa-info-circle me-2 fs-5"></i>
+                            <div>
+                                Exporting <span id="modal-report-name" class="fw-bold"></span> to <span id="modal-format" class="fw-bold text-uppercase"></span>
+                            </div>
+                        </div>
+                        <p class="text-muted small mb-3">Select a date range to filter the exported data, or leave blank to export all-time data.</p>
+                        
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label for="modal_start_date" class="form-label font-weight-bold small text-muted">Start Date</label>
+                                <input type="date" name="start_date" id="modal_start_date" class="form-control" style="border-radius: 10px;">
+                            </div>
+                            <div class="col-md-6">
+                                <label for="modal_end_date" class="form-label font-weight-bold small text-muted">End Date</label>
+                                <input type="date" name="end_date" id="modal_end_date" class="form-control" style="border-radius: 10px;">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer border-top-0 pt-0">
+                        <button type="button" class="btn btn-secondary px-4" data-bs-dismiss="modal" style="border-radius: 10px;">Cancel</button>
+                        <button type="submit" class="btn btn-primary px-4" style="border-radius: 10px;">
+                            <i class="fas fa-download me-1"></i>Download Report
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const exportButtons = document.querySelectorAll('.btn-export-trigger');
+        const modalEl = document.getElementById('exportFilterModal');
+        const modalForm = document.getElementById('exportFilterForm');
+        
+        if (exportButtons.length > 0 && modalEl && modalForm) {
+            const modal = bootstrap.Modal.getOrCreateInstance(modalEl);
+            
+            exportButtons.forEach(button => {
+                button.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const url = this.getAttribute('data-url');
+                    const reportName = this.getAttribute('data-report-name');
+                    const format = this.getAttribute('data-format');
+                    
+                    modalForm.setAttribute('action', url);
+                    document.getElementById('modal-report-name').textContent = reportName;
+                    document.getElementById('modal-format').textContent = format;
+                    
+                    // Clear inputs
+                    document.getElementById('modal_start_date').value = '';
+                    document.getElementById('modal_end_date').value = '';
+                    
+                    modal.show();
+                });
+            });
+        }
+    });
+</script>
+{% endblock %}

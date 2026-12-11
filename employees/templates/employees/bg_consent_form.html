@@ -1,0 +1,583 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Background Consent - MLOPS Solutions Pvt. Ltd</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #0f172a;
+            --accent-color: #3b82f6;
+            --bg-gradient: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+            --card-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+
+        body {
+            background: var(--bg-gradient);
+            min-height: 100vh;
+            font-family: 'Inter', sans-serif;
+            color: #1e293b;
+        }
+
+        .nda-container {
+            max-width: 1000px;
+            margin: 40px auto;
+            background: #ffffff;
+            border-radius: 16px;
+            box-shadow: var(--card-shadow);
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .nda-header {
+            background: var(--primary-color);
+            color: #ffffff;
+            padding: 40px;
+            text-align: center;
+            border-bottom: 4px solid var(--accent-color);
+        }
+
+        .nda-header h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            letter-spacing: -0.025em;
+            margin-bottom: 8px;
+        }
+
+        .nda-header p {
+            color: #94a3b8;
+            margin-bottom: 0;
+            font-size: 1rem;
+        }
+
+        .nda-body {
+            padding: 50px;
+            line-height: 1.8;
+        }
+
+        .nda-body h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin-top: 32px;
+            margin-bottom: 24px;
+            text-align: center;
+            text-decoration: underline;
+        }
+
+        .nda-body p {
+            font-size: 1rem;
+            color: #334155;
+            margin-bottom: 16px;
+            text-align: justify;
+        }
+
+        .highlight-field {
+            background: #fef9c3;
+            padding: 2px 6px;
+            border-radius: 4px;
+            color: #854d0e;
+            font-weight: 600;
+            border-bottom: 1px solid #eab308;
+        }
+
+        .page-divider {
+            border: none;
+            border-top: 2px solid #f1f5f9;
+            margin: 40px 0;
+            position: relative;
+        }
+
+        .page-label {
+            position: absolute;
+            top: -12px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #f1f5f9;
+            padding: 2px 16px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #64748b;
+            text-transform: uppercase;
+        }
+
+        .signature-section {
+            margin-top: 40px;
+            padding: 32px;
+            background: #f8fafc;
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .form-control-nda {
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 12px 16px;
+            font-size: 0.95rem;
+            transition: all 0.2s ease;
+        }
+
+        .form-control-nda:focus {
+            outline: none;
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        .preview-mode-banner {
+            display: none;
+            position: sticky;
+            top: 20px;
+            z-index: 100;
+            background: rgba(15, 23, 42, 0.9);
+            backdrop-filter: blur(8px);
+            color: #ffffff;
+            text-align: center;
+            padding: 12px 24px;
+            font-weight: 500;
+            border-radius: 12px;
+            margin: 0 40px 32px;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn-preview {
+            background: var(--accent-color);
+            color: #ffffff;
+            border: none;
+            padding: 12px 32px;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: all 0.2s ease;
+        }
+
+        .btn-preview:hover {
+            background: #2563eb;
+            transform: translateY(-1px);
+        }
+
+        .btn-submit-nda {
+            background: var(--accent-color);
+            color: #ffffff;
+            border: none;
+            padding: 14px 40px;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: all 0.2s ease;
+        }
+
+        .btn-submit-nda:hover {
+            background: #2563eb;
+            transform: translateY(-1px);
+        }
+
+        .btn-edit {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: #ffffff;
+            padding: 4px 12px;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            margin-left: 12px;
+        }
+
+        .preview-sig-block {
+            margin-top: 20px;
+            padding: 15px;
+            border-top: 1px dashed #cbd5e1;
+        }
+
+        .preview-sig-img {
+            max-height: 80px;
+            max-width: 250px;
+            mix-blend-mode: multiply;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container pb-5">
+        <form method="POST" enctype="multipart/form-data" id="bgForm">
+            {% csrf_token %}
+            <div class="nda-container">
+                <div class="nda-header">
+                    <h1>Background Check Consent</h1>
+                    <p>MLOPS SOLUTIONS PRIVATE LIMITED</p>
+                </div>
+
+                <div class="nda-body">
+                    {% if messages %}
+                    {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                    {% endfor %}
+                    {% endif %}
+
+                    <div class="preview-mode-banner" id="previewBanner">
+                        <i class="fas fa-info-circle me-2 text-info"></i>PREVIEW MODE - Please review your document and
+                        click Submit at the bottom.
+                        <button type="button" class="btn-edit" onclick="exitPreview()">
+                            <i class="fas fa-pencil-alt me-1"></i>Edit Details
+                        </button>
+                    </div>
+
+                    <!-- ==================== PAGE 1 ==================== -->
+                    <div class="page-label">Page 1</div>
+
+                    <div class="mb-4" id="dateBlock1" style="display: none;">
+                        Date: <span class="highlight-field" id="previewDate1"></span>
+                    </div>
+
+                    <h1>ACKNOWLEDGMENT AND AUTHORIZATION FOR BACKGROUND CHECK</h1>
+
+                    <p>I acknowledge receipt and the opportunity to review the separate document entitled DISCLOSURE
+                        REGARDING BACKGROUND INVESTIGATION and certify that I have read and understood this document.
+                    </p>
+
+                    <p>I hereby authorize the obtaining of “consumer reports” and/or “investigative consumer reports” by
+                        the Company at any time after receipt of this authorization and throughout my employment, if
+                        applicable.</p>
+
+                    <p>To this end, I hereby authorize, without reservation, any law enforcement agency, administrator,
+                        state or federal agency, institution, school or university (public or private), information
+                        service bureau, employer, or insurance company to furnish any and all background information
+                        requested by the Company or its agent. I understand that the results of this investigation may
+                        be used in decisions about my employment status, where legally permissible. I agree that a
+                        facsimile (“fax”), electronic or photographic copy of this Authorization shall be as valid as
+                        the original.</p>
+
+                    <p>You will also receive a copy of the following documents entitled A SUMMARY OF YOUR RIGHTS UNDER
+                        THE FAIR CREDIT REPORTING ACT and the DISCLOSURE AND AUTHORIZATION FOR BACKGROUND CHECK for your
+                        review and record keeping.</p>
+
+                    <div class="preview-sig-block" id="previewSigBlock1" style="display: none;">
+                        <p class="mb-1">Signature: <img src="" class="preview-sig-img" alt="Signature"></p>
+                        <p class="mb-1">Name: <strong id="previewName1"></strong></p>
+                        <p class="mb-1">Date: <strong id="previewDateVal1"></strong></p>
+                    </div>
+
+                    <div class="page-divider">
+                        <div class="page-label">Page 2</div>
+                    </div>
+
+                    <!-- ==================== PAGE 2 ==================== -->
+                    <div style="font-style: italic; margin-bottom: 15pt;">Disclosure Document</div>
+
+                    <div class="mb-4" id="dateBlock2" style="display: none;">
+                        Date: <span class="highlight-field" id="previewDate2"></span>
+                    </div>
+
+                    <h1>DISCLOSURE REGARDING BACKGROUND INVESTIGATION</h1>
+
+                    <p>MLOPS ("the Company") may obtain information about you from a third-party consumer reporting
+                        agency for employment purposes. Thus, you may be the subject of a "consumer report" and/or an
+                        "investigative consumer report" which may include information about your character, general
+                        reputation, personal characteristics, and/or mode of living, and which can involve personal
+                        interviews with sources such as your neighbours, friends, or associates. These reports may
+                        contain information regarding your criminal history, social security verification, motor vehicle
+                        records ("driving records"), verification of your education or employment history, or other
+                        background checks.</p>
+
+                    <p>You have the right, upon written request made within a reasonable time, to request whether a
+                        consumer report has been run about you, and disclosure of the nature and scope of any
+                        investigative consumer report and to request a copy of your report. Please be advised that the
+                        nature and scope of the most common form of investigative consumer report is an employment
+                        history or verification. The scope of this disclosure is all encompassing, however, allowing the
+                        Company to obtain from any outside organization all manner of consumer reports throughout the
+                        course of your employment to the extent permitted by law.</p>
+
+                    <div class="preview-sig-block" id="previewSigBlock2" style="display: none;">
+                        <p class="mb-1">Signature: <img src="" class="preview-sig-img" alt="Signature"></p>
+                        <p class="mb-1">Name: <strong id="previewName2"></strong></p>
+                        <p class="mb-1">Date: <strong id="previewDateVal2"></strong></p>
+                    </div>
+
+                    <!-- ==================== INPUT SECTION ==================== -->
+                    <div class="signature-section">
+                        <h4><i class="fas fa-pen-fancy me-2"></i>Consent Details & Signature</h4>
+
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Full Name:</label>
+                                <input type="text" class="form-control form-control-nda" name="full_name" required
+                                    value="{{ session.candidate_name|default:'' }}" readonly style="background-color: #f1f5f9;">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-bold">Date:</label>
+                                <input type="date" class="form-control form-control-nda" name="consent_date" required>
+                            </div>
+                            <div class="col-12 mt-4">
+                                <label class="form-label fw-bold">Upload Signature Image:</label>
+                                <input type="file" class="form-control" name="signature_file" id="signatureFile"
+                                    accept="image/*" required onchange="previewSignature(this)">
+                                <div id="signaturePreview" class="mt-3" style="display:none;">
+                                    <img id="sigPreviewImg" src="" alt="Signature Preview"
+                                        style="max-height: 100px; border: 1px solid #ddd; padding: 5px; border-radius: 8px;">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="text-center mt-5">
+                            <button type="button" class="btn-preview" onclick="enterPreview()">
+                                Preview BG Consent
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="finalSubmitSection"
+                        style="display: none; text-align: center; margin-top: 40px; padding: 30px; background: #f1f5f9; border-radius: 12px;">
+                        <h5 class="mb-4">I have reviewed the background consent document and authorize the
+                            investigation.</h5>
+                        <button type="submit" class="btn-submit-nda" name="action" value="save">
+                            Submit & Next <i class="fas fa-arrow-right ms-2"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        // Real-time Validation
+        document.querySelectorAll('.form-control-nda').forEach(input => {
+            input.addEventListener('blur', function () {
+                validateField(this);
+            });
+            input.addEventListener('input', function () {
+                if (this.classList.contains('is-invalid')) {
+                    validateField(this);
+                }
+            });
+        });
+
+        function validateField(field) {
+            let isValid = true;
+            let errorMessage = "";
+
+            if (field.hasAttribute('required') && !field.value.trim()) {
+                isValid = false;
+                errorMessage = "This field is required";
+            }
+
+            if (!isValid) {
+                field.classList.add('is-invalid');
+                let feedback = field.parentElement.querySelector('.invalid-feedback');
+                if (!feedback) {
+                    feedback = document.createElement('div');
+                    feedback.className = 'invalid-feedback';
+                    feedback.style.color = '#ef4444';
+                    feedback.style.fontSize = '0.85rem';
+                    feedback.style.marginTop = '4px';
+                    field.parentElement.appendChild(feedback);
+                }
+                feedback.innerHTML = `<i class="fas fa-exclamation-circle"></i> ${errorMessage}`;
+                feedback.style.display = 'block';
+            } else {
+                field.classList.remove('is-invalid');
+                let feedback = field.parentElement.querySelector('.invalid-feedback');
+                if (feedback) feedback.style.display = 'none';
+            }
+            return isValid;
+        }
+
+        function processSignatureClientSide(dataUrl, callback) {
+            var img = new Image();
+            img.onload = function() {
+                var canvas = document.createElement('canvas');
+                var W = img.width;
+                var H = img.height;
+                if (W > 1200) { H = Math.floor(H * 1200 / W); W = 1200; }
+                canvas.width = W; canvas.height = H;
+                var ctx = canvas.getContext('2d');
+                ctx.drawImage(img, 0, 0, W, H);
+                var imgData = ctx.getImageData(0, 0, W, H);
+                var data = imgData.data;
+                
+                // Build grayscale
+                var gray = new Float32Array(W * H);
+                for (var i = 0; i < W * H; i++) {
+                    gray[i] = 0.299*data[i*4] + 0.587*data[i*4+1] + 0.114*data[i*4+2];
+                }
+                
+                // Box blur to estimate background (multiple passes for Gaussian-like result)
+                var radius = Math.max(Math.floor(Math.min(W, H) / 6), 20);
+                var bg = new Float32Array(gray);
+                
+                // Horizontal pass
+                var temp = new Float32Array(W * H);
+                for (var j = 0; j < H; j++) {
+                    var sum = 0;
+                    var count = 0;
+                    // Initialize window
+                    for (var i = 0; i <= radius && i < W; i++) { sum += bg[j*W+i]; count++; }
+                    temp[j*W] = sum / count;
+                    for (var i = 1; i < W; i++) {
+                        if (i + radius < W) { sum += bg[j*W + i + radius]; count++; }
+                        if (i - radius - 1 >= 0) { sum -= bg[j*W + i - radius - 1]; count--; }
+                        temp[j*W+i] = sum / count;
+                    }
+                }
+                // Vertical pass
+                var bg2 = new Float32Array(W * H);
+                for (var i = 0; i < W; i++) {
+                    var sum = 0;
+                    var count = 0;
+                    for (var j = 0; j <= radius && j < H; j++) { sum += temp[j*W+i]; count++; }
+                    bg2[i] = sum / count;
+                    for (var j = 1; j < H; j++) {
+                        if (j + radius < H) { sum += temp[(j+radius)*W+i]; count++; }
+                        if (j - radius - 1 >= 0) { sum -= temp[(j-radius-1)*W+i]; count--; }
+                        bg2[j*W+i] = sum / count;
+                    }
+                }
+                
+                // Normalize: divide gray by background, scale to 0-255
+                var norm = new Float32Array(W * H);
+                for (var i = 0; i < W * H; i++) {
+                    if (bg2[i] > 1) {
+                        norm[i] = (gray[i] / bg2[i]) * 255;
+                        if (norm[i] > 255) norm[i] = 255;
+                    } else {
+                        norm[i] = 255;
+                    }
+                }
+                
+                // Global threshold on normalized image (ink is now uniformly dark)
+                var threshold = 200;
+                
+                var mX = Math.floor(W * 0.03);
+                var mY = Math.floor(H * 0.03);
+                
+                var minX = W, minY = H, maxX = 0, maxY = 0;
+                var hasPixels = false;
+                
+                for (var j = 0; j < H; j++) {
+                    for (var i = 0; i < W; i++) {
+                        var idx = j * W + i;
+                        // Small edge margin to avoid photo border artifacts
+                        if (i < mX || i >= W - mX || j < mY || j >= H - mY) {
+                            data[idx*4+3] = 0; continue;
+                        }
+                        if (norm[idx] < threshold) {
+                            data[idx*4] = 0; data[idx*4+1] = 0; data[idx*4+2] = 0; data[idx*4+3] = 255;
+                            if (i < minX) minX = i; if (i > maxX) maxX = i;
+                            if (j < minY) minY = j; if (j > maxY) maxY = j;
+                            hasPixels = true;
+                        } else {
+                            data[idx*4+3] = 0;
+                        }
+                    }
+                }
+                
+                if (!hasPixels) { callback(dataUrl); return; }
+                var padding = 10;
+                minX = Math.max(0, minX - padding); minY = Math.max(0, minY - padding);
+                maxX = Math.min(W, maxX + padding); maxY = Math.min(H, maxY + padding);
+                var cropW = maxX - minX; var cropH = maxY - minY;
+                ctx.putImageData(imgData, 0, 0);
+                var croppedCanvas = document.createElement('canvas');
+                croppedCanvas.width = cropW; croppedCanvas.height = cropH;
+                var croppedCtx = croppedCanvas.getContext('2d');
+                croppedCtx.drawImage(canvas, minX, minY, cropW, cropH, 0, 0, cropW, cropH);
+                callback(croppedCanvas.toDataURL('image/png'));
+            };
+            img.src = dataUrl;
+        }
+
+        let signatureDataUrl = "";
+
+        function previewSignature(input) {
+            let errorDiv = document.getElementById('sig_upload_error');
+            if (!errorDiv) {
+                errorDiv = document.createElement('div');
+                errorDiv.id = 'sig_upload_error';
+                errorDiv.style.color = '#ef4444';
+                errorDiv.style.fontSize = '0.85rem';
+                errorDiv.style.marginTop = '4px';
+                input.parentNode.insertBefore(errorDiv, input.nextSibling);
+            }
+            if (input.files && input.files[0]) {
+                var file = input.files[0];
+                var allowedTypes = ['image/png', 'image/jpeg', 'image/jpg', 'image/gif', 'image/bmp', 'image/webp'];
+                if (!allowedTypes.includes(file.type)) {
+                    errorDiv.innerHTML = '<i class="fas fa-exclamation-circle"></i> Please upload an image file format for the signature.';
+                    errorDiv.style.display = 'block';
+                    input.classList.add('is-invalid');
+                    input.value = '';
+                    return;
+                }
+                errorDiv.style.display = 'none';
+                input.classList.remove('is-invalid');
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    processSignatureClientSide(e.target.result, function(processedUrl) {
+                        signatureDataUrl = processedUrl;
+                        document.getElementById('sigPreviewImg').src = signatureDataUrl;
+                        document.getElementById('signaturePreview').style.display = 'block';
+                    });
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function enterPreview() {
+            const form = document.getElementById('bgForm');
+            if (!form.reportValidity()) return;
+
+            const name = document.querySelector('input[name="full_name"]').value;
+            const date = document.querySelector('input[name="consent_date"]').value;
+
+            // Format date for display (DD-MM-YYYY)
+            const dateObj = new Date(date);
+            const formattedDate = dateObj.toLocaleDateString('en-GB').replace(/\//g, '-');
+
+            // Update preview labels
+            document.getElementById('previewDate1').innerText = formattedDate;
+            document.getElementById('previewDate2').innerText = formattedDate;
+
+            document.getElementById('previewName1').innerText = name;
+            document.getElementById('previewName2').innerText = name;
+            document.getElementById('previewDateVal1').innerText = formattedDate;
+            document.getElementById('previewDateVal2').innerText = formattedDate;
+
+            // Show date blocks
+            document.getElementById('dateBlock1').style.display = 'block';
+            document.getElementById('dateBlock2').style.display = 'block';
+
+            // Update signature images
+            document.querySelectorAll('.preview-sig-img').forEach(img => {
+                img.src = signatureDataUrl;
+            });
+
+            // Toggle visibility
+            document.querySelector('.signature-section').style.display = 'none';
+            document.getElementById('previewBanner').style.display = 'block';
+            document.getElementById('finalSubmitSection').style.display = 'block';
+            document.querySelectorAll('.preview-sig-block').forEach(div => {
+                div.style.display = 'block';
+            });
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function exitPreview() {
+            document.querySelector('.signature-section').style.display = 'block';
+            document.getElementById('previewBanner').style.display = 'none';
+            document.getElementById('finalSubmitSection').style.display = 'none';
+            document.querySelectorAll('.preview-sig-block').forEach(div => {
+                div.style.display = 'none';
+            });
+            document.getElementById('dateBlock1').style.display = 'none';
+            document.getElementById('dateBlock2').style.display = 'none';
+        }
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+
+</html>

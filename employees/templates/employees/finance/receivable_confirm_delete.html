@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block title %}Delete Receivable{% endblock %}
+{% block content %}
+<div class="container-fluid">
+  {% include 'employees/includes/main_tabs.html' %}
+  <div class="row mb-4">
+    <div class="col-12">
+      <h2 class="mb-0"><i class="fas fa-trash-alt text-danger me-2"></i>Delete Receivable</h2>
+    </div>
+  </div>
+  <div class="card shadow">
+    <div class="card-body">
+      <p>Are you sure you want to delete the receivable: <strong>{{ object }}</strong>?</p>
+      <form method="post">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-danger">Confirm Delete</button>
+        <a href="{% url 'receivable_list' %}" class="btn btn-secondary ms-2">Cancel</a>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,426 @@
+{% extends 'employees/base.html' %}
+{% load static custom_filters %}
+
+{% block content %}
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<div class="container py-4" style="font-family: 'Inter', sans-serif;">
+    <!-- Action Bar -->
+    <div class="d-flex justify-content-between align-items-center mb-4 d-print-none">
+        <div>
+            <a href="{% url 'invoice_list' %}" class="btn btn-outline-secondary rounded-pill me-2"><i
+                    class="fas fa-arrow-left me-1"></i> Invoices List</a>
+            <a href="{% url 'tax_invoice_list' %}" class="btn btn-outline-secondary rounded-pill me-2"><i
+                    class="fas fa-file-invoice-dollar me-1"></i> Tax Invoices</a>
+            <span class="badge bg-success rounded-pill px-3 fs-6">Status: {{ invoice.get_status_display }}</span>
+        </div>
+        <div>
+            {% if invoice.status != 'cancelled' %}
+            <a href="{% url 'tax_invoice_edit' pk=invoice.pk %}" class="btn btn-outline-warning rounded-pill me-2"><i
+                    class="fas fa-edit me-1"></i> Edit Invoice</a>
+            {% endif %}
+            <a href="{% url 'tax_invoice_pdf' pk=invoice.pk %}" download
+                class="btn btn-outline-danger rounded-pill me-2"><i class="fas fa-file-pdf me-1"></i> Download PDF</a>
+            <a href="{% url 'tax_invoice_pdf' pk=invoice.pk %}?print=1" target="_blank"
+                class="btn btn-outline-primary rounded-pill me-2"><i class="fas fa-print me-1"></i> Print Invoice</a>
+            <button type="button" class="btn btn-success rounded-pill px-4 me-2" data-bs-toggle="modal"
+                data-bs-target="#sendEmailModal">
+                <i class="fas fa-paper-plane me-1"></i> Send Email
+            </button>
+        </div>
+    </div>
+
+    <!-- Messages -->
+    {% if messages %}
+    <div class="mb-3 d-print-none">
+        {% for message in messages %}
+        <div class="alert {% if message.tags == 'success' %}alert-success{% elif message.tags == 'error' %}alert-danger{% else %}alert-{{ message.tags }}{% endif %} alert-dismissible fade show"
+            role="alert">
+            {% if message.tags == 'success' %}<i class="fas fa-check-circle me-1"></i>{% elif message.tags == 'error' %}<i class="fas fa-exclamation-circle me-1"></i>{% elif message.tags == 'warning' %}<i class="fas fa-exclamation-triangle me-1"></i>{% endif %}
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Official Tax Invoice Document Container -->
+    <div class="invoice-box bg-white p-5 shadow-sm border rounded-4 text-dark mx-auto" style="max-width: 1050px;">
+        <!-- HEADER -->
+        <div class="row mb-5 align-items-center">
+            <div class="col-md-6">
+                <!-- Left side: Company Name -->
+                <h2 class="fw-bold mb-1" style="color: #0b3c5d; font-size: 1.8rem; letter-spacing: -0.5px;">{{ invoice.supplier_company.company_name }}</h2>
+                <p class="text-muted mb-0" style="font-size: 0.9rem;">
+                    {{ invoice.supplier_location.address }}
+                </p>
+            </div>
+            <div class="col-md-6 text-md-end text-start mt-4 mt-md-0">
+                <!-- Right side: TAX INVOICE -->
+                <h1 class="text-uppercase fw-bold mb-3" style="color: #0b3c5d; letter-spacing: 1px; font-size: 2.2rem;">
+                    Tax Invoice</h1>
+                <div class="d-inline-block text-start border rounded-3 p-3 bg-light">
+                    <div class="mb-1"><span class="fw-bold text-muted small text-uppercase">Invoice No:</span> <span
+                            class="fw-bold ms-2">{{ invoice.invoice_number }}</span></div>
+                    <div class="mb-1"><span class="fw-bold text-muted small text-uppercase">Date:</span> <span
+                            class="ms-2 fw-500">{{ invoice.invoice_date|date:"d F Y" }}</span></div>
+                    {% if invoice.period_of_invoice %}<div><span class="fw-bold text-muted small text-uppercase">Period:</span> <span
+                            class="ms-2 fw-500">{{ invoice.period_of_invoice }}</span></div>{% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- BILLED FROM & TO -->
+        <div class="row mb-5">
+            <div class="col-md-6 pe-md-4 mb-4 mb-md-0">
+                <h6 class="fw-bold text-muted text-uppercase mb-3"
+                    style="letter-spacing: 1px; font-size: 0.8rem; border-bottom: 2px solid #e9ecef; padding-bottom: 8px;">
+                    Billed By</h6>
+                <div class="mb-1 fw-bold fs-6">{{ invoice.supplier_company.company_name }}</div>
+                <div class="text-muted small mb-3">
+                    {{ invoice.supplier_location.address }}
+                </div>
+                <div class="small">
+                    <div class="mb-1"><span class="fw-bold text-muted">GSTIN:</span> {{ invoice.supplier_location.gstin|default:"N/A" }}</div>
+                    <div class="mb-1"><span class="fw-bold text-muted">PAN:</span> {{ invoice.supplier_company.pan_number|default:"N/A" }}</div>
+                    <div><span class="fw-bold text-muted">CIN:</span> {{ invoice.supplier_company.cin_number|default:"N/A" }}</div>
+                </div>
+            </div>
+            <div class="col-md-6 ps-md-4">
+                <h6 class="fw-bold text-muted text-uppercase mb-3"
+                    style="letter-spacing: 1px; font-size: 0.8rem; border-bottom: 2px solid #e9ecef; padding-bottom: 8px;">
+                    Billed To</h6>
+                <div class="mb-1 fw-bold fs-6">{{ invoice.recipient_company.company_name }}</div>
+                <div class="text-muted small mb-3">
+                    {{ invoice.recipient_location.address }}
+                </div>
+                <div class="small">
+                    <div class="mb-1"><span class="fw-bold text-muted">GSTIN:</span> {{ invoice.recipient_location.gstin|default:"N/A" }}</div>
+                    <div class="mb-1"><span class="fw-bold text-muted">State Code:</span> {{ invoice.recipient_location.state_code }}</div>
+                    <div class="mb-1"><span class="fw-bold text-muted">PAN:</span> {{ invoice.recipient_company.pan_number|default:"N/A" }}</div>
+                    <div><span class="fw-bold text-muted">Place of Supply:</span> {{ invoice.place_of_supply }}</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- LINE ITEMS -->
+        <div class="mb-4">
+            <table class="table modern-table mb-0 align-middle">
+                <thead>
+                    {% if has_rate_card and not has_non_rate_card %}
+                    <!-- Rate Card Table Headers -->
+                    <tr>
+                        <th style="width: 5%;">S.No.</th>
+                        <th>Description of Services</th>
+                        <th style="width: 8%;">SAC Code</th>
+                        <th style="min-width: 15%;">Candidate Name</th>
+                        <th style="min-width: 15%;">Designation</th>
+                        <th style="width: 8%; text-align: right;">Rate/Hour</th>
+                        <th style="width: 8%; text-align: center;">Hours Worked</th>
+                        <th style="width: 10%; text-align: right;">Monthly CTC</th>
+                        {% if invoice.total_igst > 0 %}
+                        <th style="width: 9%; text-align: right;">IGST (18%)</th>
+                        {% else %}
+                        <th style="width: 8%; text-align: right;">CGST (9%)</th>
+                        <th style="width: 8%; text-align: right;">SGST (9%)</th>
+                        {% endif %}
+                        <th style="width: 9%; text-align: right;">Amount</th>
+                    </tr>
+                    {% elif line_items.0.is_sourcing and not has_non_sourcing %}
+                    <!-- Pure Sourcing Charges Table Headers (no Days/CTC columns) -->
+                    <tr>
+                        <th style="width: 5%;">S.No</th>
+                        <th>Description</th>
+                        <th style="width: 8%;">SAC</th>
+                        <th>Candidate Name</th>
+                        <th>Designation</th>
+                        <th style="width: 12%; text-align: right;">CTC</th>
+                        <th style="width: 12%; text-align: right;">Fee Amount</th>
+                        {% if invoice.total_igst > 0 %}
+                        <th style="width: 10%; text-align: right;">IGST (18%)</th>
+                        {% else %}
+                        <th style="width: 9%; text-align: right;">CGST (9%)</th>
+                        <th style="width: 9%; text-align: right;">SGST (9%)</th>
+                        {% endif %}
+                        <th style="width: 10%; text-align: right;">Amount</th>
+                    </tr>
+                    {% else %}
+                    <!-- Percentage / Mixed Table Headers (Days + CTC for all rows) -->
+                    <tr>
+                        <th style="width: 5%;">S.No</th>
+                        <th>Description</th>
+                        <th style="width: 8%;">SAC</th>
+                        <th>Candidate Name</th>
+                        <th>Designation</th>
+                        <th style="width: 8%; text-align: center;">Days</th>
+                        <th style="width: 10%; text-align: right;">CTC</th>
+                        <th style="width: 10%; text-align: right;">Fee Amount</th>
+                        {% if invoice.total_igst > 0 %}
+                        <th style="width: 10%; text-align: right;">IGST (18%)</th>
+                        {% else %}
+                        <th style="width: 9%; text-align: right;">CGST (9%)</th>
+                        <th style="width: 9%; text-align: right;">SGST (9%)</th>
+                        {% endif %}
+                        <th style="width: 10%; text-align: right;">Amount</th>
+                    </tr>
+                    {% endif %}
+                </thead>
+                <tbody>
+                    {% for item in line_items %}
+                    <tr>
+                        <td class="text-center text-muted">{{ forloop.counter }}</td>
+                        <td class="fw-500">{{ item.description }}</td>
+                        <td class="text-muted small">{{ item.sac_code }}</td>
+                        <td class="fw-500">{{ item.candidate_name|default:"-" }}</td>
+                        <td class="text-muted small">{{ item.designation|default:"-" }}</td>
+                        {% if item.billing_type == 'rate_card' %}
+                        <td class="text-end">{{ item.rate_per_hour|floatformat:2|indian_comma }}</td>
+                        <td class="text-center">{{ item.hours_worked|floatformat:1 }}</td>
+                        <td class="text-end">{{ item.monthly_ctc|floatformat:2|indian_comma }}</td>
+                        {% elif item.is_sourcing and not has_non_sourcing %}
+                        <!-- Pure sourcing invoice: CTC + Fee columns only -->
+                        <td class="text-end">{{ item.monthly_ctc|floatformat:2|indian_comma }}</td>
+                        <td class="text-end fw-500">
+                            {{ item.fee_amount|floatformat:2|indian_comma }}<br>
+                            <small class="text-muted">({{ item.payroll_fee_rate|floatformat:2 }}%)</small>
+                        </td>
+                        {% elif item.is_sourcing %}
+                        <!-- Sourcing row in a mixed invoice: show '-' for Days, show Annual CTC -->
+                        <td class="text-center text-muted">-</td>
+                        <td class="text-end">{{ item.monthly_ctc|floatformat:2|indian_comma }}</td>
+                        <td class="text-end fw-500">
+                            {{ item.fee_amount|floatformat:2|indian_comma }}<br>
+                            <small class="text-muted">({{ item.payroll_fee_rate|floatformat:2 }}%)</small>
+                        </td>
+                        {% else %}
+                        <td class="text-center">{{ item.days_worked }}</td>
+                        <td class="text-end">{{ item.monthly_ctc|floatformat:2|indian_comma }}</td>
+                        <td class="text-end fw-500">
+                            {{ item.fee_amount|floatformat:2|indian_comma }}<br>
+                            <small class="text-muted">({{ item.payroll_fee_rate|floatformat:2 }}%)</small>
+                        </td>
+                        {% endif %}
+                        {% if invoice.total_igst > 0 %}
+                        <td class="text-end">{{ item.igst_amount|floatformat:2|indian_comma }}</td>
+                        {% else %}
+                        <td class="text-end">{{ item.cgst_amount|floatformat:2|indian_comma }}</td>
+                        <td class="text-end">{{ item.sgst_amount|floatformat:2|indian_comma }}</td>
+                        {% endif %}
+                        <td class="text-end fw-bold">{{ item.total_amount|floatformat:2|indian_comma }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- TOTALS -->
+        <div class="row justify-content-end mb-5">
+            <div class="col-md-7 col-lg-6">
+                <div class="rounded-4 p-4 bg-light border">
+                    <div class="d-flex justify-content-between mb-2 small text-muted fw-bold">
+                        <span>Taxable Value:</span>
+                        <span>Rs. {{ invoice.subtotal|floatformat:2|indian_comma }}</span>
+                    </div>
+
+                    {% if invoice.total_igst > 0 %}
+                    <div class="d-flex justify-content-between mb-2 small text-muted fw-bold">
+                        <span>IGST (18%):</span>
+                        <span>Rs. {{ invoice.total_igst|floatformat:2|indian_comma }}</span>
+                    </div>
+                    {% else %}
+                    <div class="d-flex justify-content-between mb-1 small text-muted fw-bold">
+                        <span>CGST (9%):</span>
+                        <span>Rs. {{ invoice.total_cgst|floatformat:2|indian_comma }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2 small text-muted fw-bold">
+                        <span>SGST (9%):</span>
+                        <span>Rs. {{ invoice.total_sgst|floatformat:2|indian_comma }}</span>
+                    </div>
+                    {% endif %}
+
+
+                    <hr class="my-3 opacity-25">
+
+                    <div class="mt-1">
+                        <div class="fw-bold fs-5" style="color: #0b3c5d;">
+                            Total Amount: Rs. {{ invoice.total_amount|floatformat:2|indian_comma }}
+                        </div>
+                        <div class="text-muted text-capitalize mt-1" style="font-size: 0.80rem; line-height: 1.5;">
+                            {{ invoice.amount_in_words }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- FOOTER -->
+        <div class="row pt-4" style="border-top: 1px solid #e9ecef;">
+            <div class="col-md-7">
+                <h6 class="fw-bold text-muted text-uppercase mb-3" style="letter-spacing: 1px; font-size: 0.75rem;">
+                    Payment Information</h6>
+                <div class="small">
+                    <div class="mb-1"><span class="fw-bold text-muted">Bank Name:</span> {{ invoice.bank_account.bank_name|default:"ICICI BANK LTD" }}</div>
+                    <div class="mb-1"><span class="fw-bold text-muted">Account No:</span> <span class="fw-bold">{{ invoice.bank_account.account_number|default:"059805005550" }}</span></div>
+                    <div class="mb-1"><span class="fw-bold text-muted">IFSC Code:</span> {{ invoice.bank_account.ifsc_code|default:"ICIC0000598" }}</div>
+                    <div><span class="fw-bold text-muted">Branch:</span> {{ invoice.bank_account.branch_name|default:"MIND SPACE, Hyderabad-81" }}</div>
+                </div>
+                <div class="mt-3 small text-muted">
+                    <span class="fw-bold">Reverse Charge:</span> {% if invoice.reverse_charge %}Yes{% else %}No{% endif %}
+                </div>
+            </div>
+            <div
+                class="col-md-5 text-md-end text-center mt-4 mt-md-0 d-flex flex-column justify-content-end align-items-md-end align-items-center">
+                <div class="fw-bold text-muted text-uppercase mb-5" style="letter-spacing: 1px; font-size: 0.75rem;">
+                    Authorized Signatory</div>
+                <div class="border-bottom border-dark mb-2" style="width: 200px;"></div>
+                <div class="fw-bold text-uppercase fs-6">{{ invoice.signatory.name|default:"R N HARI BABU" }}</div>
+                <div class="text-muted small">{{ invoice.signatory.designation|default:"Manager - Operations" }}</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Send Email Modal -->
+<div class="modal fade" id="sendEmailModal" tabindex="-1" aria-labelledby="sendEmailModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form action="{% url 'tax_invoice_send_email' pk=invoice.pk %}" method="post">
+                {% csrf_token %}
+                <div class="modal-header bg-success text-white">
+                    <h5 class="modal-title" id="sendEmailModalLabel"><i class="fas fa-paper-plane me-2"></i>Send Invoice
+                        Email</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"
+                        aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <p>Select the contact you want to send this invoice to:</p>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Select Contact</label>
+                        <select name="contact_email" class="form-select" required>
+                            {% for contact in invoice.recipient_company.contacts.all %}
+                            <option value="{{ contact.contact_email }}" {% if contact.is_primary %}selected{% endif %}>
+                                {{ contact.contact_person }} ({{ contact.contact_email }}) {% if contact.is_primary %}⭐{% endif %}
+                            </option>
+                            {% empty %}
+                            <option value="">No contacts found for this company</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Or enter a custom email</label>
+                        <input type="email" name="custom_email" class="form-control"
+                            placeholder="Optional: Enter a different email address">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-success"><i class="fas fa-paper-plane me-1"></i> Send
+                        Now</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Invoice Modal -->
+<div class="modal fade" id="deleteInvoiceModal" tabindex="-1" aria-labelledby="deleteInvoiceModalLabel"
+    aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form action="{% url 'tax_invoice_delete' pk=invoice.pk %}" method="post">
+                {% csrf_token %}
+                <div class="modal-header bg-danger text-white">
+                    <h5 class="modal-title" id="deleteInvoiceModalLabel"><i
+                            class="fas fa-exclamation-triangle me-2"></i>Delete Invoice</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"
+                        aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <p>Are you sure you want to delete Tax Invoice <strong>{{ invoice.invoice_number }}</strong>?</p>
+                    <p class="text-danger small mb-0">This action cannot be undone.</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-danger"><i class="fas fa-trash me-1"></i> Delete
+                        Invoice</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<style>
+    .modern-table {
+        border-collapse: separate;
+        border-spacing: 0;
+    }
+
+    .modern-table thead th {
+        background-color: #0b3c5d;
+        color: #ffffff;
+        font-weight: 600;
+        font-size: 0.8rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        padding: 12px 10px;
+        border: none;
+    }
+
+    .modern-table thead th:first-child {
+        border-top-left-radius: 8px;
+        border-bottom-left-radius: 8px;
+    }
+
+    .modern-table thead th:last-child {
+        border-top-right-radius: 8px;
+        border-bottom-right-radius: 8px;
+    }
+
+    .modern-table tbody td {
+        padding: 12px 10px;
+        font-size: 0.85rem;
+        border-bottom: 1px solid #f1f5f9;
+        vertical-align: middle;
+    }
+
+    .fw-500 {
+        font-weight: 500;
+    }
+
+    @media print {
+        .d-print-none {
+            display: none !important;
+        }
+
+        body {
+            background: #fff !important;
+            font-size: 12pt;
+        }
+
+        .container {
+            max-width: 100% !important;
+            padding: 0 !important;
+        }
+
+        .invoice-box {
+            border: none !important;
+            box-shadow: none !important;
+            width: 100% !important;
+            max-width: 100% !important;
+            padding: 0 !important;
+        }
+
+        .bg-light {
+            background-color: #f8f9fa !important;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+
+        .modern-table thead th {
+            background-color: #0b3c5d !important;
+            color: #fff !important;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+    }
+</style>
+{% endblock %}
